@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="maze-token" content="__MAZE_TOKEN__">
+<title>Maze</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#build">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="currentColor" class="brand-bg"/>
+        <path d="M25 14H14v36h36V14H36v10M24 24v16h16v-8h-8" stroke="#ffffff" stroke-width="5" stroke-linecap="square"/>
+      </svg>
+      <span>Maze</span>
+    </a>
+    <nav aria-label="Views">
+      <a href="#build">Build</a>
+      <a href="#results">Results</a>
+      <a href="#skills">Skills</a>
+      <a href="#agents">Agents</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <noscript><p class="notice bad">Maze needs JavaScript.</p></noscript>
+  <p id="status" class="notice bad" role="alert" hidden></p>
+  <section id="build-view" aria-labelledby="build-title" hidden></section>
+  <section id="results-view" aria-labelledby="results-title" hidden></section>
+  <section id="skills-view" aria-labelledby="skills-title" hidden></section>
+  <section id="agents-view" aria-labelledby="agents-title" hidden></section>
+</main>
+
+<aside id="inspector" class="drawer" aria-label="Skill inspector" hidden></aside>
+<div id="drawer-backdrop" class="backdrop" hidden></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

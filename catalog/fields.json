@@ -1,0 +1,167 @@
+[
+  {
+    "id": "video",
+    "label": "Video & Animation",
+    "blurb": "Animated explainers, edits, motion graphics, shorts.",
+    "deliverable": "a rendered video file (mp4) and one representative still frame saved as poster.png",
+    "kind": "visual",
+    "rubric": [
+      "Visual polish",
+      "Motion quality and timing",
+      "Story clarity",
+      "Typography and layout",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "animated-video", "label": "Animated videos", "queries": ["animated explainer video", "animation video", "remotion", "hyperframes", "motion canvas", "animated video", "explainer video", "promo video", "sculta"] },
+      { "id": "video-editing", "label": "Video editing", "queries": ["video editing", "ffmpeg", "video cut trim", "color grading", "edit video", "video footage"] },
+      { "id": "motion-graphics", "label": "Motion graphics", "queries": ["motion graphics", "motion design", "kinetic typography", "lottie"] },
+      { "id": "captions-audio", "label": "Captions & audio", "queries": ["captions subtitles", "voiceover text to speech", "audio editing", "transcription"] },
+      { "id": "shorts", "label": "Shorts & reels", "queries": ["short form video", "reels tiktok video", "youtube video", "short video", "instagram reel"] }
+    ]
+  },
+  {
+    "id": "web",
+    "label": "Websites & Web design",
+    "blurb": "Landing pages, product UI, design systems, web motion.",
+    "deliverable": "a working page that opens from index.html",
+    "kind": "visual",
+    "rubric": [
+      "Visual design",
+      "Layout and hierarchy",
+      "Typography",
+      "Responsiveness and accessibility",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "landing-page", "label": "Landing pages", "queries": ["landing page design", "frontend design", "web design", "landing page", "website", "homepage", "portfolio site"] },
+      { "id": "product-ui", "label": "Product UI & dashboards", "queries": ["ui design", "dashboard ui", "tailwind", "shadcn", "user interface", "redesign ui", "admin dashboard"] },
+      { "id": "design-system", "label": "Design systems", "queries": ["design system", "design tokens", "figma"] },
+      { "id": "web-motion", "label": "Web animation", "queries": ["web animation", "gsap", "framer motion", "css animation"] },
+      { "id": "web-quality", "label": "Accessibility & speed", "queries": ["accessibility", "web performance", "core web vitals", "responsive design"] }
+    ]
+  },
+  {
+    "id": "app",
+    "label": "Apps & Project building",
+    "blurb": "Full projects from scratch: web apps, mobile, backends, AI agents.",
+    "deliverable": "a runnable project with a README that says how to start it",
+    "kind": "text",
+    "rubric": [
+      "Works as asked",
+      "Architecture",
+      "Code quality",
+      "Error handling and edge cases",
+      "Setup and docs"
+    ],
+    "subs": [
+      { "id": "fullstack", "label": "Web apps", "queries": ["nextjs", "react", "full stack app", "typescript", "web app", "saas app", "build an app"] },
+      { "id": "mobile", "label": "Mobile apps", "queries": ["react native", "expo", "flutter", "swift ios", "android kotlin", "mobile app", "ios app", "android app"] },
+      { "id": "backend", "label": "Backends & APIs", "queries": ["api design", "backend", "nodejs", "python fastapi", "authentication", "rest api", "api server", "login auth"] },
+      { "id": "database", "label": "Databases", "queries": ["database schema", "postgres", "supabase", "sql"] },
+      { "id": "deploy", "label": "Deploy & DevOps", "queries": ["deploy", "docker", "ci cd", "kubernetes"] },
+      { "id": "ai-agents", "label": "AI agents & MCP", "queries": ["mcp server", "ai agent", "prompt engineering", "rag", "chatbot", "llm app"] }
+    ]
+  },
+  {
+    "id": "3d",
+    "label": "3D & Games",
+    "blurb": "Web 3D scenes, game projects, 3D assets.",
+    "deliverable": "a working scene or game that opens from index.html, or the project files for the chosen engine",
+    "kind": "visual",
+    "rubric": [
+      "Visual quality",
+      "Interaction and feel",
+      "Performance",
+      "Scene composition",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "web-3d", "label": "Web 3D", "queries": ["threejs", "3d web", "react three fiber", "webgl shader", "3d scene", "3d model viewer"] },
+      { "id": "games", "label": "Game development", "queries": ["game development", "unity", "godot", "unreal engine", "game design", "video game", "build a game", "2d game"] },
+      { "id": "assets", "label": "3D assets", "queries": ["blender", "3d modeling", "low poly", "sculta"] }
+    ]
+  },
+  {
+    "id": "docs",
+    "label": "Documents & Slides",
+    "blurb": "Decks, reports, spreadsheets, technical writing.",
+    "deliverable": "the finished document file",
+    "kind": "text",
+    "rubric": [
+      "Clarity",
+      "Structure",
+      "Accuracy and depth",
+      "Formatting",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "slides", "label": "Slides & decks", "queries": ["presentation slides", "pptx", "pitch deck", "slide deck", "powerpoint presentation"] },
+      { "id": "documents", "label": "Reports & PDFs", "queries": ["docx word document", "pdf", "report writing", "word document", "write a report"] },
+      { "id": "sheets", "label": "Spreadsheets", "queries": ["spreadsheet excel", "xlsx", "excel spreadsheet", "google sheets"] },
+      { "id": "writing", "label": "Technical writing", "queries": ["technical writing", "documentation", "readme", "copy editing"] }
+    ]
+  },
+  {
+    "id": "data",
+    "label": "Data & Charts",
+    "blurb": "Analysis, charts, dashboards, research.",
+    "deliverable": "the analysis output: a report or chart file, with the code that made it",
+    "kind": "text",
+    "rubric": [
+      "Correctness",
+      "Insight",
+      "Chart and table quality",
+      "Method",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "analysis", "label": "Data analysis", "queries": ["data analysis", "pandas", "statistics", "sql analytics", "analyze data", "csv analysis", "dataset"] },
+      { "id": "dataviz", "label": "Charts & dashboards", "queries": ["data visualization", "charts", "d3", "analytics dashboard", "make charts", "graphs plots"] },
+      { "id": "research", "label": "Research & scraping", "queries": ["deep research", "web scraping", "literature review"] },
+      { "id": "ml", "label": "Machine learning", "queries": ["machine learning", "model training", "data pipeline"] }
+    ]
+  },
+  {
+    "id": "marketing",
+    "label": "Marketing & Content",
+    "blurb": "SEO, social posts, copy, ads, brand.",
+    "deliverable": "the finished content as a markdown file, or the image files if the work is visual",
+    "kind": "text",
+    "rubric": [
+      "Audience fit",
+      "Hook and clarity",
+      "Persuasion",
+      "Originality",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "seo", "label": "SEO & AI search", "queries": ["seo", "ai search optimization", "keyword research"] },
+      { "id": "social", "label": "Social media", "queries": ["social media content", "instagram", "linkedin post", "twitter", "social post", "tweet thread"] },
+      { "id": "copy", "label": "Copywriting & email", "queries": ["copywriting", "email marketing", "landing page copy", "ad copy", "sales email", "newsletter"] },
+      { "id": "ads", "label": "Ads", "queries": ["ads creative", "paid ads", "google ads", "ads campaign", "facebook ads"] },
+      { "id": "brand", "label": "Brand & images", "queries": ["brand identity", "brand guidelines", "logo design", "image generation"] }
+    ]
+  },
+  {
+    "id": "quality",
+    "label": "Code quality",
+    "blurb": "Testing, review, security, debugging.",
+    "deliverable": "the changed code with a short note of what was checked",
+    "kind": "text",
+    "rubric": [
+      "Correctness",
+      "Test coverage",
+      "Security",
+      "Readability",
+      "Professional finish"
+    ],
+    "subs": [
+      { "id": "testing", "label": "Testing", "queries": ["testing", "playwright e2e", "tdd", "unit test", "write tests", "test coverage"] },
+      { "id": "review", "label": "Review & refactor", "queries": ["code review", "refactor", "clean code", "pull request review", "find bugs"] },
+      { "id": "security", "label": "Security", "queries": ["security audit", "secure coding", "owasp", "security review", "vulnerability"] },
+      { "id": "debugging", "label": "Debugging & performance", "queries": ["debugging", "performance optimization", "observability"] },
+      { "id": "workflow", "label": "Workflow & planning", "queries": ["git workflow", "spec driven development", "architecture decision"] }
+    ]
+  }
+]

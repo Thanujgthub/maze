@@ -1,0 +1,10 @@
+node_modules/
+catalog/work/
+*.tgz
+.maze/
+maze-report/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log

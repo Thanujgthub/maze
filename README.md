@@ -1,5 +1,178 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<div align="center">
 
-# Maze
+<img src="assets/icon.svg" alt="Maze logo" width="140" />
 
-Created in [T3 Code](https://t3.codes).
+# Maze: On-Demand Skill Inventory for AI Agents
+
+**One tiny catalog. Loaded on demand.**
+
+Give any MCP coding agent 238 vetted expert skills across 8 fields — without filling your disk or bloating context.<br />
+Skills stay remote until a task actually needs them, then fetch from a pinned GitHub commit into a bounded local cache.
+
+[![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
+[![Vetted skills](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Private preview](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+
+<sub>**English** · [简体中文](docs/readme/README_zh.md) · [繁體中文](docs/readme/README_zh-TW.md) · [日本語](docs/readme/README_ja.md) · [한국어](docs/readme/README_ko.md) · [Türkçe](docs/readme/README_tr.md) · [Русский](docs/readme/README_ru.md) · [Tiếng Việt](docs/readme/README_vi.md) · [ไทย](docs/readme/README_th.md) · [Deutsch](docs/readme/README_de.md) · [Español](docs/readme/README_es.md) · [Français](docs/readme/README_fr.md) · [Українська](docs/readme/README_uk.md) · [Polski](docs/readme/README_pl.md) · [Português (Brasil)](docs/readme/README_pt-BR.md) · [العربية](docs/readme/README_ar.md) · [فارسی](docs/readme/README_fa.md) · [Bahasa Indonesia](docs/readme/README_id.md) · [Italiano](docs/readme/README_it.md) · [Ελληνικά](docs/readme/README_el.md) · [മലയാളം](docs/readme/README_ml.md) · [Roman Urdu](docs/readme/README_ur-Latn.md) · [Română](docs/readme/README_ro.md) · [Български](docs/readme/README_bg.md) · [हिन्दी](docs/readme/README_hi.md) · [Nederlands](docs/readme/README_nl.md) · [বাংলা](docs/readme/README_bn.md)</sub>
+
+<a href="#get-started"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-1d4ed8?style=for-the-badge" height="40" /></a> <a href="docs/GUIDE.md"><img alt="Complete guide" src="https://img.shields.io/badge/Complete%20guide-0f172a?style=for-the-badge" height="40" /></a> <a href="CONTRIBUTING.md"><img alt="Contributing" src="https://img.shields.io/badge/Contributing-2563eb?style=for-the-badge" height="40" /></a>
+
+<br />
+
+<img src="docs/maze-promo-poster.png" alt="Maze: One tiny catalog of 238 vetted skills loaded on demand, with BM25F intent-aware search, Skill Inspector, and bounded LRU cache." width="1000" />
+
+<sub>238 vetted skills in a ~371 KB catalog. Files download only when a task calls for them, then stay under your storage cap.</sub>
+
+</div>
+
+## What Maze does
+
+An agent skill is a folder with a `SKILL.md` that teaches an AI coding agent how to do one kind of work well. Over a million public skills exist online, and installing dozens of them fills your disk and clutters every session.
+
+Maze turns that into an **on-demand inventory**. It ships a compact catalog of **238 reviewed skills** across **8 fields**, matches prompts locally with intent-aware BM25F search, scans every file for risky patterns, and downloads a skill from its pinned GitHub commit only when a task actually needs it. Use it through MCP, native prompt hooks, the CLI, or the local 4-tab dashboard.
+
+## Get started
+
+Requires **Node.js 20 or later**.
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Thanujgthub/maze.git
+cd maze
+npm install
+```
+
+*(Optional: link the `maze` command globally on your machine so you can run `maze` from any folder)*
+
+```bash
+npm link
+```
+
+### 2. Connect your AI coding agents
+
+```bash
+node bin/maze.js init          # detects installed agents and connects Maze
+node bin/maze.js doctor        # verifies Node, catalog, cache, agents, browser & ffmpeg
+```
+
+`maze init` backs up your existing agent config first and supports **12+ tools**: Claude Code, Codex CLI, Claude Desktop, Cursor / Grok Build, Windsurf / Devin Desktop, VS Code Copilot, Antigravity, Gemini CLI, Cline, Roo Code, OpenCode, and Zed.
+
+To disconnect later:
+
+```bash
+node bin/maze.js uninstall all
+```
+
+### 3. Open the local dashboard
+
+```bash
+node bin/maze.js ui
+```
+
+The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and lets you browse all 238 skills, test prompts live, launch builds, and compare before/after results.
+
+## Showcases
+
+### Build from scratch or enhance an existing git repo
+
+<img src="docs/dashboard-create.png" alt="Maze Build tab showing prompt box, 8 skill fields, Starter Packs, and New folder / Enhance git repo modes." width="800" />
+
+Pick a field or one of 6 built-in Starter Packs, preview the exact skills Maze will bring, and run either in a fresh folder or safely inside an isolated `git worktree` branch without touching your working tree.
+
+### Blind before-and-after proof
+
+<img src="docs/proof-report.png" alt="Maze before-and-after proof report comparing an Aether M1 spatial synthesizer launch page built without skills (31/50) versus with Maze skills (46/50) across five web rubric criteria." width="800" />
+
+Toggle **Show before and after proof** (or pass `--compare` in the CLI) to run the same prompt with and without Maze skills in isolated folders, then score both results blind across five field criteria. Every outcome feeds back into skill ranking.
+
+### Skills & packs inventory with live prompt tester
+
+<img src="docs/dashboard-inventory.png" alt="Maze Skills and packs inventory tab showing cache usage, live prompt tester, field filters, and Inspect/Download actions." width="800" />
+
+Inspect any skill's `SKILL.md`, pinned commit SHA, file list, and licence **before downloading**. Test any prompt locally against the exact sanitizer, negation guard, and BM25F matcher used by the prompt hook.
+
+### 12-agent connection & system health
+
+<img src="docs/dashboard-agents.png" alt="Maze Agents and system health tab showing Node runtime, catalog status, browser/FFmpeg checks, and one-click Connect cards for detected agents." width="800" />
+
+See every detected AI tool, its config path, MCP connection status, and prompt-hook status in one screen — plus one-click connect/disconnect and `maze sync`.
+
+## How Maze works
+
+Maze keeps three strict rules:
+
+1. **Inventory, not install.** `catalog/catalog.json` holds metadata only (~371 KB for 238 skills pinned to exact GitHub commits). Files download into `~/.maze/cache` on first use and auto-evict least-recently-used entries past your storage cap (default `200 MB`), except skills you protect with `keep`.
+2. **Skills add, they never restrict.** Maze presents at most 5 skills as optional specialist references. Your request and the agent's judgment always come first; unrelated prompts return nothing.
+3. **Skill text is untrusted.** Maze never executes skill files. Every download validates paths and sizes, scans for risky patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), and refuses flagged unvetted skills to agents.
+
+## What Maze covers
+
+| Field | ID | Skills | Highlights |
+|---|---|---:|---|
+| **Video & Animation** | `video` | 22 | HyperFrames, Remotion, **Sculta** (headless Rust 3D engine), FFmpeg, Lottie motion design, captions & shorts |
+| **Websites & Web design** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, WCAG 2.2 accessibility, Core Web Vitals |
+| **Apps & Project building** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, MCP builder, Vercel AI SDK, Gemini API, Azure, CI/CD |
+| **3D & Games** | `3d` | 41 | **Sculta**, Three.js & R3F, Godot 4, Unity 6, PixiJS v8, glTF asset pipelines, build123d CAD |
+| **Documents & Slides** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, Mermaid diagrams, ADRs, runbooks & technical writing |
+| **Data & Charts** | `data` | 19 | Statistical rigor, matplotlib/plotly dataviz, PyTorch patterns, deep research, Search Console & RevOps |
+| **Marketing & Content** | `marketing` | 32 | Technical & AI SEO, paid ads diagnostics, conversion tracking, copywriting, social & email flows |
+| **Code quality** | `quality` | 32 | Security audits, Playwright & Vitest testing, TDD, systematic debugging, Go & Swift best practices |
+
+*(5 skills span two fields, for **238 unique vetted skills** total.)*
+
+## Also in the box
+
+### MCP tools for agents
+
+| Tool | What it does |
+|---|---|
+| `maze_find` | Finds up to 5 matching skills locally (and optionally searches `skills.sh` with `remote: true`). Returns nothing when nothing fits. |
+| `maze_inspect` | Previews `SKILL.md`, pinned commit SHA, file list, and licence without caching or triggering eviction. |
+| `maze_use` | Downloads a skill from its pinned commit into `~/.maze/cache`, scans it, and returns its instructions. |
+| `maze_box` | Lists fields or the top skills of one field, and optionally saves the selection to `maze.json`. |
+| `maze_compare` | Generates a blind before/after report from two build outputs and records the outcome. |
+
+### Command-line interface
+
+```bash
+maze find "<task>" [--field id] [--remote] [--explain]   # search catalog (or skills.sh with --remote)
+maze inspect <id>                                        # preview SKILL.md without caching
+maze use <id> [--unvetted]                               # download into ~/.maze/cache
+maze box [field] [sub...]                                # browse fields or top skills
+maze ls | keep <id> | rm <id> | cap <MB>                 # manage local cache
+maze sync [--dir path]                                   # install pinned maze.json skills into .agents/ & .claude/
+maze build "<topic>" --field id [--compare | --enhance]  # run an agent build (with optional blind comparison)
+maze ui [--port n]                                       # open the local dashboard
+maze serve [--port n] [--host 127.0.0.1]                 # run read-only Streamable HTTP /mcp server
+```
+
+### Portable team config (`maze.json` + `maze sync`)
+
+Commit a tiny `maze.json` in any repository so everyone on the team gets the exact same pinned skills via `maze sync` — projected cleanly into `.agents/skills/` and `.claude/skills/` without committing megabytes of skill files.
+
+## Documentation
+
+- [Complete Guide](docs/GUIDE.md): full walkthrough of the 4-tab dashboard, `maze sync`, custom skills, Starter Packs, and `maze serve`.
+- [Contributing Guide](CONTRIBUTING.md): local setup, running tests, adding/reviewing skills, and pull-request workflow.
+- [Skill Review Rubric](scripts/SCOUT.md): how catalog candidates are judged, scored, and safety-checked.
+- [Security Policy](SECURITY.md): safety model, scanner rules, and responsible vulnerability reporting.
+
+## Contributing
+
+This repository is currently **private** while we iterate with collaborators before public launch. Once you have access, see [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, catalog maintenance (`node scripts/catalog.js build` / `verify`), and running the test suite (`npm test`).
+
+<a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Thanujgthub/maze&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Thanujgthub/maze&amp;type=date" />
+    <img alt="Maze GitHub star history" src="https://api.star-history.com/chart?repos=Thanujgthub/maze&amp;type=date" />
+  </picture>
+</a>
+
+## License
+
+**Private Preview — License Pending.**
+
+This repository is currently private for internal development and invited collaborators. No open-source license is granted yet; a license will be chosen and added when Maze is ready for public release.

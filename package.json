@@ -1,0 +1,46 @@
+{
+  "name": "maze-skills",
+  "version": "0.2.0",
+  "description": "An inventory of agent skills that stay remote until a task needs them. Works with any MCP agent.",
+  "homepage": "https://github.com/Thanujgthub/maze#readme",
+  "bugs": {
+    "url": "https://github.com/Thanujgthub/maze/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Thanujgthub/maze.git"
+  },
+  "type": "module",
+  "bin": {
+    "maze": "bin/maze.js",
+    "maze-skills": "bin/maze.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "ai-agents",
+    "cli"
+  ],
+  "files": [
+    "bin",
+    "src",
+    "ui",
+    "assets/icon.svg",
+    "catalog/catalog.json",
+    "catalog/fields.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
