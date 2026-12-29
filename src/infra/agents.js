@@ -2,16 +2,18 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renameWithRetry } from './storage.js';
+
+process.env.NoDefaultCurrentDirectoryInExePath = '1';
 
 export const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'bin', 'maze.js');
 const WIN = process.platform === 'win32';
 const MAC = process.platform === 'darwin';
 
 // Matches Maze hooks written with bare "node" OR an absolute node executable path.
-export const MAZE_HOOK = /^(?:"[^"]*node(?:\.exe)?"|node)\s+"[^"]*[\\/]bin[\\/]maze\.js"\s+hook(?:\s+--format\s+\w+)?$/i;
+export const MAZE_HOOK = /^(?:"[^"]*node(?:\.exe)?"|'[^']*node(?:\.exe)?'|node)\s+(?:"[^"]*[\\/]bin[\\/]maze\.js"|'[^']*[\\/]bin[\\/]maze\.js')\s+hook(?:\s+--format\s+\w+)?$/i;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const userHome = () => process.env.MAZE_USER_HOME || homedir();
@@ -32,7 +34,7 @@ export function onPath(name) {
         const st = statSync(file);
         if (!st.isFile()) continue;
         if (!WIN && (st.mode & 0o111) === 0) continue;
-        return file;
+        return resolve(file);
       } catch {}
     }
   }
@@ -122,16 +124,16 @@ export function patchSettings(file, command, add, { eventName = 'UserPromptSubmi
   }
   const hooks = isObject(settings) ? (settings.hooks ?? {}) : null;
   const groups = isObject(hooks) ? (hooks[eventName] ?? []) : null;
-  if (!Array.isArray(groups)) {
+  if (!Array.isArray(groups) || groups.some((g) => !isObject(g) || (g.hooks !== undefined && !Array.isArray(g.hooks)))) {
     throw new Error(`${file} has an unexpected shape under hooks.${eventName}, so it was not changed`);
   }
 
   const ours = (h) => h?.command === command || MAZE_HOOK.test(h?.command ?? '');
-  const found = groups.flatMap((g) => g?.hooks ?? []).filter(ours);
+  const found = groups.flatMap((g) => g.hooks ?? []).filter(ours);
   if (add ? found.length === 1 && found[0].command === command : !found.length) return false;
 
   const next = groups.flatMap((g) => {
-    if (!g?.hooks?.some(ours)) return [g];
+    if (!Array.isArray(g.hooks) || !g.hooks.some(ours)) return [g];
     const rest = g.hooks.filter((h) => !ours(h));
     return rest.length ? [{ ...g, hooks: rest }] : [];
   });
@@ -377,19 +379,22 @@ export function getAgentAdapters() {
       mcpFile: zedFile,
       configTarget: zedFile,
       keyPath: ['context_servers', 'maze'],
-      entry: (opts) => {
-        const spec = mcpLaunchSpec(opts);
-        return { command: { path: spec.command, args: spec.args } };
-      },
+      entry: (opts) => stdEntry(opts),
     },
   ];
 }
 
-function runCli(cmd, args) {
-  const quote = (a) => (/^[\w.:\\/=-]+$/.test(a) ? a : `"${String(a).replaceAll('%', '%%')}"`);
-  const res = WIN
-    ? spawnSync([cmd, ...args.map(quote)].join(' '), { shell: true, encoding: 'utf8', windowsHide: true })
-    : spawnSync(cmd, args, { encoding: 'utf8' });
+function runCli(binPath, args) {
+  const options = { encoding: 'utf8', windowsHide: true };
+  let res;
+  if (WIN && /\.(?:cmd|bat)$/i.test(binPath)) {
+    const quote = (a) => (/^[\w.:\\/=-]+$/.test(a) ? a : `"${a}"`);
+    // cmd expands the variable once, preserving literal percent signs in paths.
+    const command = [binPath, ...args].map(quote).join(' ');
+    res = spawnSync('%MAZE_AGENT_COMMAND%', { ...options, shell: true, env: { ...process.env, MAZE_AGENT_COMMAND: command } });
+  } else {
+    res = spawnSync(binPath, args, options);
+  }
   return { ok: res.status === 0, error: (res.stderr || res.stdout || res.error?.message || '').trim().split('\n')[0] };
 }
 
@@ -434,11 +439,13 @@ export function configureAgent(adapter, add, { useAbsoluteNode } = {}) {
   if (adapter.kind === 'cli') {
     const binPath = adapter.cli();
     if (binPath) {
-      const remove = () => runCli(adapter.id, ['mcp', 'remove', ...scope[adapter.id], 'maze']);
+      const remove = () => runCli(binPath, ['mcp', 'remove', ...scope[adapter.id], 'maze']);
       if (add) {
+        const backup = `${adapter.mcpFile}.maze-backup`;
+        if (existsSync(adapter.mcpFile) && !existsSync(backup)) copyFileSync(adapter.mcpFile, backup);
         remove();
         const spec = mcpLaunchSpec({ useAbsoluteNode: useAbsoluteNode ?? false });
-        const res = runCli(adapter.id, ['mcp', 'add', ...scope[adapter.id], 'maze', '--', spec.command, ...spec.args]);
+        const res = runCli(binPath, ['mcp', 'add', ...scope[adapter.id], 'maze', '--', spec.command, ...spec.args]);
         if (!res.ok) throw new Error(`${adapter.id} mcp add failed: ${res.error}`);
         messages.push(`${adapter.id}: added the "maze" MCP server`);
       } else {

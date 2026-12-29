@@ -21,7 +21,7 @@ Skills stay remote until a task actually needs them, then fetch from a pinned Gi
 
 <br />
 
-<img src="docs/maze-promo-poster.png" alt="Maze: One tiny catalog of 238 vetted skills loaded on demand, with BM25F intent-aware search, Skill Inspector, and bounded LRU cache." width="1000" />
+<img src="docs/maze-promo-poster.png" alt="Maze: One tiny catalog of 257 vetted skills loaded on demand, with BM25F intent-aware search, Skill Inspector, and bounded LRU cache." width="1000" />
 
 <sub>257 vetted skills in a ~397 KB catalog. Files download only when a task calls for them, then stay under your storage cap.</sub>
 
@@ -58,7 +58,7 @@ node bin/maze.js init          # detects installed agents and connects Maze
 node bin/maze.js doctor        # verifies Node, catalog, cache, agents, browser & ffmpeg
 ```
 
-`maze init` backs up your existing agent config first and supports **12+ tools**: Claude Code, Codex CLI, Claude Desktop, Cursor / Grok Build, Windsurf / Devin Desktop, VS Code Copilot, Antigravity, Gemini CLI, Cline, Roo Code, OpenCode, and Zed.
+`maze init` backs up existing agent config files before modifying them and supports **12+ tools**: Claude Code, Codex CLI, Claude Desktop, Cursor / Grok Build, Windsurf / Devin Desktop, VS Code Copilot, Antigravity, Gemini CLI, Cline, Roo Code, OpenCode, and Zed.
 
 To disconnect later:
 
@@ -145,7 +145,7 @@ Maze keeps three strict rules:
 
 \* Never paired on its own: find it with `maze find` or load it by name. `graphify` sends documents to Google when a Gemini key is set, and the hosted OCR of `convert-documents-to-markdown` uploads the document.
 
-How much they save depends on the task. JetBrains measured 8.5% fewer output tokens with [caveman](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) and about 10% lower cost with [ponytail](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/). Maze has not measured the others.
+How much they save depends on the task. JetBrains measured up to 8.5% fewer output tokens with [caveman](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) (with the skill forced on — a ceiling) and about 10% lower cost with [ponytail](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/). Loading a saver's `SKILL.md` adds ~1.3–1.9K input tokens up front, so on short single-turn tasks in our 27-run isolated check (`claude-haiku-5-5`), neither `caveman` nor `ponytail` lowered total billed cost (`caveman` shortened explanation replies by ~22–30% while keeping all facts); tool-backed savers (`ast-grep-outline`, `defuddle`, `liteparse`, `video-keyframes`, etc.) reduce context when they replace large raw files or web pages. Maze has not measured the others.
 
 ## Also in the box
 
@@ -175,11 +175,11 @@ maze serve [--port n] [--host 127.0.0.1]                 # run read-only Streama
 
 ### Portable team config (`maze.json` + `maze sync`)
 
-Commit a tiny `maze.json` in any repository so everyone on the team gets the exact same pinned skills via `maze sync` — projected cleanly into `.agents/skills/` and `.claude/skills/` without committing megabytes of skill files.
+Commit a tiny `maze.json` in any repository so everyone on the team runs `maze sync` and gets the same skills — pinned by commit in `maze.json` or by your Maze catalog version — projected cleanly into `.agents/skills/` and `.claude/skills/` without committing megabytes of skill files.
 
 ## Questions
 
-**Does Maze send my prompts anywhere?** No. Matching runs on your computer. Maze contacts GitHub to preview or download a skill, and `skills.sh` only when you ask for a wider search.
+**Does Maze send my prompts anywhere?** No. Matching runs on your computer. Maze contacts GitHub to preview or download a skill, and `skills.sh` only when you or your agent asks for a wider search.
 
 **Does Maze run code from skills?** No. It downloads text, scans it and hands it to your agent. Your agent decides what to do with it, so review a skill with `maze inspect` before you rely on it.
 

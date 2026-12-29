@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze：意図認識型 BM25F 検索、スキルインスペクター、容量制限付き LRU キャッシュを備えた、オンデマンド読み込みの精査済み 238 スキル・コンパクトカタログ。" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze：意図認識型 BM25F 検索、スキルインスペクター、容量制限付き LRU キャッシュを備えた、オンデマンド読み込みの精査済み 257 スキル・コンパクトカタログ。" width="1000" />
 
 <sub>約 397 KB のカタログに 257 個の精査済みスキルを収録。ファイルはタスクが要求したときにのみダウンロードされ、ストレージ上限内に保たれます。</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # 読み取り専用 St
 ### ポータブルなチーム設定（`maze.json` + `maze sync`）
 
 任意のリポジトリに小さな `maze.json` をコミットしておけば、チームの全員が `maze sync` によってまったく同じピン留めバージョンのスキルを取得できます——数 MB ものスキルファイルをリポジトリにコミットすることなく、`.agents/skills/` や `.claude/skills/` へクリーンに展開されます。
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## ドキュメント
 

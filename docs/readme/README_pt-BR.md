@@ -20,7 +20,7 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Um catálogo minúsculo com 238 skills verificados carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Um catálogo minúsculo com 257 skills verificados carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
 
 <sub>257 skills verificados em um catálogo de ~397 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # iniciar servidor HTTP
 ### Configuração portátil para equipes (`maze.json` + `maze sync`)
 
 Faça commit de um pequeno `maze.json` em qualquer repositório para que toda a equipe receba exatamente os mesmos skills fixados via `maze sync` — projetados de forma limpa em `.agents/skills/` e `.claude/skills/` sem precisar commitar megabytes de arquivos de skills.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Documentação
 

@@ -20,7 +20,7 @@ Skill tetap berada di remote hingga suatu tugas benar-benar membutuhkannya, lalu
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Satu katalog mungil berisi 238 skill terverifikasi yang dimuat sesuai permintaan, dengan pencarian BM25F yang sadar maksud, Pemeriksa Skill, dan cache LRU terbatas." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Satu katalog mungil berisi 257 skill terverifikasi yang dimuat sesuai permintaan, dengan pencarian BM25F yang sadar maksud, Pemeriksa Skill, dan cache LRU terbatas." width="1000" />
 
 <sub>257 skill terverifikasi dalam katalog ~397 KB. File hanya diunduh saat tugas memanggilnya, lalu tetap berada di bawah batas penyimpanan Anda.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # jalankan server Strea
 ### Konfigurasi tim portabel (`maze.json` + `maze sync`)
 
 Commit file `maze.json` berukuran kecil di repositori mana pun agar semua anggota tim mendapatkan skill versi terpin yang persis sama melalui `maze sync` — diproyeksikan dengan rapi ke `.agents/skills/` dan `.claude/skills/` tanpa perlu meng-commit file skill berukuran megabita.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Dokumentasi
 

@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: ऑन-डिमांड लोड होने वाली 238 जाँची गई स्किल्स का एक छोटा कैटलॉग, जिसमें इंटेंट-अवेयर BM25F खोज, Skill Inspector और सीमित LRU कैश शामिल हैं।" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: ऑन-डिमांड लोड होने वाली 257 जाँची गई स्किल्स का एक छोटा कैटलॉग, जिसमें इंटेंट-अवेयर BM25F खोज, Skill Inspector और सीमित LRU कैश शामिल हैं।" width="1000" />
 
 <sub>~397 KB कैटलॉग में 257 जाँची-परखी स्किल्स। फ़ाइलें केवल तभी डाउनलोड होती हैं जब किसी कार्य को उनकी ज़रूरत हो, और फिर आपकी स्टोरेज सीमा के भीतर रहती हैं।</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # रीड-ओनल�
 ### पोर्टेबल टीम कॉन्फ़िग (`maze.json` + `maze sync`)
 
 किसी भी रिपॉज़िटरी में एक छोटा `maze.json` commit करें ताकि टीम के हर सदस्य को `maze sync` के ज़रिए ठीक वही पिन की गई स्किल्स मिलें — जो बिना मेगाबाइट्स की स्किल फ़ाइलें commit किए साफ़-सुथरे ढंग से `.agents/skills/` और `.claude/skills/` में प्रोजेक्ट हो जाती हैं।
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## दस्तावेज़
 

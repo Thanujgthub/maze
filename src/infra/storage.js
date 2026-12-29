@@ -37,7 +37,7 @@ export function checkFileListCollisions(files) {
 
 export function readJson(file, fallback) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return fallback;
   }
@@ -85,7 +85,7 @@ export function writeJson(file, data) {
   }
 }
 
-function isPidAlive(pid) {
+export function isPidAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
@@ -127,7 +127,7 @@ export function withLockSync(name, fn, { timeoutMs = 8000 } = {}) {
       fd = openSync(lockFile, 'wx');
       writeFileSync(fd, `${process.pid}:${Date.now()}`);
     } catch (err) {
-      if (err.code !== 'EEXIST') throw err;
+      if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
       if (breakIfStale(lockFile)) continue;
       if (Date.now() >= deadline) throw new Error(`storage lock timed out: ${name}`);
       sleepSync(20);
@@ -159,7 +159,7 @@ export async function withLock(name, fn, { timeoutMs = 30_000 } = {}) {
       fd = openSync(lockFile, 'wx');
       writeFileSync(fd, `${process.pid}:${Date.now()}`);
     } catch (err) {
-      if (err.code !== 'EEXIST') throw err;
+      if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
       if (breakIfStale(lockFile, 120_000)) continue;
       if (Date.now() >= deadline) throw new Error(`storage lock timed out: ${name}`);
       await new Promise((r) => setTimeout(r, 40));

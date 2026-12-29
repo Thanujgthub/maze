@@ -166,3 +166,52 @@ test('jobs reach done with a result, or failed with a message', async () => {
   assert.equal(failed.error, 'boom');
   assert.equal(getJob('nope'), undefined);
 });
+
+test('skillIds: [] brings zero skills', async () => {
+  const logs = [];
+  const res = await build(opts('no-skills', { skillIds: [], onLog: (l) => logs.push(l), run: fakeRun([]) }));
+  assert.deepEqual(res.skills, []);
+  assert.deepEqual(JSON.parse(readFileSync(join(res.dir, 'maze.json'), 'utf8')).skills, []);
+});
+
+test('UTF-8 BOM in result.json and scores.json still parses', async () => {
+  const run = async ({ cwd }) => {
+    if (isJudge(cwd)) {
+      const skilled = (side) => readFileSync(join(cwd, side, 'index.html'), 'utf8').includes('SKILLED');
+      const rows = [1, 2, 3, 4, 5].map((n) => ({ metric: `m${n}`, a: skilled('a') ? 9 : 4, b: skilled('b') ? 9 : 4, note: '{A} vs {B}' }));
+      writeFileSync(join(cwd, 'scores.json'), `\uFEFF${JSON.stringify({ rows })}`);
+    } else {
+      writeFileSync(join(cwd, 'index.html'), `<h1>${isBare(cwd) ? 'PLAIN' : 'SKILLED'}</h1>`);
+      mkdirSync(join(cwd, '.maze'), { recursive: true });
+      writeFileSync(join(cwd, '.maze', 'result.json'), `\uFEFF${JSON.stringify({ deliverable: 'index.html', kind: 'html' })}`);
+    }
+    return { code: 0, output: 'ok' };
+  };
+  const res = await build(opts('bom', { compare: true, run }));
+  assert.equal(res.deliverable, join(res.dir, 'index.html'));
+  assert.equal(res.kind, 'html');
+  assert.equal(res.report.verdict, 'better');
+});
+
+test('outcome prefers index.html over assets/hero.mp4 for web field', async () => {
+  const run = async ({ cwd }) => {
+    mkdirSync(join(cwd, 'assets'), { recursive: true });
+    writeFileSync(join(cwd, 'assets', 'hero.mp4'), 'mp4');
+    writeFileSync(join(cwd, 'index.html'), '<h1>Site</h1>');
+    return { code: 0, output: 'ok' };
+  };
+  const res = await build(opts('web-mp4', { field: 'web', skillIds: [], run }));
+  assert.equal(res.deliverable, join(res.dir, 'index.html'));
+  assert.equal(res.kind, 'html');
+});
+
+test('existing agent-created maze.json is not overwritten', async () => {
+  const custom = JSON.stringify({ version: 1, field: 'web', custom: true, skills: ['keep/me/here'] });
+  const run = async ({ cwd }) => {
+    writeFileSync(join(cwd, 'index.html'), '<h1>App</h1>');
+    writeFileSync(join(cwd, 'maze.json'), custom);
+    return { code: 0, output: 'ok' };
+  };
+  const res = await build(opts('keep-maze-json', { skillIds: [], run }));
+  assert.equal(readFileSync(join(res.dir, 'maze.json'), 'utf8'), custom);
+});

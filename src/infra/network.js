@@ -9,7 +9,7 @@ export async function request(url, timeout = 20_000) {
   let current = String(url);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const parsed = new URL(current);
-    if (!ALLOWED_HOSTS.has(parsed.hostname)) throw new Error(`host not allowed: ${current}`);
+    if (parsed.protocol !== 'https:' || parsed.port || !ALLOWED_HOSTS.has(parsed.hostname)) throw new Error(`host not allowed: ${current}`);
     const headers = { 'user-agent': 'maze' };
     // Never send GITHUB_TOKEN anywhere except api.github.com.
     if (parsed.hostname === 'api.github.com' && process.env.GITHUB_TOKEN) {
@@ -30,6 +30,23 @@ export async function request(url, timeout = 20_000) {
     return res;
   }
   throw new Error(`too many redirects: ${url}`);
+}
+
+export async function readTextLimited(res, maxBytes = 5 * 1024 * 1024) {
+  if (!res.body) {
+    const text = await res.text();
+    if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new Error('skill is larger than 5 MB');
+    return text;
+  }
+
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of res.body) {
+    bytes += chunk.byteLength;
+    if (bytes > maxBytes) throw new Error('skill is larger than 5 MB');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, bytes).toString('utf8');
 }
 
 export const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
@@ -91,10 +108,11 @@ export async function resolveRemote(id, { ref: pinnedRef, maxFiles = 400 } = {})
     if (rootMd && skillId.toLowerCase() === name.toLowerCase()) skillMd = rootMd;
     else if (rootMd) {
       // Allow root SKILL.md only if its frontmatter `name:` matches the requested skillId.
-      try {
-        const md = await (await request(`https://raw.githubusercontent.com/${repo}/${ref}/SKILL.md`, 10_000)).text();
+      const res = await request(`https://raw.githubusercontent.com/${repo}/${ref}/SKILL.md`, 10_000).catch(() => null);
+      if (res) {
+        const md = await readTextLimited(res);
         if (frontmatterField(md, 'name').toLowerCase() === skillId.toLowerCase()) skillMd = rootMd;
-      } catch {}
+      }
     }
   }
   if (!skillMd) throw new Error(`no skill "${skillId}" in ${repo}`);

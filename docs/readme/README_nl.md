@@ -20,7 +20,7 @@ Skills blijven extern totdat een taak ze echt nodig heeft, en worden dan vanaf e
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Eén kleine catalogus van 238 gecontroleerde skills die op aanvraag worden geladen, met intentiebewuste BM25F-zoekfunctie, Skill Inspector en begrensde LRU-cache." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Eén kleine catalogus van 257 gecontroleerde skills die op aanvraag worden geladen, met intentiebewuste BM25F-zoekfunctie, Skill Inspector en begrensde LRU-cache." width="1000" />
 
 <sub>257 gecontroleerde skills in een catalogus van ~397 KB. Bestanden worden alleen gedownload wanneer een taak erom vraagt en blijven onder je opslaglimiet.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # alleen-lezen Streamab
 ### Draagbare teamconfiguratie (`maze.json` + `maze sync`)
 
 Commit een klein `maze.json`-bestand in elke repository zodat iedereen in het team via `maze sync` precies dezelfde vastgepinde skills krijgt — netjes geplaatst in `.agents/skills/` en `.claude/skills/` zonder megabytes aan skillbestanden te hoeven committen.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Documentatie
 

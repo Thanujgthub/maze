@@ -247,7 +247,15 @@ const commands = {
     const field = takeFlag(args, '--field').at(-1) || 'app';
     const force = args.includes('--force');
     const [source] = stripFlags(args, ['--field'], ['--force']);
-    const entry = await addSkill(need(source, 'folder path or owner/repo/skill id'), { allowFlagged: force, field });
+    const entry = await addSkill(need(source, 'folder path or owner/repo/skill id'), {
+      allowFlagged: force,
+      field,
+      downloader: async (meta) => {
+        const r = await maze.use(meta.id, { allowUnvetted: true, ref: meta.ref, refuseFlaggedUnvetted: !force });
+        if (r.refused) throw new Error(`custom skill has safety flags (${r.flags.join(', ')}); pass --force to import anyway`);
+        return r;
+      },
+    });
     say(`Added custom skill: ${entry.id} (${size(entry.size)})`);
   },
   'remove-custom'(args) {
@@ -303,7 +311,7 @@ const commands = {
       const list = runMod.listJobs();
       if (asJson) return say(JSON.stringify(list, null, 2));
       if (!list.length) return say('No build jobs yet.');
-      for (const j of list) say(`${j.id.slice(0, 8)}  ${j.status.padEnd(11)}  ${j.field.padEnd(9)}  ${short(j.topic)}`);
+      for (const j of list) say(`${j.id}  ${j.status.padEnd(11)}  ${j.field.padEnd(9)}  ${short(j.topic)}`);
       return;
     }
     if (sub === 'show') {

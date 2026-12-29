@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: فهرس واحد صغير يضم 238 مهارة مُراجَعة تُحمَّل عند الطلب، مع بحث BM25F يدرك النية، وفاحص مهارات، وذاكرة تخزين مؤقت LRU محدودة." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: فهرس واحد صغير يضم 257 مهارة مُراجَعة تُحمَّل عند الطلب، مع بحث BM25F يدرك النية، وفاحص مهارات، وذاكرة تخزين مؤقت LRU محدودة." width="1000" />
 
 <sub>257 مهارة مُراجَعة في فهرس بحجم ~397 KB. لا تُنزَّل الملفات إلا عندما تستدعيها المهمة، ثم تبقى ضمن حد التخزين المحدد لديك.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # تشغيل خادم S
 ### إعدادات فريق محمولة (`maze.json` + `maze sync`)
 
 أودِع ملف `maze.json` صغيرًا في أي مستودع ليحصل كل فرد في الفريق على المهارات المثبّتة نفسها بدقة عبر `maze sync` — حيث تُسقط بوضوح في `.agents/skills/` و`.claude/skills/` دون إيداع ميغابايت من ملفات المهارات.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## التوثيق
 

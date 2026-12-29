@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Ένας μικροσκοπικός κατάλογος 238 ελεγμένων δεξιοτήτων που φορτώνονται κατά απαίτηση, με αναζήτηση BM25F βάσει πρόθεσης, Skill Inspector και οριοθετημένη cache LRU." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Ένας μικροσκοπικός κατάλογος 257 ελεγμένων δεξιοτήτων που φορτώνονται κατά απαίτηση, με αναζήτηση BM25F βάσει πρόθεσης, Skill Inspector και οριοθετημένη cache LRU." width="1000" />
 
 <sub>257 ελεγμένες δεξιότητες σε κατάλογο ~397 KB. Τα αρχεία λαμβάνονται μόνο όταν τα απαιτεί μια εργασία και παραμένουν κάτω από το όριο αποθήκευσης.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # εκτέλεση δι
 ### Φορητή ρύθμιση ομάδας (`maze.json` + `maze sync`)
 
 Κάντε commit ένα μικρό `maze.json` σε οποιοδήποτε αποθετήριο ώστε όλη η ομάδα να λαμβάνει ακριβώς τις ίδιες καρφιτσωμένες δεξιότητες μέσω `maze sync` — προβαλλόμενες καθαρά στους φακέλους `.agents/skills/` και `.claude/skills/` χωρίς να χρειάζεται commit για megabytes αρχείων δεξιοτήτων.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Τεκμηρίωση
 

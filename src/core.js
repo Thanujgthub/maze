@@ -7,7 +7,7 @@ import { NOT_BROUGHT, RISKS, scan, scanDetailed } from './domain/scanner.js';
 import { buildSearchIndex, inSubs, pickSaver, qualityScore, sanitizePrompt, searchIndex, suggestPrompt } from './domain/search.js';
 import { detectStack } from './domain/stack.js';
 import { onPath } from './infra/agents.js';
-import { encodePath, findRemote as networkFindRemote, frontmatterField, request, resolveRemote } from './infra/network.js';
+import { encodePath, findRemote as networkFindRemote, frontmatterField, readTextLimited, request, resolveRemote } from './infra/network.js';
 import { badPath, checkFileListCollisions, DEFAULT_CAP, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, readMap, renameWithRetry, validId, withLock, withLockSync, writeJson } from './infra/storage.js';
 import { customSkillDir, loadCustomSkills } from './services/custom.js';
 
@@ -78,7 +78,10 @@ export function suggest(prompt, { cwd, limit = 3 } = {}) {
     isCached: (id) => Boolean(readMeta(id)),
     limit,
   });
-  return { ...res, hits: withSaver(res.hits, res.sanitized, { field }) };
+  const hits = withSaver(res.hits, res.sanitized, {
+    field: res.hits.some((h) => h.skill.fields?.includes(field)) ? field : undefined,
+  });
+  return { ...res, hits };
 }
 
 // The token saver to pair with a task, or undefined. One that needs a program is offered only when that program is here.
@@ -150,7 +153,7 @@ function scanFolder(dir, files) {
   return [...seen];
 }
 
-async function download(skill, dest, { refuseFlaggedUnvetted = false } = {}) {
+async function download(skill, dest, { refuseFlaggedUnvetted = false, byPin = false } = {}) {
   const { repo, ref, path = '', files } = skill;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || repo.split('/').some((p) => p === '.' || p === '..')) throw new Error(`bad repo: ${repo}`);
   if (!/^[0-9a-f]{40}$/i.test(ref)) throw new Error(`bad ref: ${ref}`);
@@ -209,6 +212,7 @@ async function download(skill, dest, { refuseFlaggedUnvetted = false } = {}) {
       ref,
       size: total,
       vetted: skill.vetted,
+      byPin: Boolean(byPin),
       pinned: readMeta(skill.id)?.pinned || false,
       flags,
       fetchedAt: now,
@@ -225,26 +229,28 @@ async function download(skill, dest, { refuseFlaggedUnvetted = false } = {}) {
 export async function peek(id) {
   if (!validId(id)) throw new Error(`bad skill id: ${id}`);
   const listed = getSkill(id);
-  const localDir = listed?.custom && id.startsWith('local/custom/') ? customSkillDir(id) : skillDir(id);
+  const localCustom = listed?.custom && id.startsWith('local/custom/');
+  const localDir = localCustom ? customSkillDir(id) : skillDir(id);
   const localMdPath = join(localDir, 'SKILL.md');
   const meta = readMeta(id);
   let skillMd = null;
-  let cached = Boolean(meta && existsSync(join(skillDir(id), 'SKILL.md')));
+  const hasLocalMd = existsSync(localMdPath);
+  const cached = Boolean(hasLocalMd && (meta || localCustom));
   let ref = listed?.ref || meta?.ref || null;
   let files = listed?.files || [];
 
-  if (existsSync(localMdPath)) {
+  if (hasLocalMd && (localCustom || (!meta?.byPin && (!listed?.ref || meta?.ref === listed.ref)))) {
     skillMd = readFileSync(localMdPath, 'utf8');
     if (!files.length) files = walk(localDir);
   } else if (listed?.repo && listed?.ref) {
     const res = await request(`https://raw.githubusercontent.com/${listed.repo}/${listed.ref}/${listed.path ? encodePath(listed.path) + '/' : ''}SKILL.md`, 15_000);
-    skillMd = await res.text();
+    skillMd = await readTextLimited(res, MAX_SKILL_BYTES);
   } else {
     const remote = await resolveRemote(id);
     ref = remote.ref;
     files = remote.files;
     const res = await request(`https://raw.githubusercontent.com/${remote.repo}/${remote.ref}/${remote.path ? encodePath(remote.path) + '/' : ''}SKILL.md`, 15_000);
-    skillMd = await res.text();
+    skillMd = await readTextLimited(res, MAX_SKILL_BYTES);
   }
 
   const licenseFile = files.find((f) => /^(licen[cs]e|copying)(\..+)?$/i.test(f.path))?.path || null;
@@ -299,13 +305,16 @@ export async function use(id, { allowUnvetted = false, ref: pinnedRef, refuseFla
     const dir = skillDir(id);
     const meta = readMeta(id);
     const wantedRef = pinnedRef || listed?.ref;
-    const fresh = meta && existsSync(join(dir, 'SKILL.md')) && (!wantedRef || meta.ref === wantedRef);
+    const fresh = meta && existsSync(join(dir, 'SKILL.md')) && (wantedRef ? meta.ref === wantedRef : !meta.byPin);
 
     if (!fresh) {
       const spec = listed && (!pinnedRef || pinnedRef === listed.ref)
         ? { ...listed, vetted: true }
         : { ...(await resolveRemote(id, { ref: pinnedRef })), vetted: Boolean(listed && pinnedRef === listed.ref) };
-      const outcome = await download(spec, dir, { refuseFlaggedUnvetted });
+      const outcome = await download(spec, dir, {
+        refuseFlaggedUnvetted,
+        byPin: Boolean(pinnedRef && pinnedRef !== listed?.ref),
+      });
       if (outcome.refused) {
         return { id, name: outcome.name, vetted: false, refused: true, dir: null, skillMd: '', files: [], size: outcome.size, flags: outcome.flags };
       }

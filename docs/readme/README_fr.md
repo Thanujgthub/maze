@@ -20,7 +20,7 @@ Les skills restent distants jusqu'à ce qu'une tâche en ait réellement besoin,
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze : Un minuscule catalogue de 238 skills vérifiés chargés à la demande, avec recherche BM25F sensible à l'intention, Skill Inspector et cache LRU borné." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze : Un minuscule catalogue de 257 skills vérifiés chargés à la demande, avec recherche BM25F sensible à l'intention, Skill Inspector et cache LRU borné." width="1000" />
 
 <sub>257 skills vérifiés dans un catalogue d'environ 397 Ko. Les fichiers ne sont téléchargés que lorsqu'une tâche l'exige, puis restent sous votre plafond de stockage.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # lancer le serveur HTT
 ### Configuration d'équipe portable (`maze.json` + `maze sync`)
 
 Versionnez un minuscule fichier `maze.json` dans n'importe quel dépôt afin que toute l'équipe obtienne exactement les mêmes skills épinglés via `maze sync` — projetés proprement dans `.agents/skills/` et `.claude/skills/` sans avoir à commiter des mégaoctets de fichiers de skills.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Documentation
 

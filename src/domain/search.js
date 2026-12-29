@@ -30,8 +30,9 @@ const TECH_TOKENS = [
   [/\brest\s*\/\s*graphql\b/gi, 'rest graphql'],
 ];
 
-// Non-software idioms where "code" or similar words must never trigger software-engineering skills.
+// Mask phrases that would otherwise imply negation or a software task.
 const IDIOM_MASKS = [
+  [/\b(?:(?:have )?no idea|not sure|not only|(?:don't|do not) (?:know|stop until))\b/gi, ' '],
   [/\bcode\s+of\s+conduct\b/gi, 'conduct_policy'],
   [/\bemployee\s+handbook\b/gi, 'hr_handbook'],
   [/\bdress\s+code\b/gi, 'attire rule'],
@@ -61,8 +62,9 @@ const SPECIFIC_TECH = new Set([
   'azure', 'aws', 'gcp', 'cloudflare', 'vercel', 'threejs', 'webgl', 'pixijs', 'godot', 'unity', 'unreal', 'blender', 'sculta',
   'pandas', 'polars', 'duckdb', 'pytorch', 'tensorflow', 'scikit', 'xgboost', 'd3js', 'd3', 'echarts', 'plotly',
   'matplotlib', 'streamlit', 'playwright', 'cypress', 'jest', 'vitest', 'pytest', 'figma', 'excel', 'xlsx', 'pptx',
-  'docx', 'powerpoint', 'latex', 'typst', 'whisper',
+  'docx', 'pdf', 'powerpoint', 'latex', 'typst', 'whisper',
 ]);
+const SPECIFIC_TECH_STEMS = new Set([...SPECIFIC_TECH].map(stem));
 
 // Mutually competing ecosystems: if the query explicitly asks for key X, damp skills exclusively about a competitor.
 const TECH_CONFLICTS = [
@@ -76,13 +78,14 @@ const TECH_CONFLICTS = [
   ['remotion', ['manim', 'hyperframes']],
   ['manim', ['remotion', 'hyperframes']],
   ['blender', ['threejs', 'godot', 'unity']],
-  ['postgres', ['mongodb', 'upstash', 'redis', 'lark', 'wecom']],
+  ['postgres', ['duckdb', 'mongodb', 'upstash', 'redis', 'lark', 'wecom']],
   ['pandas', ['revops', 'search-console', 'lark']],
   ['duckdb', ['revops', 'search-console', 'lark']],
 ];
 
 // Simple alias expansion for everyday phrasings (weighted lower than direct matches).
 const CONCEPT_ALIASES = {
+  __proto__: null,
   deck: ['slides', 'pptx', 'presentation'],
   pitch: ['slides', 'pptx', 'presentation'],
   investor: ['pitch', 'deck'],
@@ -135,7 +138,7 @@ export function sanitizePrompt(raw) {
   // Strip code fences and inline code first.
   text = text.replace(/```[\s\S]*?(```|$)|`[^`\n]*`/g, ' ');
   // Normalize NFKC and preserve key dotted/slashed tech tokens BEFORE URL/path stripping.
-  text = text.normalize('NFKC');
+  text = text.normalize('NFKC').replace(/[\u2018\u2019]/g, "'");
   for (const [re, replacement] of TECH_TOKENS) text = text.replace(re, replacement);
   // Strip URLs, file paths, and ordinary filenames.
   text = text.replace(/https?:\S+|\S*[\\/]\S*|\b[\w-]+\.[a-z0-9]{1,5}\b/gi, ' ');
@@ -410,7 +413,13 @@ export function searchIndex(index, query, opts = {}) {
     const share = strongHits / unique.length;
     const clear =
       matchedPhrases.length > 0 ||
-      (strict ? strongHits >= 2 && share >= 0.15 : strongHits >= 1 && share >= 0.1);
+      (strict
+        ? strongHits >= 2 && share >= 0.15
+        : strongHits >= 1 &&
+          share >= 0.1 &&
+          (unique.length < 3 ||
+            matchedTerms.length >= 2 ||
+            unique.some((w) => (SPECIFIC_TECH.has(w) || SPECIFIC_TECH_STEMS.has(w)) && nameOrLabelSet.has(w))));
     const floor = strict ? FLOOR_STRICT : FLOOR;
     if (!clear || bm25 < floor) continue;
 
@@ -465,7 +474,7 @@ export function pickSaver(skills, text, inFields, usable = () => true) {
 export function suggestPrompt(prompt, { index, field, stack = [], stats = {}, isCached = () => false, limit = 3 } = {}) {
   const raw = String(prompt || '').trim();
   if (!raw) return { skippedReason: 'Empty prompt', sanitized: '', stack, hits: [] };
-  if (/^[/<[]/.test(raw)) return { skippedReason: 'Slash command or harness notice', sanitized: '', stack, hits: [] };
+  if (/^[/<[]/.test(raw.replace(/^(?:\[(?:Image|Pasted text) #\d+[^\]]*\]\s*)+/i, ''))) return { skippedReason: 'Slash command or harness notice', sanitized: '', stack, hits: [] };
   const sanitized = sanitizePrompt(raw);
   const wordCount = sanitized ? sanitized.split(/\s+/).length : 0;
   if (wordCount < 5) return { skippedReason: `Too short (${wordCount} words; hook needs 5+)`, sanitized, stack, hits: [] };

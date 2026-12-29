@@ -39,6 +39,14 @@ class Refused extends Error {
 const need = (ok, message, status = 400) => {
   if (!ok) throw new Refused(status, message);
 };
+const asBad = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    if (e instanceof Refused) throw e;
+    throw new Refused(400, e.message);
+  }
+};
 
 function skills() {
   const cached = new Map(core.list().map((s) => [s.id, s]));
@@ -244,11 +252,19 @@ export function createServer({ run, defaultDirOverride } = {}) {
         return { usage: core.usage(), skill: null, removed };
       }
       if (route === 'POST /api/custom/create') {
-        const res = createSkill({ name: body.name, dir: body.dir, field: body.field, description: body.description });
+        const res = asBad(() => createSkill({ name: body.name, dir: body.dir, field: body.field, description: body.description }));
         return res;
       }
       if (route === 'POST /api/custom/add') {
-        const entry = await addSkill(body.source, { allowFlagged: body.force === true, field: body.field || 'app' }).catch((e) => {
+        const entry = await addSkill(body.source, {
+          allowFlagged: body.force === true,
+          field: body.field || 'app',
+          downloader: async (meta) => {
+            const r = await core.use(meta.id, { allowUnvetted: true, ref: meta.ref, refuseFlaggedUnvetted: body.force !== true });
+            if (r.refused) throw new Error(`custom skill has safety flags (${r.flags.join(', ')}); pass force to import anyway`);
+            return r;
+          },
+        }).catch((e) => {
           throw new Refused(400, e.message);
         });
         return { skill: entry, skills: skills() };
@@ -258,19 +274,21 @@ export function createServer({ run, defaultDirOverride } = {}) {
         return { removed: true, skills: skills() };
       }
       if (route === 'POST /api/packs/save') {
-        const pack = savePack(body);
+        const pack = asBad(() => savePack(body));
         return { pack, packs: listPacks() };
       }
       if (route === 'POST /api/packs/delete') {
-        need(deletePack(body.id), 'pack not found', 404);
+        need(asBad(() => deletePack(body.id)), 'pack not found', 404);
         return { deleted: true, packs: listPacks() };
       }
       if (route === 'POST /api/agents/toggle') {
-        const messages = setAgentConnection(body.id, body.connect === true);
+        const messages = asBad(() => setAgentConnection(body.id, body.connect === true));
         return { messages, agents: listAgentStatuses() };
       }
       if (route === 'POST /api/sync') {
-        const result = await syncProject(body.dir || process.cwd(), { clean: body.clean === true, useSkill: core.use, getSkill: core.getSkill });
+        const result = await syncProject(body.dir || process.cwd(), { clean: body.clean === true, useSkill: core.use, getSkill: core.getSkill }).catch((e) => {
+          throw new Refused(400, e.message);
+        });
         return result;
       }
       if (req.method === 'POST' && /^\/api\/job\/[\w-]+\/cancel$/.test(url.pathname)) {
@@ -305,7 +323,7 @@ export function createServer({ run, defaultDirOverride } = {}) {
         need(!earlier || (await run.getJob(earlier))?.status !== 'running', 'A build is already running in that folder.');
         const payload = { topic, field, subs, dir: resolve(dir), agent, compare: mode === 'new' && compare === true };
         if (mode !== 'new') payload.mode = mode;
-        if (Array.isArray(skillIds) && skillIds.length) payload.skillIds = skillIds.slice(0, 5);
+        if (Array.isArray(skillIds)) payload.skillIds = skillIds.slice(0, 5);
         const jobId = await run.startJob(payload);
         building.set(folderKey, jobId);
         return { jobId };
@@ -327,7 +345,7 @@ export function createServer({ run, defaultDirOverride } = {}) {
       const { host, origin } = req.headers;
       need(host === `127.0.0.1:${port}` || host === `localhost:${port}`, 'forbidden', 403);
       need(origin === undefined || origin === `http://${host}`, 'forbidden', 403);
-      const url = new URL(req.url, `http://${host}`);
+      const url = asBad(() => new URL(req.url, `http://${host}`));
       if (url.pathname.startsWith('/api/')) {
         const data = await api(req, res, url);
         if (data !== undefined) json(200, data);

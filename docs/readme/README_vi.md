@@ -20,7 +20,7 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ gồm 238 kỹ năng đã kiểm duyệt được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ gồm 257 kỹ năng đã kiểm duyệt được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
 
 <sub>257 kỹ năng đã kiểm duyệt trong một danh mục ~397 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # chạy máy chủ Str
 ### Cấu hình nhóm di động (`maze.json` + `maze sync`)
 
 Commit một tệp `maze.json` nhỏ gọn vào bất kỳ kho lưu trữ nào để mọi thành viên trong nhóm đều nhận được đúng các kỹ năng đã ghim phiên bản thông qua `maze sync` — được ánh xạ gọn gàng vào `.agents/skills/` và `.claude/skills/` mà không cần commit hàng megabyte tệp kỹ năng.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Tài liệu
 
