@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: 의도 인식 BM25F 검색, 스킬 인스펙터, 용량 제한 LRU 캐시를 갖춘 검증된 238개 스킬의 온디맨드 컴팩트 카탈로그." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: 의도 인식 BM25F 검색, 스킬 인스펙터, 용량 제한 LRU 캐시를 갖춘 검증된 257개 스킬의 온디맨드 컴팩트 카탈로그." width="1000" />
 
 <sub>약 397 KB 카탈로그에 담긴 257개의 검증된 스킬. 작업이 요청할 때만 파일이 다운로드되며 설정한 저장 공간 상한 내에서 유지됩니다.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # 읽기 전용 Streama
 ### 이식 가능한 팀 설정(`maze.json` + `maze sync`)
 
 어떤 저장소에든 작은 `maze.json` 파일을 커밋해 두면 팀원 모두가 `maze sync`를 통해 정확히 동일한 고정 버전의 스킬을 받을 수 있습니다. 수 MB의 스킬 파일을 커밋하지 않고도 `.agents/skills/`와 `.claude/skills/`에 깔끔하게 반영됩니다.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## 문서
 

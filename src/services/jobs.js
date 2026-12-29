@@ -12,11 +12,22 @@ function sanitizeJobId(id) {
   return typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
 }
 
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+}
+
 function persist(job) {
   try {
     mkdirSync(jobDir(job.id), { recursive: true });
     writeJson(join(jobDir(job.id), 'job.json'), {
       id: job.id,
+      pid: job.pid ?? process.pid,
       status: job.status,
       phase: job.phase,
       topic: job.topic,
@@ -45,8 +56,8 @@ function readDiskJob(id) {
       log = readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean).slice(-500);
     } catch {}
   }
-  // If a disk job still claims "running" without an active entry in this process, mark interrupted.
-  if (meta.status === 'running' && !active.has(id)) {
+  // Only mark "running" -> "interrupted" when this process does not own it and its recorded PID is dead.
+  if (meta.status === 'running' && !active.has(id) && (!meta.pid || meta.pid === process.pid || !pidAlive(meta.pid))) {
     meta.status = 'interrupted';
     meta.phase = 'interrupted';
     meta.error = meta.error || 'Server restarted before this build finished.';
@@ -64,6 +75,7 @@ export function createJobRecord(opts) {
   const controller = new AbortController();
   const job = {
     id,
+    pid: process.pid,
     status: 'running',
     phase: 'preparing',
     topic: String(opts.topic || '').slice(0, 2000),
@@ -127,7 +139,13 @@ export function cancelJob(id) {
 export function getJob(id) {
   const entry = active.get(id);
   if (entry) return entry.job;
-  return readDiskJob(id) ?? undefined;
+  const exact = readDiskJob(id);
+  if (exact) return exact;
+  if (typeof id === 'string' && /^[\w-]{6,80}$/.test(id)) {
+    const matches = listJobs().filter((j) => j.id.startsWith(id));
+    if (matches.length === 1) return matches[0];
+  }
+  return undefined;
 }
 
 export function listJobs(limit = 50) {

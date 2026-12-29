@@ -1,12 +1,14 @@
 import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { get as httpGet } from 'node:http';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { patchSettings } from '../src/install.js';
 
 const BIN = fileURLToPath(new URL('../bin/maze.js', import.meta.url));
@@ -57,16 +59,77 @@ test('MCP: tools and instructions', async () => {
 
 test('MCP: find, use and box', async () => {
   assert.match(await call('maze_find', { task: PROMPT }), /acme\/skills\/motion .*on this computer/);
+  assert.strictEqual(await call('maze_find', { task: PROMPT, field: 'unknown-field' }), await call('maze_find', { task: PROMPT }));
   assert.match(await call('maze_use', { id: 'acme/skills/motion' }), /\(vetted\)[\s\S]*does not override[\s\S]*# Motion body/);
   assert.match(await call('maze_use', { id: 'other/repo/plain' }), /\(unvetted\)[\s\S]*untrusted[\s\S]*# Plain body/);
+  assert.match(await call('maze_inspect', { id: 'other/repo/plain' }), /unvetted[\s\S]*# Plain body/);
+  const inspectRefused = await call('maze_inspect', { id: 'other/repo/evil' });
+  assert.match(inspectRefused, /Maze did not return other\/repo\/evil: safety flags prompt-injection/);
+  assert.doesNotMatch(inspectRefused, /EVIL-BODY/);
   const refused = await call('maze_use', { id: 'other/repo/evil' });
   assert.match(refused, /prompt-injection.*--unvetted/);
   assert.doesNotMatch(refused, /EVIL-BODY|\n/);
   assert.match(await call('maze_box'), /- video \(/);
+  const manifest = join(tmp, 'maze.json');
+  assert.match(await call('maze_box', { field: 'video', subs: ['missing-sub'], save: true }), /Unknown subs: missing-sub\. Choose from:/);
+  assert.ok(!existsSync(manifest));
   await call('maze_box', { field: 'video', save: true });
-  const box = JSON.parse(readFileSync(join(tmp, 'maze.json'), 'utf8'));
+  const saved = readFileSync(manifest, 'utf8');
+  const box = JSON.parse(saved);
   assert.strictEqual(box.field, 'video');
   assert.strictEqual(box.skills.length, 2);
+  assert.deepStrictEqual(box.pins, { 'acme/skills/motion': ref, 'acme/skills/promo': ref });
+  assert.match(await call('maze_box', { field: 'web', save: true }), /maze\.json already exists .*not overwritten/);
+  assert.strictEqual(readFileSync(manifest, 'utf8'), saved);
+});
+
+test('remote MCP survives malformed HTTP requests and serves reviewed catalog skills only', async () => {
+  const { serveHttp } = await import('../src/mcp.js');
+  const old = { MAZE_CATALOG: process.env.MAZE_CATALOG, MAZE_HOME: process.env.MAZE_HOME };
+  const customFile = join(home, 'custom.json');
+  const customId = 'local/custom/private-video';
+  writeFileSync(customFile, JSON.stringify([{ ...skill('private-video'), id: customId, custom: true }]));
+  Object.assign(process.env, { MAZE_CATALOG: catalog, MAZE_HOME: home });
+  const remote = new Client({ name: 'test-http', version: '1' });
+  let server;
+  try {
+    server = await serveHttp(['--port', '0']);
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const badPath = await fetch(`${base}//`);
+    assert.strictEqual(badPath.status, 400);
+    assert.deepStrictEqual(await badPath.json(), { error: 'bad request' });
+    const badHost = await new Promise((resolve, reject) => {
+      httpGet(`${base}/health`, { headers: { Host: 'bad host' } }, (res) => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode));
+      }).on('error', reject);
+    });
+    assert.strictEqual(badHost, 400);
+    const health = await fetch(`${base}/health`);
+    assert.strictEqual((await health.json()).ok, true);
+
+    await remote.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    const remoteCall = async (name, args) => (await remote.callTool({ name, arguments: args })).content[0].text;
+    for (const name of ['maze_inspect', 'maze_use']) {
+      for (const id of [customId, 'other/repo/plain']) {
+        assert.match(await remoteCall(name, { id }), /serves reviewed catalog skills only/);
+      }
+      assert.match(await remoteCall(name, { id: 'acme/skills/motion' }), /# Motion body/);
+    }
+    for (const [name, args] of [['maze_find', { task: PROMPT }], ['maze_box', { field: 'video' }]]) {
+      const text = await remoteCall(name, args);
+      assert.match(text, /acme\/skills\/motion/);
+      assert.doesNotMatch(text, /private-video/);
+    }
+  } finally {
+    await remote.close();
+    if (server) {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+    }
+    rmSync(customFile, { force: true });
+    for (const k of ['MAZE_CATALOG', 'MAZE_HOME']) if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k];
+  }
 });
 
 test('MCP: compare writes a report and records the outcome', async () => {
@@ -140,7 +203,7 @@ test('patchSettings: refuses bad JSON, creates a missing file', () => {
 });
 
 test('install and uninstall against fake CLIs', () => {
-  const dir = join(tmp, 'fake bin');
+  const dir = join(tmp, 'fake %MAZE_TEST_TOKEN% 50% off bin');
   const config = join(tmp, 'claude config');
   mkdirSync(dir);
   for (const name of ['claude', 'codex']) {
@@ -151,14 +214,21 @@ test('install and uninstall against fake CLIs', () => {
   }
   // PATH holds only the fakes, so the real CLIs cannot run.
   const fake = Object.fromEntries(Object.entries(env).filter(([k]) => k.toUpperCase() !== 'PATH'));
-  Object.assign(fake, { PATH: [dir].join(delimiter), CLAUDE_CONFIG_DIR: config, MAZE_USER_HOME: tmp });
+  Object.assign(fake, { PATH: [dir].join(delimiter), CLAUDE_CONFIG_DIR: config, MAZE_USER_HOME: tmp, MAZE_TEST_TOKEN: 'expanded' });
   const maze = (command) => spawnSync(process.execPath, [BIN, command], { env: fake, cwd: tmp, encoding: 'utf8' });
 
+  const claudeMcp = join(tmp, '.claude.json');
+  const codexMcp = join(tmp, '.codex', 'config.toml');
+  mkdirSync(join(tmp, '.codex'));
+  writeFileSync(claudeMcp, '{"mcpServers":{"existing":{}}}');
+  writeFileSync(codexMcp, '[mcp_servers.existing]\n');
   const installed = maze('install');
   assert.strictEqual(installed.status, 0, installed.stderr);
   const log = readFileSync(join(dir, 'log.txt'), 'utf8').replaceAll('"', '');
   assert.ok(log.includes(`claude mcp add --scope user maze -- node ${BIN} mcp`), log);
   assert.ok(log.includes(`codex mcp add maze -- node ${BIN} mcp`), log);
+  assert.strictEqual(readFileSync(`${claudeMcp}.maze-backup`, 'utf8'), '{"mcpServers":{"existing":{}}}');
+  assert.strictEqual(readFileSync(`${codexMcp}.maze-backup`, 'utf8'), '[mcp_servers.existing]\n');
   const settings = join(config, 'settings.json');
   assert.match(read(settings).hooks.UserPromptSubmit[0].hooks[0].command, /^node ".+maze\.js" hook$/);
   assert.strictEqual(maze('uninstall').status, 0);

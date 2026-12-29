@@ -1,9 +1,9 @@
 // Portable project skill sync (`maze sync`): projects `maze.json` skills into
 // `.agents/skills/` (universal standard) and `.claude/skills/` (Claude Code).
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RISKS } from '../domain/scanner.js';
-import { META, readJson, validId } from '../infra/storage.js';
+import { badPath, META, readJson, validId } from '../infra/storage.js';
 
 const TARGET_ROOTS = ['.agents/skills', '.claude/skills'];
 
@@ -37,8 +37,21 @@ function isMazeOwned(folder) {
   return Boolean(meta && validId(meta.id));
 }
 
+function assertNoEscape(root, rel) {
+  let ancestor = join(root, rel);
+  while (!lstatSync(ancestor, { throwIfNoEntry: false })) {
+    if (ancestor === root) return;
+    ancestor = dirname(ancestor);
+  }
+  const fromRoot = relative(realpathSync(root), realpathSync(ancestor));
+  if (fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)) {
+    throw new Error(`${rel} points outside the project`);
+  }
+}
+
 export async function syncProject(dir, { clean = false, force = false, useSkill, getSkill } = {}) {
   const root = resolve(dir || '.');
+  for (const rel of TARGET_ROOTS) assertNoEscape(root, rel);
   if (clean) {
     const removed = [];
     for (const rel of TARGET_ROOTS) {
@@ -62,7 +75,18 @@ export async function syncProject(dir, { clean = false, force = false, useSkill,
 
   const synced = [];
   const skipped = [];
+  const usedFolders = new Set();
   for (const id of manifest.skills) {
+    const folder = safeFolder(id);
+    if (badPath(folder)) {
+      skipped.push({ id, reason: 'unsafe folder name' });
+      continue;
+    }
+    const folderKey = folder.toLowerCase();
+    if (usedFolders.has(folderKey)) {
+      skipped.push({ id, reason: `another skill already uses folder "${folder}"` });
+      continue;
+    }
     const listed = getSkill ? getSkill(id) : null;
     try {
       const loaded = await useSkill(id, { allowUnvetted: force || !listed, ref: manifest.pins[id] });
@@ -70,7 +94,7 @@ export async function syncProject(dir, { clean = false, force = false, useSkill,
         skipped.push({ id, reason: `safety flags: ${loaded.flags.join(', ')}` });
         continue;
       }
-      const folder = safeFolder(id);
+      for (const rel of TARGET_ROOTS) assertNoEscape(root, join(rel, folder));
       const conflictRoot = TARGET_ROOTS.find((rel) => {
         const dest = join(root, rel, folder);
         return existsSync(dest) && !isMazeOwned(dest);
@@ -79,6 +103,7 @@ export async function syncProject(dir, { clean = false, force = false, useSkill,
         skipped.push({ id, reason: `${conflictRoot}/${folder} exists and is not managed by Maze` });
         continue;
       }
+      usedFolders.add(folderKey);
       const written = [];
       for (const rel of TARGET_ROOTS) {
         const dest = join(root, rel, folder);

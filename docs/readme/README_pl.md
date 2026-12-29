@@ -20,7 +20,7 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: jeden niewielki katalog 238 zweryfikowanych umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: jeden niewielki katalog 257 zweryfikowanych umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
 
 <sub>257 zweryfikowanych umiejętności w katalogu o rozmiarze ~397 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # uruchom serwer HTTP S
 ### Przenośna konfiguracja zespołowa (`maze.json` + `maze sync`)
 
 Zatwierdź niewielki plik `maze.json` w dowolnym repozytorium, aby każdy w zespole otrzymał dokładnie te same przypięte umiejętności przez `maze sync` — czysto odwzorowane w `.agents/skills/` oraz `.claude/skills/` bez commitowania megabajtów plików umiejętności.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Dokumentacja
 

@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze：包含 238 項經過審查且隨需載入技能的精巧目錄，具備意圖感知 BM25F 搜尋、技能檢查器與有界 LRU 快取。" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze：包含 257 項經過審查且隨需載入技能的精巧目錄，具備意圖感知 BM25F 搜尋、技能檢查器與有界 LRU 快取。" width="1000" />
 
 <sub>約 397 KB 的目錄收錄 257 項經過審查的技能。檔案僅在任務需要時下載，並保持在您的儲存空間上限之內。</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # 執行唯讀 Streamab
 ### 可攜式團隊設定（`maze.json` + `maze sync`）
 
 在任何儲存庫中提交一個精巧的 `maze.json`，團隊中的每個人就能透過 `maze sync` 取得完全相同的固定版本技能——乾淨地投影到 `.agents/skills/` 與 `.claude/skills/` 中，而不必將數 MB 的技能檔案提交進儲存庫。
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## 說明文件
 

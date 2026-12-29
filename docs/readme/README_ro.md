@@ -20,7 +20,7 @@ Competențele rămân la distanță până când o sarcină are nevoie de ele, a
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Un singur catalog compact de 238 de competențe verificate încărcate la cerere, cu căutare BM25F sensibilă la intenție, Inspector de competențe și cache LRU limitat." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Un singur catalog compact de 257 de competențe verificate încărcate la cerere, cu căutare BM25F sensibilă la intenție, Inspector de competențe și cache LRU limitat." width="1000" />
 
 <sub>257 de competențe verificate într-un catalog de ~397 KB. Fișierele se descarcă doar când o sarcină le solicită și rămân sub limita ta de stocare.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # pornește serverul HT
 ### Configurație portabilă de echipă (`maze.json` + `maze sync`)
 
 Adaugă un fișier minuscul `maze.json` în orice depozit pentru ca toată echipa să primească exact aceleași competențe fixate prin `maze sync` — proiectate curat în `.agents/skills/` și `.claude/skills/` fără a adăuga megabytes de fișiere de competențe în git.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Documentație
 

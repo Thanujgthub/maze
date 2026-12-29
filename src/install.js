@@ -14,21 +14,32 @@ export function setAgentConnection(id, add, opts) {
 }
 
 export async function main([action, ...args]) {
+  const badFlag = args.find((a) => a.startsWith('-'));
+  if (badFlag) throw new Error(`unknown option: ${badFlag}; see "maze help"`);
+
   const add = action === 'install' || action === 'init';
   const adapters = getAgentAdapters();
   const validTargets = new Set(['all', 'detected', ...adapters.map((a) => a.id)]);
 
-  const requested = args.filter((a) => !a.startsWith('--'));
+  const requested = args;
   const target = requested[0] || (action === 'init' ? 'detected' : 'all');
   for (const t of requested.length ? requested : [target]) {
     if (!validTargets.has(t)) throw new Error(`unknown target: ${t}; use ${[...validTargets].join(', ')}`);
   }
 
   let selected;
-  if (target === 'all') {
+  if (!add && target === 'all') {
+    selected = adapters.filter((a) => {
+      const status = agentStatus(a);
+      return status.mcpConfigured || status.hookConfigured || (a.kind === 'cli' && (Boolean(a.cli()) || a.detect()));
+    });
+    if (!selected.length) {
+      console.log('Maze is not connected to any agent.');
+      return;
+    }
+  } else if (target === 'all') {
     // Keep default `maze install` scoped to CLI agents (claude/codex) when detected, so existing scripts stay predictable.
-    selected = adapters.filter((a) => a.kind === 'cli' && (add ? Boolean(a.cli()) : Boolean(a.cli()) || a.detect()));
-    if (!selected.length && !add) selected = adapters.filter((a) => a.kind === 'cli');
+    selected = adapters.filter((a) => a.kind === 'cli' && Boolean(a.cli()));
   } else if (target === 'detected') {
     selected = adapters.filter((a) => a.detect() && (a.kind !== 'cli' || Boolean(a.cli())));
   } else {
@@ -42,7 +53,13 @@ export async function main([action, ...args]) {
   }
 
   for (const adapter of selected) {
-    for (const line of configureAgent(adapter, add)) console.log(line);
+    try {
+      for (const line of configureAgent(adapter, add)) console.log(line);
+    } catch (err) {
+      if (selected.length === 1) throw err;
+      console.error(`${adapter.id}: ${err.message}`);
+      process.exitCode = 1;
+    }
   }
   if (add) console.log(`Run "maze doctor" to verify all connections, or "maze uninstall ${target}" to undo.`);
 }

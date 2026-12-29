@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze：一个包含 238 项经过审查、按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze：一个包含 257 项经过审查、按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
 
 <sub>约 397 KB 的目录收录 257 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # 运行只读 Streamab
 ### 可移植的团队配置（`maze.json` + `maze sync`）
 
 在任意仓库中提交一个精简的 `maze.json`，团队中的每位成员就能通过 `maze sync` 获取完全一致的固定版本技能——干净地投影到 `.agents/skills/` 和 `.claude/skills/` 中，而无需把数 MB 的技能文件提交进仓库。
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## 文档
 

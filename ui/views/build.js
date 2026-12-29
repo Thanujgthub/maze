@@ -17,6 +17,7 @@ let draft = {
   dirEdited: false,
   agent: '',
   compare: false,
+  pack: false,
   candidates: [],
   selectedSkills: new Set(),
 };
@@ -107,17 +108,18 @@ export function renderBuild(root, store) {
   }
 
   async function refreshPreview() {
-    if (!draft.field) return renderBring();
+    if (!draft.field || draft.pack) return renderBring();
     const mine = ++suggestReq;
     try {
       const qs = new URLSearchParams({ field: draft.field, subs: [...draft.subs].join(','), topic: draft.topic });
       const { skills } = await api(`/api/box?${qs}`);
       if (mine !== suggestReq) return;
+      const skipped = new Set(draft.candidates.filter((s) => !draft.selectedSkills.has(s.id)).map((s) => s.id));
       draft.candidates = skills || [];
-      draft.selectedSkills = new Set(draft.candidates.map((s) => s.id));
+      draft.selectedSkills = new Set(draft.candidates.filter((s) => !skipped.has(s.id)).map((s) => s.id));
       renderBring();
     } catch (err) {
-      store.showError(err);
+      if (mine === suggestReq) store.showError(err);
     }
   }
 
@@ -134,6 +136,7 @@ export function renderBuild(root, store) {
             type: 'checkbox',
             checked: draft.subs.has(s.id) ? true : false,
             onchange: (e) => {
+              draft.pack = false;
               if (e.target.checked) draft.subs.add(s.id);
               else draft.subs.delete(s.id);
               refreshPreview();
@@ -146,6 +149,7 @@ export function renderBuild(root, store) {
   }
 
   function selectField(fieldId, subs = []) {
+    draft.pack = false;
     draft.field = fieldId;
     draft.subs = new Set(subs);
     for (const r of root.querySelectorAll('input[name="build-field"]')) r.checked = r.value === fieldId;
@@ -154,6 +158,8 @@ export function renderBuild(root, store) {
   }
 
   function applyPack(pack) {
+    draft.pack = true;
+    suggestReq++;
     draft.field = pack.field;
     draft.subs = new Set(pack.subs || []);
     const byId = new Map((store.state?.skills || []).map((s) => [s.id, s]));
@@ -190,9 +196,13 @@ export function renderBuild(root, store) {
         agent: draft.agent,
         mode: draft.mode,
         compare: draft.mode === 'new' && draft.compare,
-        skillIds: [...draft.selectedSkills],
       };
+      if (draft.candidates.length > 0) payload.skillIds = [...draft.selectedSkills];
       const { jobId } = await api('/api/build', payload);
+      if (draft.mode === 'new') {
+        draft.dir = '';
+        draft.dirEdited = false;
+      }
       store.activeJobId = jobId;
       await store.refreshJobs();
       store.navigate('results');

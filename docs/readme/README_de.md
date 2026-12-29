@@ -20,7 +20,7 @@ Skills bleiben entfernt, bis eine Aufgabe sie wirklich benötigt, und werden dan
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Ein winziger Katalog mit 238 geprüften Skills, die bei Bedarf geladen werden – mit intent-basierter BM25F-Suche, Skill Inspector und begrenztem LRU-Cache." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Ein winziger Katalog mit 257 geprüften Skills, die bei Bedarf geladen werden – mit intent-basierter BM25F-Suche, Skill Inspector und begrenztem LRU-Cache." width="1000" />
 
 <sub>257 geprüfte Skills in einem ~397 KB großen Katalog. Dateien werden erst heruntergeladen, wenn eine Aufgabe sie benötigt, und bleiben innerhalb Ihres Speicherlimits.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # schreibgeschützten S
 ### Portable Team-Konfiguration (`maze.json` + `maze sync`)
 
 Committen Sie eine winzige `maze.json` in ein beliebiges Repository, damit alle im Team über `maze sync` exakt dieselben fest verankerten Skills erhalten — sauber projiziert in `.agents/skills/` und `.claude/skills/`, ohne Megabytes an Skill-Dateien einchecken zu müssen.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Dokumentation
 

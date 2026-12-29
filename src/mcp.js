@@ -1,13 +1,13 @@
 // Stdio & Streamable HTTP MCP server. stdout belongs to stdio transport: never print here.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer as httpServer } from 'node:http';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
-import { box, find, findRemote, getSkill, loadCatalog, peek, record, RISKS, use, writeProject, withSaver } from './core.js';
+import { box, find, findRemote, getSkill, loadCatalog, peek, record, RISKS, scan, use, writeProject, withSaver } from './core.js';
 import { report } from './report.js';
 
 const PKG_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -35,8 +35,9 @@ export function createMcpServer({ remote = false } = {}) {
     server.registerTool(name, { description, inputSchema, ...(annotations ? { annotations } : {}) }, handler);
 
   const findTool = async ({ task, field, remote: wide }) => {
-    const hits = find(task, { field });
-    const out = withSaver(hits, task, { field, remote }).map(
+    if (field && !loadCatalog().fields.some((f) => f.id === field)) field = undefined;
+    const hits = find(task, { field }).filter((h) => !remote || !h.skill.custom);
+    const out = withSaver(hits, task, { field, remote }).filter((h) => !remote || !h.skill.custom).map(
       ({ skill, cached }) =>
         `- ${skill.id} (${line(skill.name)}): ${line(skill.why || skill.description)} [${size(skill.size)}, ${cached ? 'on this computer' : 'not downloaded yet'}${skill.flags?.includes('needs-key') ? ', needs a paid account or API key' : ''}]`,
     );
@@ -51,7 +52,15 @@ export function createMcpServer({ remote = false } = {}) {
 
   const inspectTool = async ({ id }) => {
     try {
+      const listed = getSkill(id);
+      if (remote && (!listed || listed.custom)) {
+        return reply(`Remote Maze server serves reviewed catalog skills only. "${line(id)}" is not in the catalog.`);
+      }
       const info = await peek(id);
+      if (!info.vetted) {
+        const risky = scan(info.skillMd).filter((f) => RISKS.includes(f));
+        if (risky.length) return reply(`Maze did not return ${line(id)}: safety flags ${risky.join(', ')}.`);
+      }
       return reply(
         [
           `Skill: ${line(info.name)} (${info.id})`,
@@ -73,7 +82,7 @@ export function createMcpServer({ remote = false } = {}) {
 
   const useTool = async ({ id }) => {
     const listed = getSkill(id);
-    if (remote && !listed) {
+    if (remote && (!listed || listed.custom)) {
       return reply(`Remote Maze server serves reviewed catalog skills only. "${line(id)}" is not in the catalog.`);
     }
     const skill = await use(id, { allowUnvetted: !remote && !listed, refuseFlaggedUnvetted: true });
@@ -97,17 +106,26 @@ export function createMcpServer({ remote = false } = {}) {
 
   const boxTool = ({ field, subs, save, dir }) => {
     const { fields } = loadCatalog();
-    if (!fields.some((f) => f.id === field)) {
+    const fieldInfo = fields.find((f) => f.id === field);
+    if (!fieldInfo) {
       const all = fields.map((f) => `- ${f.id} (${f.label}): ${f.subs.map((s) => s.id).join(', ')}`);
       return reply(`${field ? `Unknown field "${line(field)}". ` : ''}Ask the person to choose a field and subs:\n${all.join('\n')}`);
     }
-    const skills = box(field, subs).filter((s) => !s.saver).slice(0, 5);
+    const known = fieldInfo.subs.map((s) => s.id);
+    const bad = (subs || []).filter((s) => !known.includes(s.split('/').at(-1)));
+    if (bad.length) return reply(`Unknown subs: ${line(bad.join(', '))}. Choose from: ${known.join(', ')}`);
+    const skills = box(field, subs).filter((s) => !s.saver && !(remote && s.custom)).slice(0, 5);
     const out = skills.map((s) => `- ${s.id}: ${line(s.why || s.description)}`);
     if (!out.length) out.push('No skills in this box yet.');
     if (save && !remote) {
       const target = resolve(dir || '.');
-      writeProject(target, { version: 1, field, subs: subs || [], skills: skills.slice(0, 5).map((s) => s.id) });
-      out.push(`Saved maze.json in ${target}`);
+      if (existsSync(join(target, 'maze.json'))) {
+        out.push(`maze.json already exists in ${target}; not overwritten.`);
+      } else {
+        const pins = Object.fromEntries(skills.filter((s) => !s.custom && /^[0-9a-f]{40}$/i.test(s.ref) && !/^0+$/.test(s.ref)).map((s) => [s.id, s.ref]));
+        writeProject(target, { version: 1, field, subs: subs || [], skills: skills.map((s) => s.id), ...(Object.keys(pins).length ? { pins } : {}) });
+        out.push(`Saved maze.json in ${target}`);
+      }
     }
     return reply(out.join('\n'));
   };
@@ -189,7 +207,7 @@ export async function serveHttp(argv = []) {
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`bad port: ${values.port}`);
 
-  const server = httpServer(async (req, res) => {
+  const handle = async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
     if (url.pathname === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -230,6 +248,17 @@ export async function serveHttp(argv = []) {
     });
     await mcp.connect(transport);
     await transport.handleRequest(req, res, parsed);
+  };
+  const server = httpServer((req, res) => {
+    handle(req, res).catch(() => {
+      if (res.destroyed || res.writableEnded) return;
+      if (res.headersSent) {
+        res.end();
+      } else {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'bad request' }));
+      }
+    });
   });
 
   await new Promise((done, fail) => {

@@ -76,7 +76,7 @@ Launch with `maze ui` (or `node bin/maze.js ui` from a source checkout). The das
 
 ## Portable Project Setup (`maze.json` + `maze sync`)
 
-Commit a tiny `maze.json` in any project repository so teammates share the exact same pinned skills without committing megabytes of skill files:
+Commit a tiny `maze.json` in any project repository so teammates share the same skills (pinned by commit in a `"pins"` map in `maze.json` or by your Maze catalog version) without committing megabytes of skill files:
 
 ```json
 {
@@ -113,6 +113,8 @@ maze pack show nextjs-saas
 maze pack export nextjs-saas > team-pack.json
 maze pack import team-pack.json
 ```
+
+`maze pack import` accepts both UTF-8 and PowerShell UTF-16 JSON files.
 
 ## Remote / Streamable HTTP MCP (`maze serve`)
 

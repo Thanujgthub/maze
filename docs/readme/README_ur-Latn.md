@@ -20,7 +20,7 @@ Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho,
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: 238 vetted skills ka ek chhota catalog jo on-demand load hota hai, jisme BM25F intent-aware search, Skill Inspector aur mahdood LRU cache shamil hain." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: 257 vetted skills ka ek chhota catalog jo on-demand load hota hai, jisme BM25F intent-aware search, Skill Inspector aur mahdood LRU cache shamil hain." width="1000" />
 
 <sub>~397 KB ke catalog mein 257 vetted skills. Files sirf tab download hoti hain jab kisi task ko unki zaroorat ho, aur phir aapki storage had ke andar rehti hain.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # read-only Streamable 
 ### Portable team config (`maze.json` + `maze sync`)
 
 Kisi bhi repository mein ek chhoti si `maze.json` commit karein taake team ke har fard ko `maze sync` ke zariye bilkul wahi pinned skills milein — jo megabytes ki skill files commit kiye baghair saaf suthre andaaz mein `.agents/skills/` aur `.claude/skills/` mein project ho jati hain.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Dastavezaat
 

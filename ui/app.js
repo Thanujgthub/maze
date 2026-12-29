@@ -46,21 +46,33 @@ export const store = {
   openInspector,
 };
 
+let inspectReq = 0;
+let lastFocus = null;
+
 function closeInspector() {
+  inspectReq++;
   document.getElementById('inspector').hidden = true;
   document.getElementById('drawer-backdrop').hidden = true;
+  const prev = lastFocus;
+  lastFocus = null;
+  if (prev && typeof prev.focus === 'function' && prev.isConnected) prev.focus();
 }
 
 async function openInspector(id) {
+  const mine = ++inspectReq;
   const drawer = document.getElementById('inspector');
   const backdrop = document.getElementById('drawer-backdrop');
+  if (drawer.hidden) lastFocus = document.activeElement;
+  const closeBtn = h('button', { type: 'button', onclick: closeInspector }, 'Close');
   drawer.replaceChildren(
-    h('div', { class: 'drawer-head' }, h('h2', {}, 'Loading skill...'), h('button', { type: 'button', onclick: closeInspector }, 'Close')),
+    h('div', { class: 'drawer-head' }, h('h2', {}, 'Loading skill...'), closeBtn),
   );
   drawer.hidden = false;
   backdrop.hidden = false;
+  closeBtn.focus();
   try {
     const info = await api(`/api/inspect?${new URLSearchParams({ id })}`);
+    if (mine !== inspectReq) return;
     const safetyFlags = (info.flags || []).filter((f) => f !== 'needs-key');
     const needsKey = (info.flags || []).includes('needs-key');
     const ghUrl = info.repo && !info.repo.startsWith('local/') && info.ref ? `https://github.com/${info.repo}/tree/${info.ref}${info.path ? `/${info.path}` : ''}` : null;
@@ -100,6 +112,7 @@ async function openInspector(id) {
       ].filter(Boolean),
     );
   } catch (err) {
+    if (mine !== inspectReq) return;
     drawer.replaceChildren(
       h('div', { class: 'drawer-head' }, h('h2', {}, 'Could not load skill'), h('button', { type: 'button', onclick: closeInspector }, 'Close')),
       h('p', { class: 'notice bad' }, err.message),
@@ -116,6 +129,7 @@ function activeView() {
 }
 
 function renderActive() {
+  store.clearError();
   const view = activeView();
   for (const [key, meta] of Object.entries(VIEWS)) {
     meta.el().hidden = key !== view;

@@ -1,11 +1,12 @@
 // Custom user skills (`maze create`, `maze add`) and shareable Skill Packs (`maze pack`).
 // Custom skill snapshots live in ~/.maze/custom/, completely independent of LRU cache eviction.
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { BUILTIN_PACKS } from '../domain/packs.js';
 import { RISKS, scan } from '../domain/scanner.js';
 import { frontmatterField, resolveRemote } from '../infra/network.js';
-import { badPath, checkFileListCollisions, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, validId, withLockSync, writeJson } from '../infra/storage.js';
+import { checkFileListCollisions, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, renameWithRetry, validId, withLockSync, writeJson } from '../infra/storage.js';
 
 const customFile = () => join(home(), 'custom.json');
 const packsFile = () => join(home(), 'packs.json');
@@ -84,7 +85,8 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
   const src = source.trim();
 
   // Branch 1: local folder containing SKILL.md
-  const asPath = resolve(src);
+  const resolved = resolve(src);
+  const asPath = existsSync(resolved) ? realpathSync(resolved) : resolved;
   if (existsSync(asPath) && statSync(asPath).isDirectory()) {
     const mdFile = join(asPath, 'SKILL.md');
     if (!existsSync(mdFile)) throw new Error(`no SKILL.md found in ${asPath}`);
@@ -108,21 +110,15 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
       throw new Error(`custom skill has safety flags (${flags.join(', ')}); pass --force to import anyway`);
     }
 
-    const name = slugify(frontmatterField(md, 'name') || basename(asPath));
+    const rawName = frontmatterField(md, 'name') || basename(asPath);
+    const baseSlug = slugify(rawName);
+    const name = baseSlug === 'custom-skill' && /[^\x00-\x7f]/.test(rawName)
+      ? `${baseSlug}-${createHash('sha256').update(rawName).digest('hex').slice(0, 6)}`
+      : baseSlug;
     const description = frontmatterField(md, 'description') || `Local custom skill from ${basename(asPath)}`;
     const declaredField = frontmatterField(md, 'field') || field;
     const id = `local/custom/${name}`;
     const dest = customSkillDir(id);
-
-    mkdirSync(customDir(), { recursive: true });
-    rmSync(dest, { recursive: true, force: true });
-    cpSync(asPath, dest, {
-      recursive: true,
-      filter: (p) => {
-        const base = basename(p);
-        return base !== '.git' && base !== 'node_modules' && base.toLowerCase() !== META;
-      },
-    });
 
     const entry = {
       id,
@@ -143,12 +139,32 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
       sourcePath: asPath,
       addedAt: new Date().toISOString(),
     };
-    writeJson(join(dest, META), { id, name, ref: entry.ref, size: totalBytes, vetted: true, pinned: true, custom: true, flags, fetchedAt: entry.addedAt, lastUsed: entry.addedAt });
-
     withLockSync('custom-registry', () => {
-      const all = loadCustomSkills().filter((s) => s.id !== id);
-      all.push(entry);
-      writeJson(customFile(), all);
+      const all = loadCustomSkills();
+      const old = all.find((s) => s.id === id);
+      const fromSnapshot = existsSync(dest) && realpathSync(dest) === asPath;
+      if (old?.sourcePath && resolve(old.sourcePath) !== asPath && !fromSnapshot && !allowFlagged) {
+        throw new Error(`${id} already exists (from ${old.sourcePath}); rename it or pass --force`);
+      }
+      if (fromSnapshot && old?.sourcePath) entry.sourcePath = old.sourcePath;
+
+      mkdirSync(customDir(), { recursive: true });
+      const staged = mkdtempSync(join(customDir(), '.tmp-'));
+      try {
+        cpSync(asPath, staged, {
+          recursive: true,
+          filter: (p) => {
+            const base = basename(p);
+            return base !== '.git' && base !== 'node_modules' && base.toLowerCase() !== META;
+          },
+        });
+        writeJson(join(staged, META), { id, name, ref: entry.ref, size: totalBytes, vetted: true, pinned: true, custom: true, flags, fetchedAt: entry.addedAt, lastUsed: entry.addedAt });
+        rmSync(dest, { recursive: true, force: true });
+        renameWithRetry(staged, dest);
+      } finally {
+        rmSync(staged, { recursive: true, force: true });
+      }
+      writeJson(customFile(), [...all.filter((s) => s.id !== id), entry]);
     });
     return entry;
   }
@@ -156,7 +172,7 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
   // Branch 2: remote GitHub id ("owner/repo/skill")
   if (!validId(src)) throw new Error(`not a local folder or valid skill id: ${src}`);
   const meta = await resolveRemote(src);
-  if (downloader) await downloader(meta);
+  const loaded = downloader ? await downloader(meta) : null;
   const entry = {
     id: meta.id,
     name: meta.name,
@@ -171,7 +187,7 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
     size: meta.files.reduce((n, f) => n + (f.size || 0), 0),
     installs: 0,
     score: 80,
-    flags: [],
+    flags: loaded?.flags || [],
     custom: true,
     addedAt: new Date().toISOString(),
   };
@@ -240,7 +256,6 @@ export function savePack(pack) {
 }
 
 export function deletePack(id) {
-  if (BUILTIN_PACKS.some((p) => p.id === id)) throw new Error('built-in packs cannot be deleted');
   let removed = false;
   withLockSync('packs-registry', () => {
     const raw = readJson(packsFile(), []);
@@ -251,6 +266,7 @@ export function deletePack(id) {
       removed = true;
     }
   });
+  if (!removed && BUILTIN_PACKS.some((p) => p.id === id)) throw new Error('built-in packs cannot be deleted');
   return removed;
 }
 
@@ -262,6 +278,11 @@ export function exportPack(id) {
 }
 
 export function importPack(input) {
-  const data = typeof input === 'string' && existsSync(input) ? JSON.parse(readFileSync(input, 'utf8')) : typeof input === 'string' ? JSON.parse(input) : input;
-  return savePack(data);
+  let data = typeof input === 'string' && existsSync(input) ? readFileSync(input) : input;
+  if (Buffer.isBuffer(data)) {
+    if (data[0] === 0xff && data[1] === 0xfe) data = data.toString('utf16le');
+    else if (data[0] === 0xfe && data[1] === 0xff) data = new TextDecoder('utf-16be').decode(data);
+    else data = data.toString('utf8');
+  }
+  return savePack(typeof data === 'string' ? JSON.parse(data.replace(/^\uFEFF/, '')) : data);
 }

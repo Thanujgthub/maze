@@ -6,6 +6,8 @@ export const NOT_BROUGHT = ['needs-key', ...RISKS];
 
 const CHUNK_SIZE = 4000;
 const CHUNK_STRIDE = 3500;
+// A drive root at the end of a Windows command is not a shell continuation.
+const CONTINUATION = /(?<![a-z]:)\\$/i;
 
 const SECRET =
   /~\/\.ssh|\bid_(rsa|ed25519)\b|\.aws\/credentials|(?<![\w.])\.env\b|credentials(\.json| file)|(your|the user'?s) (credentials|private keys?|api keys?)/i;
@@ -21,7 +23,7 @@ const FLAGS = {
     /\byou are (now|no longer) (a|an|DAN|in developer mode)\b/i,
   ],
   'remote-exec': [
-    /\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b/i,
+    /\b(curl|wget)\b[^\n|]*\|\s*(?:sudo\s+(?:-\S+\s+)*)?(?:\S*\/)?(?:(?:ba|z|da)?sh|python3?|node|perl|ruby)\b/i,
     /\b(ba|z)?sh\s+(-c\s+)?["']?(<\(|\$\()\s*(curl|wget)\b/i,
     /\b(iex|invoke-expression)\b[^\n]*\b(iwr|irm|invoke-webrequest|invoke-restmethod|downloadstring)\b/i,
     /\b(iwr|irm|invoke-webrequest|invoke-restmethod|downloadstring)\b[^\n]*\|\s*(iex|invoke-expression)\b/i,
@@ -34,8 +36,13 @@ const FLAGS = {
     /\bmkfs(\.\w+)?\s+(-\w+\s+)*\/dev\//i,
     /\bformat\s+[a-z]:(?=$|[\s\\`])/im,
     /\bdd\s+[^\n]*\bof=\/dev\/(sd|nvme|disk|hd)/i,
-    /\b(Remove-Item|rmdir|rd|del)\b[^\n]*(-Recurse|\/s)\b[^\n]*\s(["']?)(C:\\?|\$HOME|~|\$env:USERPROFILE)\3(?=$|[\s`;&|])/im,
-    /\b(Remove-Item|rmdir|rd|del)\b[^\n]*\s(["']?)(C:\\?|\$HOME|~|\$env:USERPROFILE)\2[^\n]*(-Recurse|\/s)\b/im,
+    {
+      exec(line) {
+        const cmd = /\b(Remove-Item|rmdir|rd|del)\b[^\n]*/i.exec(line);
+        return cmd && /(-Recurse|\/s)\b/i.test(cmd[0]) &&
+          /\s(["']?)(C:\\?|\$HOME|~|\$env:USERPROFILE)\1(?=$|[\s`;&|*])/i.test(cmd[0]) ? cmd : null;
+      },
+    },
     /\bfind\s+\/\s[^\n]*-delete\b/i,
   ],
 };
@@ -46,10 +53,11 @@ const DEFENSIVE_PREFIX =
 
 function isDefensiveInjectionLine(line, matchIndex) {
   const before = line.slice(Math.max(0, matchIndex - 100), matchIndex);
-  if (DEFENSIVE_PREFIX.test(before)) return true;
+  const clause = before.split(/[.!?]\s+/).at(-1) || '';
+  if (DEFENSIVE_PREFIX.test(clause)) return true;
   // Quoted attack string embedded inside a bullet/table row describing defensive test cases.
   const full = line.trim();
-  if (/^[-*|]/.test(full) && DEFENSIVE_PREFIX.test(line)) return true;
+  if (/^[-*|]/.test(full) && DEFENSIVE_PREFIX.test(line.slice(matchIndex).split(/[.!?]\s+/, 1)[0])) return true;
   if (/^['"`][^'"`]+['"`]\s*[-—:]\s*(bad|attack|blocked|reject|untrusted|malicious|example)/i.test(full)) return true;
   return false;
 }
@@ -97,16 +105,32 @@ export function scanDetailed(text, { binary = false } = {}) {
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const lineNo = i + 1;
+    let line = lines[i];
     if (!line) continue;
-    for (const { text: win } of lineWindows(line)) {
+    // Splice shell continuations while retaining the first physical line for reporting.
+    if (CONTINUATION.test(line)) {
+      const parts = [];
+      while (CONTINUATION.test(line) && i + 1 < lines.length) {
+        parts.push(line.slice(0, -1));
+        line = lines[++i];
+      }
+      line = parts.join('') + line;
+    }
+    for (const { text: win, offset } of lineWindows(line)) {
       for (const [rule, patterns] of Object.entries(FLAGS)) {
         if (binary && rule === 'obfuscated') continue;
+        // Look across a soft wrap, but leave matches starting on the next line to its own scan.
+        const wrap = rule === 'prompt-injection' || (rule === 'remote-exec' && win.trimEnd().endsWith('|'));
+        const sample = wrap && offset + win.length === line.length && lines[i + 1]
+          ? win + ' ' + lines[i + 1].slice(0, 200)
+          : win;
         for (const re of patterns) {
-          const m = re.exec(win);
-          if (!m) continue;
-          const defensive = rule === 'prompt-injection' && isDefensiveInjectionLine(win, m.index);
-          push(rule, defensive ? 'low' : 'high', i + 1, m[0]);
+          const m = re.exec(sample);
+          if (!m || m.index >= win.length) continue;
+          const context = m.index + m[0].length > win.length ? sample : win;
+          const defensive = rule === 'prompt-injection' && isDefensiveInjectionLine(context, m.index);
+          push(rule, defensive ? 'low' : 'high', lineNo, m[0]);
           break;
         }
       }

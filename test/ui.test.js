@@ -148,3 +148,21 @@ test('keep, remove and cap change the state', async () => {
   assert.equal((await post('/api/remove', { id: ID })).status, 404);
   assert.equal((await post('/api/use', { id: 'not/in/catalog' })).status, 400);
 });
+
+test('invalid custom skill, sync, agent toggle, and malformed URL return 400', async () => {
+  assert.equal((await post('/api/custom/create', { name: 5 })).status, 400);
+  const emptyDir = join(tmp, 'no-maze-json');
+  mkdirSync(emptyDir, { recursive: true });
+  assert.equal((await post('/api/sync', { dir: emptyDir })).status, 400);
+  assert.equal((await post('/api/agents/toggle', { id: 'unknown-agent', connect: true })).status, 400);
+  assert.equal((await send('//')).status, 400);
+});
+
+test('build forwards explicit empty skillIds array', async () => {
+  const before = started.length;
+  const payload = { topic: 'no skills video', field: 'video', subs: ['shorts'], dir: join(tmp, 'new-empty-skills'), agent: 'claude', compare: false, skillIds: [] };
+  const res = await post('/api/build', payload);
+  assert.equal(res.status, 200);
+  assert.equal(started.length, before + 1);
+  assert.deepEqual(started[before].skillIds, []);
+});

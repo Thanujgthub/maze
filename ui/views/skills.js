@@ -6,19 +6,23 @@ let filterMode = 'all';
 let fieldFilter = '';
 let searchQuery = '';
 let remoteHits = [];
+let remoteSearched = false;
 let testerOutput = null;
 let showAddForm = false;
+let capMessage = null;
+let searchReq = 0;
 
 export function renderSkills(root, store) {
   const { fields = [], skills = [], packs = [], usage = { bytes: 0, cap: 0, count: 0 } } = store.state || {};
 
   const rowsList = h('ul', { class: 'rows mt-sm' });
   const countEl = h('p', { class: 'hint' });
-  const remoteWrap = h('div', { class: 'mt-lg', hidden: !remoteHits.length });
+  const remoteWrap = h('div', { class: 'mt-lg', hidden: !remoteHits.length && !remoteSearched });
   const testerResult = h('div', { class: 'mt-sm' });
-  const capNote = h('div', { class: 'mt-sm' });
+  const capNote = h('div', { class: 'mt-sm' }, capMessage ? h('p', { class: `notice ${capMessage.kind}` }, capMessage.text) : null);
 
   const renderRows = async () => {
+    const mine = ++searchReq;
     if (filterMode === 'packs') {
       countEl.textContent = plural(packs.length, 'pack');
       rowsList.replaceChildren(
@@ -39,9 +43,13 @@ export function renderSkills(root, store) {
                         type: 'button',
                         class: 'small danger',
                         onclick: async () => {
-                          await api('/api/packs/delete', { id: p.id });
-                          await store.refreshState();
-                          renderSkills(root, store);
+                          try {
+                            await api('/api/packs/delete', { id: p.id });
+                            await store.refreshState();
+                            renderSkills(root, store);
+                          } catch (err) {
+                            store.showError(err);
+                          }
                         },
                       }, 'Delete pack')
                     : null,
@@ -63,12 +71,16 @@ export function renderSkills(root, store) {
     if (searchQuery.trim()) {
       try {
         const { local } = await api(`/api/find?${new URLSearchParams({ q: searchQuery.trim(), field: fieldFilter, explain: '1' })}`);
+        if (mine !== searchReq) return;
         const rankedIds = new Map((local || []).map((h, i) => [h.skill.id, i]));
         const q = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
         pool = pool
           .filter((s) => rankedIds.has(s.id) || q.every((w) => `${s.name} ${s.why} ${s.description} ${s.id}`.toLowerCase().includes(w)))
           .sort((a, b) => (rankedIds.get(a.id) ?? 999) - (rankedIds.get(b.id) ?? 999));
-      } catch {}
+      } catch (err) {
+        if (mine === searchReq) store.showError(err);
+        return;
+      }
     }
 
     countEl.textContent = `${pool.length} of ${plural(skills.length, 'skill')}`;
@@ -134,7 +146,14 @@ export function renderSkills(root, store) {
   };
 
   const renderRemote = () => {
-    remoteWrap.hidden = !remoteHits.length;
+    remoteWrap.hidden = !remoteHits.length && !remoteSearched;
+    if (!remoteHits.length) {
+      remoteWrap.replaceChildren(
+        h('h2', {}, 'Public skills from skills.sh (unreviewed)'),
+        h('p', { class: 'notice mt-sm' }, 'No public skills found.'),
+      );
+      return;
+    }
     remoteWrap.replaceChildren(
       h('h2', {}, 'Public skills from skills.sh (unreviewed)'),
       h('ul', { class: 'rows mt-sm' },
@@ -175,19 +194,21 @@ export function renderSkills(root, store) {
       h('div', { class: 'notice ok' },
         h('b', {}, `Would suggest ${plural(testerOutput.hits.length, 'skill')}:`),
         h('ul', { class: 'mt-sm indent-list' },
-          testerOutput.hits.map((hit) =>
-            h('li', {},
+          testerOutput.hits.map((hit) => {
+            const terms = hit.reason?.matchedTerms || [];
+            const detail = hit.skill.saver && !terms.length ? 'paired token saver' : `terms: [${terms.join(', ')}]`;
+            return h('li', {},
               h('b', {}, hit.skill.name),
-              ` — terms: [${(hit.reason?.matchedTerms || []).join(', ')}]`,
+              ` — ${detail}`,
               hit.reason?.suppressed?.length ? ` · negated: [${hit.reason.suppressed.join(', ')}]` : '',
-            ),
-          ),
+            );
+          }),
         ),
       ),
     );
   };
 
-  const addSourceInput = h('input', { type: 'text', placeholder: 'Local folder path or owner/repo/skill' });
+  const addSourceInput = h('input', { type: 'text', 'aria-label': 'Custom skill source path or ID', placeholder: 'Local folder path or owner/repo/skill' });
   const addPanel = showAddForm
     ? h('form', {
         class: 'card mt-md stack-gap',
@@ -209,14 +230,15 @@ export function renderSkills(root, store) {
       )
     : null;
 
-  const capInput = h('input', { type: 'number', min: '0', step: '1', value: String(Math.round((usage.cap || 0) / 1048576)) });
+  const capInput = h('input', { type: 'number', min: '0', step: '1', 'aria-label': 'Storage cap in megabytes', value: String(Math.round((usage.cap || 0) / 1048576)) });
   const searchInput = h('input', {
     type: 'search',
+    'aria-label': 'Search skills',
     placeholder: 'Try: Next.js landing page, Flutter app, pitch deck...',
     value: searchQuery,
     oninput: (e) => { searchQuery = e.target.value; renderRows(); },
   });
-  const testerInput = h('input', { type: 'text', placeholder: 'Test any user prompt (e.g. "review the code of conduct" or "build a Next.js dashboard")' });
+  const testerInput = h('input', { type: 'text', 'aria-label': 'Test prompt', placeholder: 'Test any user prompt (e.g. "build a Next.js SaaS dashboard with Tailwind")' });
 
   root.replaceChildren(
     ...[
@@ -239,16 +261,18 @@ export function renderSkills(root, store) {
             e.preventDefault();
             const megabytes = Number(capInput.value);
             if (capInput.value === '' || !Number.isFinite(megabytes) || megabytes < 0) {
-              capNote.replaceChildren(h('p', { class: 'notice bad' }, 'Enter a valid cap (0 MB or higher).'));
+              capMessage = { kind: 'bad', text: 'Enter a valid cap (0 MB or higher).' };
+              capNote.replaceChildren(h('p', { class: 'notice bad' }, capMessage.text));
               return;
             }
             try {
               const { removed } = await api('/api/cap', { megabytes });
+              capMessage = { kind: 'ok', text: removed?.length ? `Saved. Evicted: ${removed.join(', ')}` : 'Storage cap saved.' };
               await store.refreshState();
               renderSkills(root, store);
-              capNote.replaceChildren(h('p', { class: 'notice ok' }, removed?.length ? `Saved. Evicted: ${removed.join(', ')}` : 'Storage cap saved.'));
             } catch (err) {
-              capNote.replaceChildren(h('p', { class: 'notice bad' }, err.message));
+              capMessage = { kind: 'bad', text: err.message };
+              capNote.replaceChildren(h('p', { class: 'notice bad' }, capMessage.text));
             }
           },
         }, h('div', {}, h('label', { class: 'name' }, 'Cap (MB)'), capInput), h('button', { type: 'submit' }, 'Set cap')),
@@ -295,6 +319,7 @@ export function renderSkills(root, store) {
           try {
             const { remote } = await api(`/api/find?${new URLSearchParams({ q: searchQuery.trim(), field: fieldFilter, remote: '1' })}`);
             remoteHits = remote || [];
+            remoteSearched = true;
             renderRemote();
           } catch (err) {
             store.showError(err);
@@ -304,6 +329,7 @@ export function renderSkills(root, store) {
         h('div', {},
           h('label', { class: 'name' }, 'Field'),
           h('select', {
+            'aria-label': 'Filter by field',
             onchange: (e) => { fieldFilter = e.target.value; renderRows(); },
           }, h('option', { value: '' }, 'All fields'), ...fields.map((f) => h('option', { value: f.id, selected: fieldFilter === f.id ? true : false }, f.label))),
         ),

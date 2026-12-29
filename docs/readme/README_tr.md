@@ -20,7 +20,7 @@ Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından 
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Niyet duyarlı BM25F arama, Beceri Denetçisi ve sınırlı LRU önbellek ile isteğe bağlı yüklenen 238 doğrulanmış beceriden oluşan tek küçük katalog." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Niyet duyarlı BM25F arama, Beceri Denetçisi ve sınırlı LRU önbellek ile isteğe bağlı yüklenen 257 doğrulanmış beceriden oluşan tek küçük katalog." width="1000" />
 
 <sub>~397 KB'lık bir katalogda 257 doğrulanmış beceri. Dosyalar yalnızca bir görev gerektirdiğinde indirilir ve depolama sınırınızın altında kalır.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # salt okunur Streamabl
 ### Taşınabilir ekip yapılandırması (`maze.json` + `maze sync`)
 
 Ekibinizdeki herkesin `maze sync` aracılığıyla birebir aynı sabitlenmiş becerileri alması için herhangi bir depoya küçük bir `maze.json` dosyası ekleyin — megabaytlarca beceri dosyası eklemeden `.agents/skills/` ve `.claude/skills/` dizinlerine temiz biçimde yansıtılır.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## Belgeler
 

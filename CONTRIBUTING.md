@@ -34,7 +34,7 @@ node bin/maze.js doctor
 - `src/interfaces/cli.js` — CLI command router
 - `src/mcp.js` — stdio and Streamable HTTP MCP server
 - `src/ui.js` & `ui/` — local 4-tab dashboard
-- `catalog/` — `fields.json` and curated `catalog.json` (238 vetted skills)
+- `catalog/` — `fields.json` and curated `catalog.json` (257 vetted skills)
 - `scripts/` — `catalog.js` (`collect`, `build`, `licenses`, `verify`) and `SCOUT.md` reviewer rubric
 - `docs/` — guides, screenshots, and multilingual READMEs (`docs/readme/`)
 - `test/` — Node built-in test runner suite (`npm test`)

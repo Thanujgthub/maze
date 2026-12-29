@@ -20,7 +20,7 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: یک فهرست کوچک از ۲۳۸ مهارت بررسی‌شده با بارگذاری درخواستی، همراه با جستجوی آگاه از نیت BM25F، بازرس مهارت و کش محدود LRU." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: یک فهرست کوچک از ۲۵۷ مهارت بررسی‌شده با بارگذاری درخواستی، همراه با جستجوی آگاه از نیت BM25F، بازرس مهارت و کش محدود LRU." width="1000" />
 
 <sub>۲۵۷ مهارت بررسی‌شده در یک فهرست حدود ~397 KB. فایل‌ها فقط زمانی دانلود می‌شوند که کاری به آن‌ها نیاز داشته باشد و سپس زیر سقف فضای ذخیره‌سازی شما باقی می‌مانند.</sub>
 
@@ -152,6 +152,8 @@ maze serve [--port n] [--host 127.0.0.1]                 # اجرای سرور �
 ### پیکربندی قابل حمل تیمی (`maze.json` + `maze sync`)
 
 یک فایل کوچک `maze.json` را در هر مخزنی commit کنید تا همه اعضای تیم دقیقاً همان مهارت‌های پین‌شده را از طریق `maze sync` دریافت کنند — که به‌صورت تمیز در `.agents/skills/` و `.claude/skills/` قرار می‌گیرند بدون اینکه مگابایت‌ها فایل مهارت در مخزن commit شود.
+
+> Additional details (English): [Token savers & data-upload notes](../../README.md#token-savers) · [Questions / FAQ](../../README.md#questions) · [Security Policy](../../SECURITY.md)
 
 ## مستندات
 

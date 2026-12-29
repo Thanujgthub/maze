@@ -14,7 +14,7 @@ export async function renderAgents(root, store) {
   }
   const doc = store.doctor;
   const syncMsg = h('div', { class: 'mt-sm' });
-  const syncDirInput = h('input', { type: 'text', placeholder: doc.project?.dir || 'Project folder containing maze.json', value: doc.project?.dir || '' });
+  const syncDirInput = h('input', { type: 'text', 'aria-label': 'Project folder containing maze.json', placeholder: doc.project?.dir || 'Project folder containing maze.json', value: doc.project?.dir || '' });
 
   const toggle = async (agent, connect) => {
     try {

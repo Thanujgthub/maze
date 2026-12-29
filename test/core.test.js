@@ -1,9 +1,11 @@
 import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as maze from '../src/core.js';
+import { readTextLimited, request } from '../src/infra/network.js';
+import { isPidAlive, readJson } from '../src/infra/storage.js';
 
 const REF = 'a'.repeat(40);
 const skill = (name, field, sub, why, description, extra = {}) => ({
@@ -104,6 +106,81 @@ test('a skill that keeps losing ranks below an equal one that wins', () => {
   }
   assert.deepEqual(ids(maze.find('video')), ['video-b', 'video-a']);
   assert.throws(() => maze.record([loser.id], 'draw'));
+});
+
+test('request checks HTTPS and default ports before fetching and on redirects', async (t) => {
+  for (const url of ['http://api.github.com:8080/repos', 'http://api.github.com/repos', 'https://api.github.com:8080/repos']) {
+    await assert.rejects(request(url), /host not allowed/);
+  }
+  assert.deepEqual(calls, []);
+  const mock = t.mock.method(globalThis, 'fetch', async () => Response.redirect('http://api.github.com/repos'));
+  await assert.rejects(request('https://api.github.com/repos'), /host not allowed/);
+  assert.equal(mock.mock.callCount(), 1);
+});
+
+test('readJson accepts a UTF-8 BOM and isPidAlive recognizes this process', () => {
+  const file = join(maze.home(), 'maze.json');
+  writeFileSync(file, '\uFEFF{"field":"web"}');
+  assert.deepEqual(readJson(file, null), { field: 'web' });
+  assert.equal(isPidAlive(process.pid), true);
+  assert.equal(isPidAlive(0), false);
+});
+
+test('peek limits both catalog and remote markdown to 5 MB', async () => {
+  routes = {
+    '/commits/HEAD': JSON.stringify({ sha: REF }),
+    '/git/trees/': JSON.stringify({ tree: [{ type: 'blob', path: 'large/SKILL.md', size: 1 }] }),
+    'SKILL.md': 'x'.repeat(5 * 1024 * 1024 + 1),
+  };
+  await assert.rejects(maze.peek(FIXTURE[0].id), /skill is larger than 5 MB/);
+  await assert.rejects(maze.peek('other/oversize/large'), /skill is larger than 5 MB/);
+  routes['/git/trees/'] = JSON.stringify({ tree: [{ type: 'blob', path: 'SKILL.md', size: 1 }] });
+  await assert.rejects(maze.peek('other/root/large'), /skill is larger than 5 MB/);
+  const fallback = { text: async () => '\u00e9' };
+  assert.equal(await readTextLimited(fallback, 2), '\u00e9');
+  await assert.rejects(readTextLimited(fallback, 1), /5 MB/);
+});
+
+test('peek reports local custom markdown as cached without download metadata', async () => {
+  const id = 'local/custom/demo';
+  catalog([{ id, name: 'demo', custom: true }]);
+  const dir = join(maze.home(), 'custom', 'local@custom@demo');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'SKILL.md'), '# Custom');
+  const preview = await maze.peek(id);
+  assert.equal(preview.cached, true);
+  assert.equal(preview.skillMd, '# Custom');
+  assert.deepEqual(calls, []);
+});
+
+test('explicit pins cannot replace the catalog or remote default in peek and use', async () => {
+  const pin = 'b'.repeat(40);
+  for (const id of ['acme/skills/code-review', 'other/unlisted/code-review']) {
+    const listed = id.startsWith('acme/');
+    const opts = { allowUnvetted: true };
+    routes = {
+      '/commits/HEAD': JSON.stringify({ sha: REF }),
+      '/git/trees/': JSON.stringify({ tree: [{ type: 'blob', path: 'skills/code-review/SKILL.md', size: 10 }] }),
+      [pin]: '# Pinned',
+      [REF]: '# Default',
+    };
+    const pinned = await maze.use(id, { ...opts, ref: pin });
+    assert.equal(pinned.skillMd, '# Pinned');
+    assert.equal(pinned.vetted, false);
+    const meta = () => readJson(join(pinned.dir, '.maze.json'), null);
+    assert.equal(meta().byPin, true);
+    const preview = await maze.peek(id);
+    assert.equal(preview.skillMd, '# Default');
+    assert.equal(preview.ref, REF);
+    assert.equal(meta().byPin, true);
+    const normal = await maze.use(id, opts);
+    assert.equal(normal.skillMd, '# Default');
+    assert.equal(normal.vetted, listed);
+    assert.equal(meta().byPin, false);
+    const count = calls.length;
+    assert.equal((await maze.peek(id)).cached, true);
+    assert.equal(calls.length, count);
+  }
 });
 
 test('use downloads once, then serves the cache', async () => {

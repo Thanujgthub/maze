@@ -139,7 +139,9 @@ export function renderResults(root, store) {
       try {
         await store.refreshJobs();
         if (!document.getElementById('results-view').hidden) renderResults(root, store);
-      } catch {}
+      } catch {
+        schedulePoll();
+      }
     }, 2000);
   };
 
@@ -227,15 +229,26 @@ export function renderResults(root, store) {
       renderCompare(selected),
       h('div', { class: 'card' },
         h('h3', {}, 'Live log'),
-        h('pre', { class: 'log mt-sm', tabindex: '0' }, (selected.log || []).join('\n') || '(waiting for output...)'),
+        h('pre', { class: 'log mt-sm', tabindex: '0', 'data-job-id': selected.id }, (selected.log || []).join('\n') || '(waiting for output...)'),
       ),
     );
   }
+
+  const prevLog = root.querySelector('pre.log[tabindex]');
+  const wasLogFocused = prevLog && document.activeElement === prevLog;
+  const wasPinned = prevLog ? prevLog.scrollHeight - prevLog.scrollTop - prevLog.clientHeight <= 8 : false;
+  const prevScrollTop = prevLog ? prevLog.scrollTop : 0;
+  const prevJobId = prevLog?.dataset.jobId;
 
   root.replaceChildren(
     h('h1', { id: 'results-title' }, 'Build results & history'),
     h('p', { class: 'lead' }, 'Jobs persist across page reloads and server restarts. Inspect logs, open outputs, or compare before and after.'),
     h('div', { class: 'results-layout' }, list, detail),
   );
+  const nextLog = root.querySelector('pre.log[tabindex]');
+  if (nextLog && prevLog && prevJobId === selected?.id) {
+    nextLog.scrollTop = wasPinned ? nextLog.scrollHeight : prevScrollTop;
+    if (wasLogFocused) nextLog.focus({ preventScroll: true });
+  }
   schedulePoll();
 }
