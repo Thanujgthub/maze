@@ -2,6 +2,7 @@
 // Dev-time catalog pipeline, not shipped to users.
 //   node scripts/catalog.js collect [field...]   skills.sh search -> candidates pinned to a GitHub commit
 //   node scripts/catalog.js build                candidates + scout verdicts -> catalog/catalog.json
+//   node scripts/catalog.js savers               pin the token savers of catalog/savers.json -> catalog.json
 //   node scripts/catalog.js licenses             record each skill's license at its pinned commit -> catalog.json, THIRD_PARTY_NOTICES.md
 //   node scripts/catalog.js verify               offline integrity, schema, and safety-scan check
 import { execFileSync } from 'node:child_process';
@@ -9,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scan } from '../src/domain/scanner.js';
+import { encodePath, request, resolveRemote } from '../src/infra/network.js';
 import { validId } from '../src/infra/storage.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,6 +226,25 @@ async function build() {
   };
   writeFileSync(join(root, 'catalog', 'catalog.json'), JSON.stringify(out));
   console.log(`catalog: ${out.skills.length} skills, ${Math.round(JSON.stringify(out).length / 1024)} KB`);
+  await savers();
+}
+
+// Token savers are chosen by hand in catalog/savers.json, so a rebuild adds them back.
+async function savers() {
+  process.env.GITHUB_TOKEN ||= execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
+  const file = join(root, 'catalog', 'catalog.json');
+  const cat = JSON.parse(readFileSync(file, 'utf8'));
+  const chosen = JSON.parse(readFileSync(join(root, 'catalog', 'savers.json'), 'utf8'));
+  const added = await pool(chosen, 5, async ({ id, ref, installs, score, fields, subs, why, saver, flags }) => {
+    const { name, repo, path, files } = await resolveRemote(id, { ref });
+    const md = await (await request(`https://raw.githubusercontent.com/${repo}/${ref}/${path ? encodePath(path) + '/' : ''}SKILL.md`)).text();
+    const size = files.reduce((n, x) => n + x.size, 0);
+    return { id, name, description: description(md) || why, why, fields, subs, repo, ref, path, files, size, installs, score, flags, saver };
+  });
+  const ids = new Set(added.map((s) => s.id));
+  cat.skills = [...cat.skills.filter((s) => !s.saver && !ids.has(s.id)), ...added].sort((a, b) => b.score - a.score || b.installs - a.installs);
+  writeFileSync(file, JSON.stringify(cat));
+  console.log(`savers: ${added.length} added, ${cat.skills.length} skills in total. Run "licenses" next.`);
 }
 
 const LICENSE_FILE = /^(licen[cs]e|copying)([.-].+)?$/i;
@@ -336,6 +357,7 @@ function verify() {
     if (!s.fields?.length || !s.fields.every((fid) => fieldMap.has(fid))) errors.push(`bad fields in ${s.id}`);
     if ((s.flags || []).some((fl) => SAFETY.has(fl))) errors.push(`safety-flagged skill shipped in catalog: ${s.id} (${s.flags.join(',')})`);
     if (!s.why) errors.push(`missing why in ${s.id}`);
+    if (s.subs?.some((x) => !fieldMap.get(x.split('/')[0])?.has(x))) errors.push(`bad subs in ${s.id}`);
     if (s.license === undefined) errors.push(`license not checked for ${s.id}: run node scripts/catalog.js licenses`);
 
     const mdFile = localMd.get(s.id);
@@ -352,9 +374,9 @@ function verify() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const cmd = { collect, build, licenses, verify }[process.argv[2]];
+  const cmd = { collect, build, savers, licenses, verify }[process.argv[2]];
   if (!cmd) {
-    console.error('usage: node scripts/catalog.js collect|build|licenses|verify');
+    console.error('usage: node scripts/catalog.js collect|build|savers|licenses|verify');
     process.exit(1);
   }
   await cmd();

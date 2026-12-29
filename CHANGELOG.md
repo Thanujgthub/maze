@@ -6,6 +6,7 @@ Notable changes to Maze. The format follows [Keep a Changelog](https://keepachan
 
 ### Added
 
+- 19 token savers in the catalog, at least one for every field. Maze pairs one with a task in builds, in `maze_find` and in the prompt hook, and only when the program it needs is installed.
 - MIT License, code of conduct and third-party notices.
 - Each catalog skill now records its license, checked at the pinned commit with `node scripts/catalog.js licenses`. `maze inspect` and the dashboard show it.
 - Automatic tests on Windows, macOS and Linux for every pull request.

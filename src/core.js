@@ -4,8 +4,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOT_BROUGHT, RISKS, scan, scanDetailed } from './domain/scanner.js';
-import { buildSearchIndex, inSubs, qualityScore, sanitizePrompt, searchIndex, suggestPrompt } from './domain/search.js';
+import { buildSearchIndex, inSubs, pickSaver, qualityScore, sanitizePrompt, searchIndex, suggestPrompt } from './domain/search.js';
 import { detectStack } from './domain/stack.js';
+import { onPath } from './infra/agents.js';
 import { encodePath, findRemote as networkFindRemote, frontmatterField, request, resolveRemote } from './infra/network.js';
 import { badPath, checkFileListCollisions, DEFAULT_CAP, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, readMap, renameWithRetry, validId, withLock, withLockSync, writeJson } from './infra/storage.js';
 import { customSkillDir, loadCustomSkills } from './services/custom.js';
@@ -69,7 +70,7 @@ export function find(query, { field, subs, limit = 5, strict = false, stack = []
 export function suggest(prompt, { cwd, limit = 3 } = {}) {
   const field = cwd ? readProject(cwd)?.field : undefined;
   const stack = cwd ? detectStack(cwd).tags : [];
-  return suggestPrompt(prompt, {
+  const res = suggestPrompt(prompt, {
     index: getIndex(),
     field,
     stack,
@@ -77,6 +78,20 @@ export function suggest(prompt, { cwd, limit = 3 } = {}) {
     isCached: (id) => Boolean(readMeta(id)),
     limit,
   });
+  return { ...res, hits: withSaver(res.hits, res.sanitized, { field }) };
+}
+
+// The token saver to pair with a task, or undefined. One that needs a program is offered only when that program is here.
+function saverFor(text, inFields, { remote = false } = {}) {
+  const here = (name) => !remote && name.split('|').some(onPath);
+  return pickSaver(loadCatalog().skills, text, inFields, (s) => !s.flags?.some((f) => NOT_BROUGHT.includes(f)) && (s.saver.needs || []).every(here));
+}
+
+// Adds one token saver to the matches of a task. No match stays no match, and the total stays at 5 or fewer.
+export function withSaver(hits, text, { field, remote } = {}) {
+  if (!hits.length || hits.some((h) => h.skill.saver)) return hits;
+  const skill = saverFor(text, field || hits.flatMap((h) => h.skill.fields || []), { remote });
+  return skill ? [...hits.slice(0, 4), { skill, relevance: 0, cached: Boolean(readMeta(skill.id)) }] : hits;
 }
 
 export function box(field, subs = []) {
@@ -93,14 +108,18 @@ export async function findRemote(query, limit = 5) {
 }
 
 export function candidates(topic, field, subs = []) {
-  const usable = (skill) => !skill.flags?.some((f) => NOT_BROUGHT.includes(f));
+  const usable = (skill) => !skill.saver && !skill.flags?.some((f) => NOT_BROUGHT.includes(f));
   const boxed = box(field, subs).filter(usable);
   const matched = topic ? find(topic, { field }).map((h) => h.skill).filter(usable) : [];
   const out = new Set();
   for (let i = 0; i < Math.max(boxed.length, matched.length); i++) {
     for (const skill of [boxed[i], matched[i]]) if (skill) out.add(skill);
   }
-  return [...out];
+  // A build takes the first 5: four for the task and one that saves tokens.
+  const list = [...out];
+  const saver = saverFor(`${topic || ''} ${subs.join(' ')}`, field);
+  if (saver) list.splice(4, 0, saver);
+  return list;
 }
 
 // ---- cache & download ----

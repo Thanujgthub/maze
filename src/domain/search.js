@@ -214,6 +214,9 @@ const FIELD_WEIGHTS = {
   label: 0.35,
 };
 
+// Matched only as whole phrases: the word "token" alone also means design tokens and API tokens.
+const SAVER_PHRASES = ['save tokens', 'token saver', 'token saving', 'reduce tokens', 'fewer tokens', 'token optimization', 'token usage'];
+
 function isSpecificQuery(phrase) {
   return rawWords(phrase).some((w) => SPECIFIC_TECH.has(w) || SPECIFIC_TECH.has(stem(w)));
 }
@@ -230,7 +233,8 @@ export function buildSearchIndex(skills, fields) {
     const ownSet = new Set(contentWords(ownText));
     const ownRaw = new Set(rawWords(ownText));
 
-    const matchedFields = fields.filter((f) => skill.fields?.includes(f.id));
+    // A token saver matches on its own words only: with the labels of its fields it would answer every task there.
+    const matchedFields = skill.saver ? [] : fields.filter((f) => skill.fields?.includes(f.id));
     const labelPhrases = [];
     const safeSubQueries = [];
     for (const f of matchedFields) {
@@ -273,7 +277,7 @@ export function buildSearchIndex(skills, fields) {
     const allTerms = new Set([...nameWords, ...tagWords, ...whyWords, ...descWords, ...labelWords]);
     for (const t of allTerms) df.set(t, (df.get(t) || 0) + 1);
 
-    const phrases = new Set([...labelPhrases, ...safeSubQueries].flatMap((p) => pairs(contentWords(p))));
+    const phrases = new Set([...labelPhrases, ...safeSubQueries, ...(skill.saver ? SAVER_PHRASES : [])].flatMap((p) => pairs(contentWords(p))));
     const strongSet = new Set([...nameWords, ...tagWords, ...labelPhrases.flatMap(contentWords), ...whyWords.filter((w) => !isSpecificQuery(w))]);
     const nameOrLabelSet = new Set([...nameWords, ...tagWords, ...labelPhrases.flatMap(contentWords)]);
 
@@ -440,6 +444,19 @@ export function searchIndex(index, query, opts = {}) {
     .sort((a, b) => b._rank - a._rank)
     .slice(0, maxOut)
     .map(({ _rank, ...rest }) => rest);
+}
+
+/**
+ * The one token saver worth pairing with a task: first one whose own words the task uses, then the general ones,
+ * the most specialised first. `usable` says whether a saver may be brought at all (flags, installed tools).
+ */
+export function pickSaver(skills, text, inFields, usable = () => true) {
+  const wanted = [inFields].flat();
+  const words = new Set(parseClauses(text).words);
+  const fits = (s) => !s.saver.when || s.saver.when.some((phrase) => contentWords(phrase).every((w) => words.has(w)));
+  return skills
+    .filter((s) => s.saver && s.saver.pair !== false && s.fields?.some((f) => wanted.includes(f)) && fits(s) && usable(s))
+    .sort((a, b) => Boolean(b.saver.when) - Boolean(a.saver.when) || a.fields.length - b.fields.length || b.score - a.score)[0];
 }
 
 /**

@@ -6,11 +6,11 @@
 
 **Jeden niewielki katalog. Ładowany na żądanie.**
 
-Udostępnij dowolnemu agentowi kodującemu MCP 238 zweryfikowanych umiejętności eksperckich z 8 dziedzin — bez zapełniania dysku i rozdymania kontekstu.<br />
+Udostępnij dowolnemu agentowi kodującemu MCP 257 zweryfikowanych umiejętności eksperckich z 8 dziedzin — bez zapełniania dysku i rozdymania kontekstu.<br />
 Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje, a wtedy są pobierane z przypiętego commita GitHub do ograniczonej lokalnej pamięci podręcznej.
 
 [![Gwiazdki GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Zweryfikowane umiejętności](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Zweryfikowane umiejętności](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 <img src="../maze-promo-poster.png" alt="Maze: jeden niewielki katalog 238 zweryfikowanych umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
 
-<sub>238 zweryfikowanych umiejętności w katalogu o rozmiarze ~377 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
+<sub>257 zweryfikowanych umiejętności w katalogu o rozmiarze ~397 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 Umiejętność agenta (skill) to folder z plikiem `SKILL.md`, który uczy kodującego agenta AI, jak dobrze wykonać określony rodzaj pracy. W sieci istnieje ponad milion publicznych umiejętności, a instalowanie dziesiątek z nich zapełnia dysk i zaśmieca każdą sesję.
 
-Maze zamienia to w **katalog na żądanie**. Dostarcza kompaktowy katalog **238 sprawdzonych umiejętności** w **8 dziedzinach**, lokalnie dopasowuje prompty za pomocą wyszukiwania BM25F rozpoznającego intencje, skanuje każdy plik pod kątem ryzykownych wzorców i pobiera umiejętność z przypiętego commita GitHub dopiero wtedy, gdy zadanie naprawdę jej potrzebuje. Korzystaj z niego przez MCP, natywne hooki promptów, CLI lub lokalny panel z 4 zakładkami.
+Maze zamienia to w **katalog na żądanie**. Dostarcza kompaktowy katalog **257 sprawdzonych umiejętności** w **8 dziedzinach**, lokalnie dopasowuje prompty za pomocą wyszukiwania BM25F rozpoznającego intencje, skanuje każdy plik pod kątem ryzykownych wzorców i pobiera umiejętność z przypiętego commita GitHub dopiero wtedy, gdy zadanie naprawdę jej potrzebuje. Korzystaj z niego przez MCP, natywne hooki promptów, CLI lub lokalny panel z 4 zakładkami.
 
 <a id="get-started"></a>
 ## Pierwsze kroki
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Panel nasłuchuje wyłącznie na `127.0.0.1`, używa tajnego tokenu generowanego przy każdym uruchomieniu i pozwala przeglądać wszystkie 238 umiejętności, testować prompty na żywo, uruchamiać budowanie oraz porównywać wyniki przed i po.
+Panel nasłuchuje wyłącznie na `127.0.0.1`, używa tajnego tokenu generowanego przy każdym uruchomieniu i pozwala przeglądać wszystkie 257 umiejętności, testować prompty na żywo, uruchamiać budowanie oraz porównywać wyniki przed i po.
 
 ## Prezentacja możliwości
 
@@ -102,7 +102,7 @@ Zobacz każde wykryte narzędzie AI, ścieżkę do jego konfiguracji, stan poł�
 
 Maze przestrzega trzech ścisłych zasad:
 
-1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane (~377 KB dla 238 umiejętności przypiętych do dokładnych commitów GitHub). Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
+1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane (~397 KB dla 257 umiejętności przypiętych do dokładnych commitów GitHub). Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
 2. **Umiejętności pomagają, nigdy nie ograniczają.** Maze przedstawia maksymalnie 5 umiejętności jako opcjonalne materiały specjalistyczne. Twoje polecenie i osąd agenta zawsze mają pierwszeństwo; niepowiązane prompty nie zwracają nic.
 3. **Tekst umiejętności jest niezaufany.** Maze nigdy nie uruchamia plików umiejętności. Każde pobieranie weryfikuje ścieżki i rozmiary, skanuje pod kątem ryzykownych wzorców (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) i odmawia przekazania agentom oznaczonych, niezweryfikowanych umiejętności.
 
@@ -119,8 +119,9 @@ Maze przestrzega trzech ścisłych zasad:
 | **Dane i wykresy** | `data` | 19 | Rygor statystyczny, wizualizacje matplotlib/plotly, wzorce PyTorch, głębokie analizy, Search Console i RevOps |
 | **Marketing i treści** | `marketing` | 32 | Techniczne i AI SEO, diagnostyka płatnych reklam, śledzenie konwersji, copywriting, media społecznościowe i kampanie e-mail |
 | **Jakość kodu** | `quality` | 32 | Audyty bezpieczeństwa, testy Playwright i Vitest, TDD, systematyczne debugowanie, dobre praktyki Go i Swift |
+| **Oszczędzanie tokenów** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(6 umiejętności obejmuje dwie dziedziny, co daje łącznie **238 unikalnych zweryfikowanych umiejętności**.)*
+*(6 umiejętności obejmuje dwie dziedziny, co daje łącznie **257 unikalnych zweryfikowanych umiejętności**.)*
 
 ## Co jeszcze znajdziesz w pakiecie
 

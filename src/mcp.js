@@ -7,7 +7,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
-import { box, find, findRemote, getSkill, loadCatalog, peek, record, RISKS, use, writeProject } from './core.js';
+import { box, find, findRemote, getSkill, loadCatalog, peek, record, RISKS, use, writeProject, withSaver } from './core.js';
 import { report } from './report.js';
 
 const PKG_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -36,12 +36,12 @@ export function createMcpServer({ remote = false } = {}) {
 
   const findTool = async ({ task, field, remote: wide }) => {
     const hits = find(task, { field });
-    const out = hits.map(
+    const out = withSaver(hits, task, { field, remote }).map(
       ({ skill, cached }) =>
         `- ${skill.id} (${line(skill.name)}): ${line(skill.why || skill.description)} [${size(skill.size)}, ${cached ? 'on this computer' : 'not downloaded yet'}${skill.flags?.includes('needs-key') ? ', needs a paid account or API key' : ''}]`,
     );
     if (!remote && wide && hits.length < 2) {
-      for (const r of (await remoteSearch(task.slice(0, 80))).slice(0, 5 - hits.length)) {
+      for (const r of (await remoteSearch(task.slice(0, 80))).slice(0, 5 - out.length)) {
         out.push(`- ${r.id} (${line(r.name)}): unvetted, ${r.installs} installs [size unknown]`);
       }
     }
@@ -101,7 +101,7 @@ export function createMcpServer({ remote = false } = {}) {
       const all = fields.map((f) => `- ${f.id} (${f.label}): ${f.subs.map((s) => s.id).join(', ')}`);
       return reply(`${field ? `Unknown field "${line(field)}". ` : ''}Ask the person to choose a field and subs:\n${all.join('\n')}`);
     }
-    const skills = box(field, subs).slice(0, 5);
+    const skills = box(field, subs).filter((s) => !s.saver).slice(0, 5);
     const out = skills.map((s) => `- ${s.id}: ${line(s.why || s.description)}`);
     if (!out.length) out.push('No skills in this box yet.');
     if (save && !remote) {

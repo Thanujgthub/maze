@@ -6,11 +6,11 @@
 
 **Một danh mục gọn nhẹ. Chỉ tải khi cần.**
 
-Cung cấp cho mọi tác nhân lập trình MCP 238 kỹ năng chuyên sâu đã qua kiểm duyệt thuộc 8 lĩnh vực — mà không làm đầy ổ đĩa hay phình to ngữ cảnh.<br />
+Cung cấp cho mọi tác nhân lập trình MCP 257 kỹ năng chuyên sâu đã qua kiểm duyệt thuộc 8 lĩnh vực — mà không làm đầy ổ đĩa hay phình to ngữ cảnh.<br />
 Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sau đó mới được tải từ một commit GitHub đã ghim vào bộ nhớ đệm cục bộ có giới hạn dung lượng.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Kỹ năng đã kiểm duyệt](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Kỹ năng đã kiểm duyệt](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 <img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ gồm 238 kỹ năng đã kiểm duyệt được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
 
-<sub>238 kỹ năng đã kiểm duyệt trong một danh mục ~377 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
+<sub>257 kỹ năng đã kiểm duyệt trong một danh mục ~397 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 Kỹ năng cho tác nhân (agent skill) là một thư mục chứa tệp `SKILL.md` hướng dẫn tác nhân lập trình AI thực hiện tốt một loại công việc cụ thể. Có hơn một triệu kỹ năng công khai trên mạng, và việc cài đặt vài chục kỹ năng sẽ nhanh chóng làm đầy ổ đĩa cũng như gây rối mọi phiên làm việc.
 
-Maze biến điều đó thành một **kho lưu trữ theo yêu cầu**. Công cụ đi kèm một danh mục gọn nhẹ gồm **238 kỹ năng đã được đánh giá** thuộc **8 lĩnh vực**, khớp prompt cục bộ bằng thuật toán tìm kiếm BM25F nhận biết ý định, quét mọi tệp để phát hiện mẫu rủi ro, và chỉ tải kỹ năng từ commit GitHub đã ghim khi tác vụ thực sự cần. Bạn có thể sử dụng qua MCP, prompt hook gốc, CLI hoặc bảng điều khiển cục bộ 4 tab.
+Maze biến điều đó thành một **kho lưu trữ theo yêu cầu**. Công cụ đi kèm một danh mục gọn nhẹ gồm **257 kỹ năng đã được đánh giá** thuộc **8 lĩnh vực**, khớp prompt cục bộ bằng thuật toán tìm kiếm BM25F nhận biết ý định, quét mọi tệp để phát hiện mẫu rủi ro, và chỉ tải kỹ năng từ commit GitHub đã ghim khi tác vụ thực sự cần. Bạn có thể sử dụng qua MCP, prompt hook gốc, CLI hoặc bảng điều khiển cục bộ 4 tab.
 
 <a id="get-started"></a>
 ## Bắt đầu
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Bảng điều khiển chỉ lắng nghe trên `127.0.0.1`, sử dụng mã token bí mật tạo mới mỗi lần khởi động, cho phép bạn duyệt toàn bộ 238 kỹ năng, thử nghiệm prompt trực tiếp, chạy các bản dựng và so sánh kết quả trước/sau.
+Bảng điều khiển chỉ lắng nghe trên `127.0.0.1`, sử dụng mã token bí mật tạo mới mỗi lần khởi động, cho phép bạn duyệt toàn bộ 257 kỹ năng, thử nghiệm prompt trực tiếp, chạy các bản dựng và so sánh kết quả trước/sau.
 
 ## Trình diễn tính năng
 
@@ -102,7 +102,7 @@ Xem mọi công cụ AI được phát hiện, đường dẫn cấu hình, tr�
 
 Maze tuân thủ ba nguyên tắc nghiêm ngặt:
 
-1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu (~377 KB cho 238 kỹ năng được ghim tới các commit GitHub chính xác). Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
+1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu (~397 KB cho 257 kỹ năng được ghim tới các commit GitHub chính xác). Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
 2. **Kỹ năng chỉ bổ trợ, không bao giờ gò bó.** Maze gợi ý tối đa 5 kỹ năng như tài liệu tham khảo chuyên môn tùy chọn. Yêu cầu của bạn và phán đoán của tác nhân luôn được đặt lên hàng đầu; các prompt không liên quan sẽ không trả về gì.
 3. **Văn bản kỹ năng được xem là không đáng tin cậy.** Maze không bao giờ thực thi tệp kỹ năng. Mỗi lượt tải đều kiểm tra tính hợp lệ của đường dẫn và kích thước, quét các mẫu rủi ro (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), và từ chối cung cấp cho tác nhân những kỹ năng chưa kiểm duyệt bị gắn cờ.
 
@@ -119,8 +119,9 @@ Maze tuân thủ ba nguyên tắc nghiêm ngặt:
 | **Dữ liệu & Biểu đồ** | `data` | 19 | Độ chặt chẽ thống kê, trực quan hóa dữ liệu matplotlib/plotly, mẫu PyTorch, nghiên cứu chuyên sâu, Search Console & RevOps |
 | **Tiếp thị & Nội dung** | `marketing` | 32 | SEO kỹ thuật & AI SEO, chẩn đoán quảng cáo trả phí, theo dõi chuyển đổi, viết nội dung quảng cáo, luồng mạng xã hội & email |
 | **Chất lượng mã nguồn** | `quality` | 32 | Kiểm toán bảo mật, kiểm thử Playwright & Vitest, TDD, gỡ lỗi có hệ thống, thực hành tốt nhất cho Go & Swift |
+| **Tiết kiệm token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(Có 6 kỹ năng thuộc cả hai lĩnh vực, tạo nên tổng cộng **238 kỹ năng duy nhất đã qua kiểm duyệt**.)*
+*(Có 6 kỹ năng thuộc cả hai lĩnh vực, tạo nên tổng cộng **257 kỹ năng duy nhất đã qua kiểm duyệt**.)*
 
 ## Các thành phần đi kèm khác
 

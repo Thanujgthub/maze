@@ -6,11 +6,11 @@
 
 **Um catálogo minúsculo. Carregado sob demanda.**
 
-Dê a qualquer agente de programação MCP 238 skills especializados e verificados em 8 áreas — sem lotar seu disco nem inflar o contexto.<br />
+Dê a qualquer agente de programação MCP 257 skills especializados e verificados em 8 áreas — sem lotar seu disco nem inflar o contexto.<br />
 Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo então baixados de um commit fixado no GitHub para um cache local limitado.
 
 [![Estrelas no GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Skills verificados](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Skills verificados](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 <img src="../maze-promo-poster.png" alt="Maze: Um catálogo minúsculo com 238 skills verificados carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
 
-<sub>238 skills verificados em um catálogo de ~377 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
+<sub>257 skills verificados em um catálogo de ~397 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 Um skill de agente é uma pasta com um arquivo `SKILL.md` que ensina a um agente de programação de IA como executar bem um tipo específico de trabalho. Existem mais de um milhão de skills públicos online, e instalar dezenas deles enche seu disco e polui cada sessão.
 
-O Maze transforma isso em um **inventário sob demanda**. Ele traz um catálogo compacto de **238 skills revisados** em **8 áreas**, faz a correspondência dos prompts localmente com busca BM25F sensível à intenção, verifica cada arquivo em busca de padrões de risco e baixa um skill do seu commit fixado no GitHub apenas quando uma tarefa realmente precisa dele. Use via MCP, hooks nativos de prompt, CLI ou pelo painel local de 4 abas.
+O Maze transforma isso em um **inventário sob demanda**. Ele traz um catálogo compacto de **257 skills revisados** em **8 áreas**, faz a correspondência dos prompts localmente com busca BM25F sensível à intenção, verifica cada arquivo em busca de padrões de risco e baixa um skill do seu commit fixado no GitHub apenas quando uma tarefa realmente precisa dele. Use via MCP, hooks nativos de prompt, CLI ou pelo painel local de 4 abas.
 
 <a id="get-started"></a>
 ## Primeiros passos
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-O painel escuta apenas em `127.0.0.1`, usa um token secreto por inicialização e permite navegar por todos os 238 skills, testar prompts ao vivo, iniciar builds e comparar resultados de antes e depois.
+O painel escuta apenas em `127.0.0.1`, usa um token secreto por inicialização e permite navegar por todos os 257 skills, testar prompts ao vivo, iniciar builds e comparar resultados de antes e depois.
 
 ## Demonstrações
 
@@ -102,7 +102,7 @@ Veja todas as ferramentas de IA detectadas, seus caminhos de configuração, o s
 
 O Maze segue três regras rígidas:
 
-1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados (~377 KB para 238 skills fixados em commits exatos do GitHub). Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
+1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados (~397 KB para 257 skills fixados em commits exatos do GitHub). Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
 2. **Skills adicionam, nunca restringem.** O Maze apresenta no máximo 5 skills como referências especializadas opcionais. Sua solicitação e o julgamento do agente vêm sempre em primeiro lugar; prompts sem relação não retornam nada.
 3. **Texto de skill não é confiável.** O Maze nunca executa arquivos de skills. Cada download valida caminhos e tamanhos, verifica padrões de risco (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) e recusa entregar aos agentes skills sinalizados não verificados.
 
@@ -119,8 +119,9 @@ O Maze segue três regras rígidas:
 | **Dados e Gráficos** | `data` | 19 | Rigor estatístico, visualização com matplotlib/plotly, padrões PyTorch, pesquisa aprofundada, Search Console e RevOps |
 | **Marketing e Conteúdo** | `marketing` | 32 | SEO técnico e de IA, diagnóstico de anúncios pagos, rastreamento de conversões, copywriting, fluxos sociais e de e-mail |
 | **Qualidade de Código** | `quality` | 32 | Auditorias de segurança, testes com Playwright e Vitest, TDD, depuração sistemática, boas práticas de Go e Swift |
+| **Economia de tokens** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(6 skills abrangem duas áreas, totalizando **238 skills únicos verificados**.)*
+*(6 skills abrangem duas áreas, totalizando **257 skills únicos verificados**.)*
 
 ## Também incluído
 

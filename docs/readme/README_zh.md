@@ -6,11 +6,11 @@
 
 **一个精简目录，按需加载。**
 
-为任意 MCP 编程智能体提供覆盖 8 大领域的 238 项经过审查的专业技能——既不占满硬盘，也不让上下文膨胀。<br />
+为任意 MCP 编程智能体提供覆盖 8 大领域的 257 项经过审查的专业技能——既不占满硬盘，也不让上下文膨胀。<br />
 技能在任务真正需要之前一直保存在远端，随后从固定的 GitHub 提交拉取到有上限的本地缓存中。
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![经过审查的技能](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![经过审查的技能](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze：一个包含 238 项经过审查、按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
 
-<sub>约 377 KB 的目录收录 238 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
+<sub>约 397 KB 的目录收录 257 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
 
 </div>
 
@@ -30,7 +30,7 @@
 
 智能体技能（Agent Skill）是一个包含 `SKILL.md` 的文件夹，用于教导 AI 编程智能体把某类工作做好。网上存在超过一百万个公开技能，但安装几十个就会占满磁盘空间并使每次会话变得杂乱。
 
-Maze 将其转化为**按需技能清单**。它内置一个包含 **8 大领域 238 项经过评审的技能**的紧凑目录，通过意图感知 BM25F 搜索在本地匹配提示词，扫描每个文件中的风险模式，并仅在任务实际需要时从固定的 GitHub 提交下载对应技能。你可以通过 MCP、原生提示词钩子（prompt hooks）、CLI 或本地 4 标签页仪表盘使用它。
+Maze 将其转化为**按需技能清单**。它内置一个包含 **8 大领域 257 项经过评审的技能**的紧凑目录，通过意图感知 BM25F 搜索在本地匹配提示词，扫描每个文件中的风险模式，并仅在任务实际需要时从固定的 GitHub 提交下载对应技能。你可以通过 MCP、原生提示词钩子（prompt hooks）、CLI 或本地 4 标签页仪表盘使用它。
 
 <a id="get-started"></a>
 ## 快速开始
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-仪表盘仅在 `127.0.0.1` 上监听，使用每次启动生成的密钥令牌，让你能够浏览全部 238 项技能、实时测试提示词、发起构建以及对比前后效果。
+仪表盘仅在 `127.0.0.1` 上监听，使用每次启动生成的密钥令牌，让你能够浏览全部 257 项技能、实时测试提示词、发起构建以及对比前后效果。
 
 ## 功能展示
 
@@ -102,7 +102,7 @@ node bin/maze.js ui
 
 Maze 遵循三条严格规则：
 
-1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存元数据（238 项固定到精确 GitHub 提交的技能约占 377 KB）。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
+1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存元数据（257 项固定到精确 GitHub 提交的技能约占 397 KB）。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
 2. **技能是补充，而非限制。** Maze 最多提供 5 项技能作为可选的专业参考。你的需求与智能体自身的判断永远优先；不相关的提示词不会返回任何技能。
 3. **技能文本视为不可信输入。** Maze 绝不执行技能文件。每次下载都会校验路径与大小，扫描风险模式（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`），并拒绝向智能体提供被标记的未审查技能。
 
@@ -119,8 +119,9 @@ Maze 遵循三条严格规则：
 | **数据与图表** | `data` | 19 | 统计学严谨性、matplotlib/plotly 数据可视化、PyTorch 模式、深度研究、Search Console 与 RevOps |
 | **营销与内容** | `marketing` | 32 | 技术与 AI SEO、付费广告诊断、转化追踪、文案写作、社交媒体与邮件营销流 |
 | **代码质量** | `quality` | 32 | 安全审计、Playwright 与 Vitest 测试、TDD、系统化调试、Go 与 Swift 最佳实践 |
+| **节省 token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*（其中 6 项技能横跨两个领域，共计 **238 项唯一经过审查的技能**。）*
+*（其中 6 项技能横跨两个领域，共计 **257 项唯一经过审查的技能**。）*
 
 ## 其他内置工具
 

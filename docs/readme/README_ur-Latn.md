@@ -6,11 +6,11 @@
 
 **Ek chhota catalog. Zaroorat par load hota hai.**
 
-Kisi bhi MCP coding agent ko 8 fields mein 238 vetted expert skills dein — bina disk bhare ya context ko bojh banaye.<br />
+Kisi bhi MCP coding agent ko 8 fields mein 257 vetted expert skills dein — bina disk bhare ya context ko bojh banaye.<br />
 Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho, phir woh ek pinned GitHub commit se ek mahdood local cache mein fetch hoti hain.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Vetted skills](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Vetted skills](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@ Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho,
 
 <img src="../maze-promo-poster.png" alt="Maze: 238 vetted skills ka ek chhota catalog jo on-demand load hota hai, jisme BM25F intent-aware search, Skill Inspector aur mahdood LRU cache shamil hain." width="1000" />
 
-<sub>~377 KB ke catalog mein 238 vetted skills. Files sirf tab download hoti hain jab kisi task ko unki zaroorat ho, aur phir aapki storage had ke andar rehti hain.</sub>
+<sub>~397 KB ke catalog mein 257 vetted skills. Files sirf tab download hoti hain jab kisi task ko unki zaroorat ho, aur phir aapki storage had ke andar rehti hain.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho,
 
 Agent skill ek folder hota hai jisme `SKILL.md` maujood hota hai jo kisi AI coding agent ko sikhata hai ke ek tarah ka kaam umda tareeqe se kaise kiya jaye. Online aik million se zyada public skills maujood hain, aur darjanon skills install karne se disk bhar jati hai aur har session mein be-zaroorat bheed jama ho jati hai.
 
-Maze isay ek **on-demand inventory** mein badal deta hai. Yeh **8 fields** mein **238 reviewed skills** ka ek mukhtasar catalog faraham karta hai, intent-aware BM25F search ke zariye prompts ko locally match karta hai, har file ko khatarnak patterns ke liye scan karta hai, aur kisi skill ko uske pinned GitHub commit se sirf tab download karta hai jab kisi task ko waqai uski zaroorat ho. Isay MCP, native prompt hooks, CLI, ya 4-tab local dashboard ke zariye istemal karein.
+Maze isay ek **on-demand inventory** mein badal deta hai. Yeh **8 fields** mein **257 reviewed skills** ka ek mukhtasar catalog faraham karta hai, intent-aware BM25F search ke zariye prompts ko locally match karta hai, har file ko khatarnak patterns ke liye scan karta hai, aur kisi skill ko uske pinned GitHub commit se sirf tab download karta hai jab kisi task ko waqai uski zaroorat ho. Isay MCP, native prompt hooks, CLI, ya 4-tab local dashboard ke zariye istemal karein.
 
 <a id="get-started"></a>
 ## Shuru karein
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Dashboard sirf `127.0.0.1` par chalta hai, har start par aik naya secret token istemal karta hai, aur aapko tamam 238 skills browse karne, prompts ko live test karne, builds chalane, aur pehle/baad ke nataij ka mawazna karne ki sahulat deta hai.
+Dashboard sirf `127.0.0.1` par chalta hai, har start par aik naya secret token istemal karta hai, aur aapko tamam 257 skills browse karne, prompts ko live test karne, builds chalane, aur pehle/baad ke nataij ka mawazna karne ki sahulat deta hai.
 
 ## Numayan jhalkiyan
 
@@ -102,7 +102,7 @@ Har daryaft shuda AI tool, uska config path, MCP connection status, aur prompt-h
 
 Maze teen sakht usoolon par chalta hai:
 
-1. **Inventory, install nahi.** `catalog/catalog.json` mein sirf metadata hota hai (asal GitHub commits se pinned 238 skills ke liye ~377 KB). Files pehle istemal par `~/.maze/cache` mein download hoti hain aur storage had (default `200 MB`) se tajawuz karne par sab se kam haaliya istemal shuda entries khud-ba-khud nikal jati hain, siwaye un skills ke jinhein aap `keep` se mehfooz rakhte hain.
+1. **Inventory, install nahi.** `catalog/catalog.json` mein sirf metadata hota hai (asal GitHub commits se pinned 257 skills ke liye ~397 KB). Files pehle istemal par `~/.maze/cache` mein download hoti hain aur storage had (default `200 MB`) se tajawuz karne par sab se kam haaliya istemal shuda entries khud-ba-khud nikal jati hain, siwaye un skills ke jinhein aap `keep` se mehfooz rakhte hain.
 2. **Skills izafa karti hain, kabhi pabandi nahi lagatin.** Maze ikhtiyari mahirana hawala-jaat ke taur par zyada se zyada 5 skills pesh karta hai. Aapki darkhwast aur agent ka faisla hamesha sab se aage rehta hai; ghair-mutaliqa prompts kuch wapas nahi karte.
 3. **Skill text par bharosa nahi kiya jata.** Maze kabhi bhi skill files ko execute nahi karta. Har download paths aur sizes ki tasdeeq karta hai, khatarnak patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) ke liye scan karta hai, aur nishan-zada ghair-tasdeeq-shuda skills ko agents ko dene se inkar karta hai.
 
@@ -119,8 +119,9 @@ Maze teen sakht usoolon par chalta hai:
 | **Data aur Charts** | `data` | 19 | Statistical rigor, matplotlib/plotly dataviz, PyTorch patterns, deep research, Search Console aur RevOps |
 | **Marketing aur Content** | `marketing` | 32 | Technical aur AI SEO, paid ads diagnostics, conversion tracking, copywriting, social aur email flows |
 | **Code quality** | `quality` | 32 | Security audits, Playwright aur Vitest testing, TDD, systematic debugging, Go aur Swift best practices |
+| **Token bachat** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(6 skills do fields mein shamil hain, jisse kul **238 munfarid vetted skills** banti hain.)*
+*(6 skills do fields mein shamil hain, jisse kul **257 munfarid vetted skills** banti hain.)*
 
 ## Iske ilawa bhi shamil hai
 

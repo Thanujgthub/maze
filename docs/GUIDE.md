@@ -6,7 +6,7 @@ An agent skill is a folder containing a `SKILL.md` that teaches an AI coding age
 
 Maze turns that problem into an **on-demand inventory**:
 
-- A compact catalog of **238 reviewed skills** across **8 fields** (`~377 KB` total) lives inside Maze.
+- A compact catalog of **257 reviewed skills** across **8 fields** (`~397 KB` total) lives inside Maze.
 - Skill files stay on the internet until a task actually needs them, then download into `~/.maze/cache`.
 - Storage stays bounded (default **200 MB** cap with automatic least-recently-used eviction, plus **Keep** pinning).
 - Agents discover and load the right skill automatically through **MCP tools**, **native prompt hooks**, or **`maze sync`**.

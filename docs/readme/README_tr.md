@@ -6,11 +6,11 @@
 
 **Tek bir küçük katalog. İhtiyaç anında yüklenir.**
 
-Herhangi bir MCP kodlama ajanına diskinizi doldurmadan veya bağlamı şişirmeden 8 alanda doğrulanmış 238 uzman beceri kazandırın.<br />
+Herhangi bir MCP kodlama ajanına diskinizi doldurmadan veya bağlamı şişirmeden 8 alanda doğrulanmış 257 uzman beceri kazandırın.<br />
 Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından sabitlenmiş bir GitHub commit'inden sınırlı yerel önbelleğe indirilir.
 
 [![GitHub yıldızları](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Doğrulanmış beceriler](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Doğrulanmış beceriler](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
@@ -22,7 +22,7 @@ Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından 
 
 <img src="../maze-promo-poster.png" alt="Maze: Niyet duyarlı BM25F arama, Beceri Denetçisi ve sınırlı LRU önbellek ile isteğe bağlı yüklenen 238 doğrulanmış beceriden oluşan tek küçük katalog." width="1000" />
 
-<sub>~377 KB'lık bir katalogda 238 doğrulanmış beceri. Dosyalar yalnızca bir görev gerektirdiğinde indirilir ve depolama sınırınızın altında kalır.</sub>
+<sub>~397 KB'lık bir katalogda 257 doğrulanmış beceri. Dosyalar yalnızca bir görev gerektirdiğinde indirilir ve depolama sınırınızın altında kalır.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından 
 
 Bir ajan becerisi (skill), yapay zeka kodlama ajanına belirli bir işi iyi yapmayı öğreten bir `SKILL.md` dosyası içeren klasördür. İnternette bir milyondan fazla herkese açık beceri vardır ve bunlardan onlarcasını kurmak diskinizi doldurur ve her oturumu kalabalıklaştırır.
 
-Maze bunu **isteğe bağlı bir envantere** dönüştürür. **8 alanda incelenmiş 238 becerilik** kompakt bir katalog sunar, istemleri niyet duyarlı BM25F aramasıyla yerel olarak eşleştirir, her dosyayı riskli kalıplara karşı tarar ve yalnızca bir görev gerçekten ihtiyaç duyduğunda beceriyi sabitlenmiş GitHub commit'inden indirir. MCP, yerel istem kancaları (hooks), CLI veya 4 sekmeli yerel kontrol paneli üzerinden kullanın.
+Maze bunu **isteğe bağlı bir envantere** dönüştürür. **8 alanda incelenmiş 257 becerilik** kompakt bir katalog sunar, istemleri niyet duyarlı BM25F aramasıyla yerel olarak eşleştirir, her dosyayı riskli kalıplara karşı tarar ve yalnızca bir görev gerçekten ihtiyaç duyduğunda beceriyi sabitlenmiş GitHub commit'inden indirir. MCP, yerel istem kancaları (hooks), CLI veya 4 sekmeli yerel kontrol paneli üzerinden kullanın.
 
 <a id="get-started"></a>
 ## Başlangıç
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Kontrol paneli yalnızca `127.0.0.1` üzerinde dinler, her başlatmada yenilenen gizli bir belirteç (token) kullanır ve 238 becerinin tamamına göz atmanıza, istemleri canlı test etmenize, derlemeler başlatmanıza ve öncesi/sonrası sonuçlarını karşılaştırmanıza olanak tanır.
+Kontrol paneli yalnızca `127.0.0.1` üzerinde dinler, her başlatmada yenilenen gizli bir belirteç (token) kullanır ve 257 becerinin tamamına göz atmanıza, istemleri canlı test etmenize, derlemeler başlatmanıza ve öncesi/sonrası sonuçlarını karşılaştırmanıza olanak tanır.
 
 ## Öne çıkan özellikler
 
@@ -102,7 +102,7 @@ Algılanan her yapay zeka aracını, yapılandırma yolunu, MCP bağlantı durum
 
 Maze üç katı kural izler:
 
-1. **Kurulum değil, envanter.** `catalog/catalog.json` yalnızca üst verileri tutar (kesin GitHub commit'lerine sabitlenmiş 238 beceri için ~377 KB). Dosyalar ilk kullanımda `~/.maze/cache` konumuna indirilir ve `keep` ile koruduğunuz beceriler hariç, depolama sınırınızı (varsayılan `200 MB`) aştığında en az kullanılanlar otomatik olarak çıkarılır (LRU).
+1. **Kurulum değil, envanter.** `catalog/catalog.json` yalnızca üst verileri tutar (kesin GitHub commit'lerine sabitlenmiş 257 beceri için ~397 KB). Dosyalar ilk kullanımda `~/.maze/cache` konumuna indirilir ve `keep` ile koruduğunuz beceriler hariç, depolama sınırınızı (varsayılan `200 MB`) aştığında en az kullanılanlar otomatik olarak çıkarılır (LRU).
 2. **Beceriler ekler, asla kısıtlamaz.** Maze en fazla 5 beceriyi isteğe bağlı uzman referansı olarak sunar. İsteğiniz ve ajanın muhakemesi her zaman önceliklidir; ilgisiz istemler hiçbir şey döndürmez.
 3. **Beceri metnine güvenilmez.** Maze hiçbir zaman beceri dosyalarını çalıştırmaz. Her indirme yolları ve boyutları doğrular, riskli kalıpları (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) tarar ve işaretlenen doğrulanmamış becerileri ajanlara vermeyi reddeder.
 
@@ -119,8 +119,9 @@ Maze üç katı kural izler:
 | **Veri ve Grafikler** | `data` | 19 | İstatistiksel titizlik, matplotlib/plotly veri görselleştirme, PyTorch kalıpları, derin araştırma, Search Console ve RevOps |
 | **Pazarlama ve İçerik** | `marketing` | 32 | Teknik ve yapay zeka SEO'su, ücretli reklam tanılaması, dönüşüm takibi, metin yazarlığı, sosyal medya ve e-posta akışları |
 | **Kod Kalitesi** | `quality` | 32 | Güvenlik denetimleri, Playwright ve Vitest testleri, TDD, sistematik hata ayıklama, Go ve Swift en iyi uygulamaları |
+| **Token tasarrufu** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(6 beceri iki alanı birden kapsar; toplamda **238 benzersiz doğrulanmış beceri** bulunur.)*
+*(6 beceri iki alanı birden kapsar; toplamda **257 benzersiz doğrulanmış beceri** bulunur.)*
 
 ## Pakette başka neler var?
 
