@@ -12,7 +12,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![검증된 스킬](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![프라이빗 프리뷰](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · **한국어** · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze: 의도 인식 BM25F 검색, 스킬 인스펙터, 용량 제한 LRU 캐시를 갖춘 검증된 238개 스킬의 온디맨드 컴팩트 카탈로그." width="1000" />
 
-<sub>약 371 KB 카탈로그에 담긴 238개의 검증된 스킬. 작업이 요청할 때만 파일이 다운로드되며 설정한 저장 공간 상한 내에서 유지됩니다.</sub>
+<sub>약 377 KB 카탈로그에 담긴 238개의 검증된 스킬. 작업이 요청할 때만 파일이 다운로드되며 설정한 저장 공간 상한 내에서 유지됩니다.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ node bin/maze.js ui
 
 ### 블라인드 전/후 비교 입증
 
-<img src="../proof-report.png" alt="스킬 없이 제작한 카페 랜딩 페이지와 Maze 스킬을 사용해 제작한 페이지를 5가지 평가 기준으로 비교하는 Maze 블라인드 전후 입증 리포트." width="800" />
-
 **전후 비교 입증 표시**를 켜거나(또는 CLI에서 `--compare` 전달) 격리된 폴더에서 Maze 스킬 유무에 따라 동일한 프롬프트를 실행한 다음, 5가지 분야별 평가 기준으로 두 결과를 블라인드 채점합니다. 모든 결과는 스킬 랭킹에 다시 반영됩니다.
 
 ### 실시간 프롬프트 테스터가 포함된 스킬 & 팩 인벤토리
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 Maze는 세 가지 엄격한 규칙을 지킵니다:
 
-1. **설치가 아닌 인벤토리.** `catalog/catalog.json`은 메타데이터만 저장합니다(정확한 GitHub 커밋에 고정된 238개 스킬 기준 약 371 KB). 파일은 처음 사용할 때 `~/.maze/cache`에 다운로드되며, `keep`으로 보호한 스킬을 제외하고 저장 용량 상한(기본값 `200 MB`)을 넘으면 가장 오래 사용하지 않은 항목부터 자동으로 제거됩니다.
+1. **설치가 아닌 인벤토리.** `catalog/catalog.json`은 메타데이터만 저장합니다(정확한 GitHub 커밋에 고정된 238개 스킬 기준 약 377 KB). 파일은 처음 사용할 때 `~/.maze/cache`에 다운로드되며, `keep`으로 보호한 스킬을 제외하고 저장 용량 상한(기본값 `200 MB`)을 넘으면 가장 오래 사용하지 않은 항목부터 자동으로 제거됩니다.
 2. **스킬은 보조할 뿐 제한하지 않습니다.** Maze는 선택 가능한 전문가 참고 자료로 최대 5개의 스킬만 제시합니다. 사용자의 요청과 에이전트의 판단이 항상 최우선이며, 관련 없는 프롬프트에는 아무것도 반환하지 않습니다.
 3. **스킬 텍스트는 신뢰할 수 없는 입력으로 취급합니다.** Maze는 스킬 파일을 절대 실행하지 않습니다. 모든 다운로드마다 경로와 크기를 검증하고 위험 패턴(`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`)을 스캔하며, 플래그가 지정된 미검증 스킬은 에이전트에게 제공하지 않습니다.
 
@@ -122,7 +120,7 @@ Maze는 세 가지 엄격한 규칙을 지킵니다:
 | **마케팅 및 콘텐츠** | `marketing` | 32 | 테크니컬 및 AI SEO, 유료 광고 진단, 전환 추적, 카피라이팅, 소셜 및 이메일 플로우 |
 | **코드 품질** | `quality` | 32 | 보안 감사, Playwright 및 Vitest 테스트, TDD, 체계적 디버깅, Go 및 Swift 모범 사례 |
 
-*(5개 스킬은 두 분야에 걸쳐 있어, 총 **238개의 고유한 검증 완료 스킬**을 제공합니다.)*
+*(6개 스킬은 두 분야에 걸쳐 있어, 총 **238개의 고유한 검증 완료 스킬**을 제공합니다.)*
 
 ## 함께 포함된 기능
 
@@ -163,7 +161,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # 읽기 전용 Streama
 
 ## 기여하기
 
-이 저장소는 공개 출시 전 협력자들과 함께 개선해 나가는 동안 현재 **비공개**로 유지되고 있습니다. 접근 권한을 받은 후에는 [CONTRIBUTING.md](../../CONTRIBUTING.md)에서 로컬 설정, 카탈로그 관리(`node scripts/catalog.js build` / `verify`) 및 테스트 스위트 실행(`npm test`) 방법을 확인하세요.
+기여를 환영합니다! 로컬 설정과 테스트 방법은 [CONTRIBUTING.md](../../CONTRIBUTING.md)를, 그리고 [행동 강령](../../CODE_OF_CONDUCT.md)도 확인해 주세요.
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # 읽기 전용 Streama
 <a id="license"></a>
 ## 라이선스
 
-**프라이빗 프리뷰 — 라이선스 미정.**
-
-이 저장소는 현재 내부 개발 및 초대된 협력자를 위해 비공개로 운영되고 있습니다. 아직 오픈소스 라이선스가 부여되지 않았으며, Maze가 공개 릴리스 준비를 마치면 라이선스를 선정하여 추가할 예정입니다.
+Maze는 [MIT 라이선스](../../LICENSE)로 배포됩니다. 카탈로그의 스킬에는 각각의 라이선스가 적용됩니다. [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)를 참고하세요.

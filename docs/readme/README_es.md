@@ -12,7 +12,7 @@ Los skills permanecen remotos hasta que una tarea los necesita realmente, moment
 [![Estrellas en GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![Skills verificados](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Vista previa privada](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · **Español** · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Los skills permanecen remotos hasta que una tarea los necesita realmente, moment
 
 <img src="../maze-promo-poster.png" alt="Maze: Un catálogo diminuto de 238 skills verificados cargados bajo demanda, con búsqueda BM25F orientada a la intención, Skill Inspector y caché LRU acotada." width="1000" />
 
-<sub>238 skills verificados en un catálogo de ~371 KB. Los archivos solo se descargan cuando una tarea los solicita y se mantienen bajo tu límite de almacenamiento.</sub>
+<sub>238 skills verificados en un catálogo de ~377 KB. Los archivos solo se descargan cuando una tarea los solicita y se mantienen bajo tu límite de almacenamiento.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ Elige un área o uno de los 6 Starter Packs integrados, previsualiza los skills 
 
 ### Prueba ciega de antes y después
 
-<img src="../proof-report.png" alt="Informe ciego de antes y después de Maze comparando una landing page de una cafetería creada sin skills frente a otra creada con skills de Maze según cinco criterios de evaluación." width="800" />
-
 Activa **Show before and after proof** (o pasa `--compare` en la CLI) para ejecutar el mismo prompt con y sin skills de Maze en carpetas aisladas, y luego puntuar ambos resultados a ciegas según cinco criterios del área. Cada resultado retroalimenta la clasificación de los skills.
 
 ### Inventario de skills y packs con probador de prompts en vivo
@@ -104,7 +102,7 @@ Consulta todas las herramientas de IA detectadas, su ruta de configuración, el 
 
 Maze sigue tres reglas estrictas:
 
-1. **Inventario, no instalación.** `catalog/catalog.json` solo almacena metadatos (~371 KB para 238 skills fijados a commits exactos de GitHub). Los archivos se descargan en `~/.maze/cache` en el primer uso y desalojan automáticamente las entradas usadas hace más tiempo cuando se supera tu límite de almacenamiento (`200 MB` por defecto), salvo los skills que protejas con `keep`.
+1. **Inventario, no instalación.** `catalog/catalog.json` solo almacena metadatos (~377 KB para 238 skills fijados a commits exactos de GitHub). Los archivos se descargan en `~/.maze/cache` en el primer uso y desalojan automáticamente las entradas usadas hace más tiempo cuando se supera tu límite de almacenamiento (`200 MB` por defecto), salvo los skills que protejas con `keep`.
 2. **Los skills suman, nunca restringen.** Maze presenta como máximo 5 skills como referencias especializadas opcionales. Tu petición y el criterio del agente siempre van primero; los prompts no relacionados no devuelven nada.
 3. **El texto de los skills no es de confianza.** Maze nunca ejecuta archivos de skills. Cada descarga valida rutas y tamaños, analiza patrones de riesgo (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) y rechaza entregar a los agentes skills marcados y no verificados.
 
@@ -122,7 +120,7 @@ Maze sigue tres reglas estrictas:
 | **Marketing y contenido** | `marketing` | 32 | SEO técnico y de IA, diagnóstico de anuncios de pago, seguimiento de conversiones, copywriting, flujos sociales y de email |
 | **Calidad de código** | `quality` | 32 | Auditorías de seguridad, pruebas con Playwright y Vitest, TDD, depuración sistemática, buenas prácticas de Go y Swift |
 
-*(5 skills abarcan dos áreas, sumando **238 skills únicos verificados** en total.)*
+*(6 skills abarcan dos áreas, sumando **238 skills únicos verificados** en total.)*
 
 ## También incluido
 
@@ -163,7 +161,7 @@ Haz commit de un pequeño archivo `maze.json` en cualquier repositorio para que 
 
 ## Contribuir
 
-Este repositorio es actualmente **privado** mientras iteramos con colaboradores antes del lanzamiento público. Cuando tengas acceso, consulta [CONTRIBUTING.md](../../CONTRIBUTING.md) para la configuración local, el mantenimiento del catálogo (`node scripts/catalog.js build` / `verify`) y la ejecución de la suite de pruebas (`npm test`).
+¡Las contribuciones son bienvenidas! Consulta [CONTRIBUTING.md](../../CONTRIBUTING.md) para la configuración local y las pruebas, y nuestro [Código de conducta](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ Este repositorio es actualmente **privado** mientras iteramos con colaboradores 
 <a id="license"></a>
 ## Licencia
 
-**Vista previa privada — Licencia pendiente.**
-
-Este repositorio es actualmente privado para desarrollo interno y colaboradores invitados. Todavía no se concede ninguna licencia de código abierto; se elegirá y añadirá una cuando Maze esté listo para su publicación abierta.
+Maze se publica bajo la [licencia MIT](../../LICENSE). Los skills del catálogo conservan sus propias licencias: consulta [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

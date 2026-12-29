@@ -12,7 +12,7 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 [![Estrelas no GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![Skills verificados](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Prévia privada](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · **Português (Brasil)** · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 <img src="../maze-promo-poster.png" alt="Maze: Um catálogo minúsculo com 238 skills verificados carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
 
-<sub>238 skills verificados em um catálogo de ~371 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
+<sub>238 skills verificados em um catálogo de ~377 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ Escolha uma área ou um dos 6 Starter Packs integrados, visualize exatamente qua
 
 ### Prova cega de antes e depois
 
-<img src="../proof-report.png" alt="Relatório cego de antes e depois do Maze comparando uma landing page de cafeteria criada sem skills versus com skills do Maze em cinco critérios de avaliação." width="800" />
-
 Ative **Show before and after proof** (ou passe `--compare` na CLI) para executar o mesmo prompt com e sem skills do Maze em pastas isoladas e, em seguida, avaliar ambos os resultados às cegas segundo cinco critérios da área. Cada resultado retroalimenta o ranqueamento dos skills.
 
 ### Inventário de skills e packs com testador de prompt ao vivo
@@ -104,7 +102,7 @@ Veja todas as ferramentas de IA detectadas, seus caminhos de configuração, o s
 
 O Maze segue três regras rígidas:
 
-1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados (~371 KB para 238 skills fixados em commits exatos do GitHub). Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
+1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados (~377 KB para 238 skills fixados em commits exatos do GitHub). Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
 2. **Skills adicionam, nunca restringem.** O Maze apresenta no máximo 5 skills como referências especializadas opcionais. Sua solicitação e o julgamento do agente vêm sempre em primeiro lugar; prompts sem relação não retornam nada.
 3. **Texto de skill não é confiável.** O Maze nunca executa arquivos de skills. Cada download valida caminhos e tamanhos, verifica padrões de risco (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) e recusa entregar aos agentes skills sinalizados não verificados.
 
@@ -122,7 +120,7 @@ O Maze segue três regras rígidas:
 | **Marketing e Conteúdo** | `marketing` | 32 | SEO técnico e de IA, diagnóstico de anúncios pagos, rastreamento de conversões, copywriting, fluxos sociais e de e-mail |
 | **Qualidade de Código** | `quality` | 32 | Auditorias de segurança, testes com Playwright e Vitest, TDD, depuração sistemática, boas práticas de Go e Swift |
 
-*(5 skills abrangem duas áreas, totalizando **238 skills únicos verificados**.)*
+*(6 skills abrangem duas áreas, totalizando **238 skills únicos verificados**.)*
 
 ## Também incluído
 
@@ -163,7 +161,7 @@ Faça commit de um pequeno `maze.json` em qualquer repositório para que toda a 
 
 ## Contribuir
 
-Este repositório está atualmente **privado** enquanto iteramos com colaboradores antes do lançamento público. Quando tiver acesso, consulte [CONTRIBUTING.md](../../CONTRIBUTING.md) para configuração local, manutenção do catálogo (`node scripts/catalog.js build` / `verify`) e execução da suíte de testes (`npm test`).
+Contribuições são bem-vindas! Veja [CONTRIBUTING.md](../../CONTRIBUTING.md) para a configuração local e os testes, e o nosso [Código de Conduta](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ Este repositório está atualmente **privado** enquanto iteramos com colaborador
 <a id="license"></a>
 ## Licença
 
-**Prévia privada — Licença pendente.**
-
-Este repositório é atualmente privado para desenvolvimento interno e colaboradores convidados. Nenhuma licença de código aberto foi concedida ainda; uma licença será escolhida e adicionada quando o Maze estiver pronto para lançamento público.
+O Maze é distribuído sob a [licença MIT](../../LICENSE). As skills do catálogo mantêm suas próprias licenças: veja [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

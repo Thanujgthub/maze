@@ -12,7 +12,7 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 [![Gwiazdki GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![Zweryfikowane umiejętności](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Prywatna wersja zapoznawcza](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · **Polski** · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 <img src="../maze-promo-poster.png" alt="Maze: jeden niewielki katalog 238 zweryfikowanych umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
 
-<sub>238 zweryfikowanych umiejętności w katalogu o rozmiarze ~371 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
+<sub>238 zweryfikowanych umiejętności w katalogu o rozmiarze ~377 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ Wybierz dziedzinę lub jeden z 6 wbudowanych pakietów startowych (Starter Packs
 
 ### Ślepy test porównawczy przed i po
 
-<img src="../proof-report.png" alt="Raport ślepego testu przed i po w Maze porównujący stronę kawiarni zbudowaną bez umiejętności oraz z umiejętnościami Maze według pięciu kryteriów oceny." width="800" />
-
 Włącz **Show before and after proof** (lub przekaż `--compare` w CLI), aby uruchomić ten sam prompt z umiejętnościami Maze i bez nich w izolowanych folderach, a następnie ocenić oba wyniki w ślepym teście według pięciu kryteriów danej dziedziny. Każdy wynik zasila ranking umiejętności.
 
 ### Katalog umiejętności i pakietów z testerem promptów na żywo
@@ -104,7 +102,7 @@ Zobacz każde wykryte narzędzie AI, ścieżkę do jego konfiguracji, stan poł�
 
 Maze przestrzega trzech ścisłych zasad:
 
-1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane (~371 KB dla 238 umiejętności przypiętych do dokładnych commitów GitHub). Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
+1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane (~377 KB dla 238 umiejętności przypiętych do dokładnych commitów GitHub). Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
 2. **Umiejętności pomagają, nigdy nie ograniczają.** Maze przedstawia maksymalnie 5 umiejętności jako opcjonalne materiały specjalistyczne. Twoje polecenie i osąd agenta zawsze mają pierwszeństwo; niepowiązane prompty nie zwracają nic.
 3. **Tekst umiejętności jest niezaufany.** Maze nigdy nie uruchamia plików umiejętności. Każde pobieranie weryfikuje ścieżki i rozmiary, skanuje pod kątem ryzykownych wzorców (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) i odmawia przekazania agentom oznaczonych, niezweryfikowanych umiejętności.
 
@@ -122,7 +120,7 @@ Maze przestrzega trzech ścisłych zasad:
 | **Marketing i treści** | `marketing` | 32 | Techniczne i AI SEO, diagnostyka płatnych reklam, śledzenie konwersji, copywriting, media społecznościowe i kampanie e-mail |
 | **Jakość kodu** | `quality` | 32 | Audyty bezpieczeństwa, testy Playwright i Vitest, TDD, systematyczne debugowanie, dobre praktyki Go i Swift |
 
-*(5 umiejętności obejmuje dwie dziedziny, co daje łącznie **238 unikalnych zweryfikowanych umiejętności**.)*
+*(6 umiejętności obejmuje dwie dziedziny, co daje łącznie **238 unikalnych zweryfikowanych umiejętności**.)*
 
 ## Co jeszcze znajdziesz w pakiecie
 
@@ -163,7 +161,7 @@ Zatwierdź niewielki plik `maze.json` w dowolnym repozytorium, aby każdy w zesp
 
 ## Współpraca
 
-To repozytorium jest obecnie **prywatne**, ponieważ dopracowujemy projekt ze współpracownikami przed publiczną premierą. Gdy uzyskasz dostęp, zajrzyj do [CONTRIBUTING.md](../../CONTRIBUTING.md), aby poznać konfigurację lokalną, zarządzanie katalogiem (`node scripts/catalog.js build` / `verify`) i uruchamianie zestawu testów (`npm test`).
+Zapraszamy do współtworzenia! Konfigurację lokalną i testy opisuje [CONTRIBUTING.md](../../CONTRIBUTING.md). Zapoznaj się też z naszym [Kodeksem postępowania](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ To repozytorium jest obecnie **prywatne**, ponieważ dopracowujemy projekt ze ws
 <a id="license"></a>
 ## Licencja
 
-**Prywatna wersja zapoznawcza — licencja w przygotowaniu.**
-
-To repozytorium jest obecnie prywatne i służy do prac wewnętrznych oraz współpracy z zaproszonymi osobami. Nie udzielono jeszcze licencji open-source; zostanie ona wybrana i dodana, gdy Maze będzie gotowy do publicznego wydania.
+Maze jest udostępniany na [licencji MIT](../../LICENSE). Umiejętności z katalogu zachowują własne licencje: zobacz [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

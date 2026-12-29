@@ -252,7 +252,7 @@ export async function peek(id) {
     pinned: Boolean(meta?.pinned),
     flags: [...new Set([...(listed?.flags || []), ...(meta?.flags || [])])],
     files,
-    license: fmLicense || (licenseFile ? `See ${licenseFile}` : null),
+    license: listed?.license || fmLicense || (licenseFile ? `See ${licenseFile}` : null),
     stats: { uses: rec.uses || 0, wins: rec.wins || 0, losses: rec.losses || 0 },
     skillMd: skillMd.slice(0, 200_000),
   };

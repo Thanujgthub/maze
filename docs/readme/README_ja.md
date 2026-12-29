@@ -12,7 +12,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![精査済みスキル](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![プライベートプレビュー](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · **日本語** · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze：意図認識型 BM25F 検索、スキルインスペクター、容量制限付き LRU キャッシュを備えた、オンデマンド読み込みの精査済み 238 スキル・コンパクトカタログ。" width="1000" />
 
-<sub>約 371 KB のカタログに 238 個の精査済みスキルを収録。ファイルはタスクが要求したときにのみダウンロードされ、ストレージ上限内に保たれます。</sub>
+<sub>約 377 KB のカタログに 238 個の精査済みスキルを収録。ファイルはタスクが要求したときにのみダウンロードされ、ストレージ上限内に保たれます。</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ node bin/maze.js ui
 
 ### ブラインドによるビフォー・アフター検証
 
-<img src="../proof-report.png" alt="スキルなしで構築したカフェのランディングページと Maze スキルを使って構築したページを 5 つの評価基準で比較する Maze ブラインド前後検証レポート。" width="800" />
-
 **ビフォー・アフター検証を表示**を切り替える（または CLI で `--compare` を指定する）と、同じプロンプトを Maze スキルあり・なしの両方で隔離フォルダにて実行し、5 つの分野別評価基準で両方の結果をブラインド採点します。すべての結果はスキルのランキングへとフィードバックされます。
 
 ### ライブプロンプトテスター付きスキル＆パック・インベントリ
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 Maze は 3 つの厳格なルールを守ります：
 
-1. **インストールではなくインベントリ。** `catalog/catalog.json` にはメタデータのみを保持します（正確な GitHub コミットにピン留めされた 238 スキルで約 371 KB）。ファイルは初回使用時に `~/.maze/cache` へダウンロードされ、ストレージ上限（既定 `200 MB`）を超えると、`keep` で保護したスキルを除き、最も長く使われていない項目から自動的に削除されます。
+1. **インストールではなくインベントリ。** `catalog/catalog.json` にはメタデータのみを保持します（正確な GitHub コミットにピン留めされた 238 スキルで約 377 KB）。ファイルは初回使用時に `~/.maze/cache` へダウンロードされ、ストレージ上限（既定 `200 MB`）を超えると、`keep` で保護したスキルを除き、最も長く使われていない項目から自動的に削除されます。
 2. **スキルは補完するものであり、制限しません。** Maze は任意の専門リファレンスとして最大 5 個のスキルを提示します。ユーザーのリクエストとエージェントの判断が常に優先され、無関係なプロンプトでは何も返しません。
 3. **スキルテキストは信頼されない入力として扱います。** Maze はスキルファイルを一切実行しません。すべてのダウンロードでパスとサイズを検証し、危険なパターン（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`）をスキャンして、フラグが立った未精査スキルのエージェントへの提供を拒否します。
 
@@ -122,7 +120,7 @@ Maze は 3 つの厳格なルールを守ります：
 | **マーケティング＆コンテンツ** | `marketing` | 32 | テクニカル＆AI SEO、有料広告診断、コンバージョン計測、コピーライティング、SNS＆メールフロー |
 | **コード品質** | `quality` | 32 | セキュリティ監査、Playwright＆Vitest テスト、TDD、体系的デバッグ、Go＆Swift ベストプラクティス |
 
-*（5 つのスキルが 2 分野にまたがっており、合計 **238 個のユニークな精査済みスキル**を収録しています。）*
+*（6 つのスキルが 2 分野にまたがっており、合計 **238 個のユニークな精査済みスキル**を収録しています。）*
 
 ## その他の同梱機能
 
@@ -163,7 +161,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # 読み取り専用 St
 
 ## コントリビュート
 
-このリポジトリは公開リリースに向けた協力者とのイテレーションのため、現在**プライベート**になっています。アクセス権が付与された後は、ローカルセットアップ、カタログ保守（`node scripts/catalog.js build` / `verify`）、およびテストスイート実行（`npm test`）について [CONTRIBUTING.md](../../CONTRIBUTING.md) をご覧ください。
+コントリビューションを歓迎します！ローカル環境の構築とテストについては [CONTRIBUTING.md](../../CONTRIBUTING.md) を、あわせて[行動規範](../../CODE_OF_CONDUCT.md)もご覧ください。
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # 読み取り専用 St
 <a id="license"></a>
 ## ライセンス
 
-**プライベートプレビュー — ライセンス未定。**
-
-このリポジトリは現在、内部開発および招待された協力者向けに非公開となっています。現時点ではオープンソースライセンスは付与されておらず、Maze の一般公開の準備が整った段階でライセンスを選定し追加する予定です。
+Maze は [MIT ライセンス](../../LICENSE)で公開されています。カタログ内のスキルにはそれぞれのライセンスが適用されます。詳細は [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) をご覧ください。

@@ -12,7 +12,7 @@
 [![نجوم GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![مهارات مُراجَعة](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![معاينة خاصة](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · **العربية** · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze: فهرس واحد صغير يضم 238 مهارة مُراجَعة تُحمَّل عند الطلب، مع بحث BM25F يدرك النية، وفاحص مهارات، وذاكرة تخزين مؤقت LRU محدودة." width="1000" />
 
-<sub>238 مهارة مُراجَعة في فهرس بحجم ~371 KB. لا تُنزَّل الملفات إلا عندما تستدعيها المهمة، ثم تبقى ضمن حد التخزين المحدد لديك.</sub>
+<sub>238 مهارة مُراجَعة في فهرس بحجم ~377 KB. لا تُنزَّل الملفات إلا عندما تستدعيها المهمة، ثم تبقى ضمن حد التخزين المحدد لديك.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ node bin/maze.js ui
 
 ### إثبات أعمى قبل وبعد
 
-<img src="../proof-report.png" alt="تقرير إثبات أعمى قبل وبعد في Maze يقارن صفحة هبوط لمقهى بُنيت دون مهارات مقابل بنائها بمهارات Maze عبر خمسة معايير تقييم." width="800" />
-
 فعّل خيار **Show before and after proof** (أو مرّر `--compare` في سطر الأوامر) لتشغيل الطلب نفسه مع مهارات Maze وبدونها في مجلدين معزولين، ثم قيّم النتيجتين بشكل أعمى عبر خمسة معايير خاصة بالمجال. وتغذّي كل نتيجة تصنيف المهارات لاحقًا.
 
 ### مخزون المهارات والحزم مع مختبر الطلبات المباشر
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 يلتزم Maze بثلاث قواعد صارمة:
 
-1. **مخزون لا تثبيت.** يحتوي `catalog/catalog.json` على البيانات الوصفية فقط (~371 KB لـ 238 مهارة مثبّتة على commits دقيقة في GitHub). تُنزَّل الملفات إلى `~/.maze/cache` عند أول استخدام وتُزال تلقائيًا وفق سياسة الأقل استخدامًا مؤخرًا (LRU) عند تجاوز حد التخزين (الافتراضي `200 MB`)، باستثناء المهارات التي تحميها بأمر `keep`.
+1. **مخزون لا تثبيت.** يحتوي `catalog/catalog.json` على البيانات الوصفية فقط (~377 KB لـ 238 مهارة مثبّتة على commits دقيقة في GitHub). تُنزَّل الملفات إلى `~/.maze/cache` عند أول استخدام وتُزال تلقائيًا وفق سياسة الأقل استخدامًا مؤخرًا (LRU) عند تجاوز حد التخزين (الافتراضي `200 MB`)، باستثناء المهارات التي تحميها بأمر `keep`.
 2. **المهارات تضيف ولا تقيّد أبدًا.** يعرض Maze بحد أقصى 5 مهارات كمراجع تخصصية اختيارية. يظل طلبك وحكم الوكيل في المقام الأول دائمًا؛ ولا تُرجع الطلبات غير ذات الصلة أي شيء.
 3. **نصوص المهارات غير موثوقة.** لا ينفّذ Maze ملفات المهارات أبدًا. يتحقق كل تنزيل من المسارات والأحجام، ويفحص الأنماط الخطرة (`prompt-injection` و`remote-exec` و`secrets` و`destructive` و`obfuscated`)، ويرفض تقديم المهارات المعلّمة غير المُراجَعة للوكلاء.
 
@@ -122,7 +120,7 @@ node bin/maze.js ui
 | **التسويق والمحتوى** | `marketing` | 32 | تحسين محركات البحث التقني والذكاء الاصطناعي (AI SEO)، وتشخيص الإعلانات المدفوعة، وتتبع التحويلات، وكتابة الإعلانات، وتدفقات التواصل والبريد الإلكتروني |
 | **جودة الشيفرة** | `quality` | 32 | التدقيق الأمني، واختبارات Playwright وVitest، والتطوير الموجّه بالاختبارات (TDD)، وتصحيح الأخطاء المنهجي، وأفضل ممارسات Go وSwift |
 
-*(تشترك 5 مهارات في مجالين، ليصبح الإجمالي **238 مهارة فريدة مُراجَعة**.)*
+*(تشترك 6 مهارات في مجالين، ليصبح الإجمالي **238 مهارة فريدة مُراجَعة**.)*
 
 ## محتويات أخرى مدمجة
 
@@ -163,7 +161,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # تشغيل خادم S
 
 ## المساهمة
 
-هذا المستودع **خاص** حاليًا بينما نواصل التطوير مع المتعاونين قبل الإطلاق العام. بمجرد حصولك على صلاحية الوصول، راجع [CONTRIBUTING.md](../../CONTRIBUTING.md) للإعداد المحلي، وصيانة الفهرس (`node scripts/catalog.js build` / `verify`)، وتشغيل حزمة الاختبارات (`npm test`).
+نرحّب بالمساهمات! راجع [CONTRIBUTING.md](../../CONTRIBUTING.md) لإعداد البيئة المحلية وتشغيل الاختبارات، و[مدونة السلوك](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # تشغيل خادم S
 <a id="license"></a>
 ## الترخيص
 
-**معاينة خاصة — الترخيص قيد الانتظار.**
-
-هذا المستودع خاص حاليًا للتطوير الداخلي والمتعاونين المدعوين. لم يُمنح أي ترخيص مفتوح المصدر بعد؛ وسيُختار ترخيص ويُضاف عندما يصبح Maze جاهزًا للإصدار العام.
+يُنشر Maze بموجب [رخصة MIT](../../LICENSE). تبقى المهارات المدرجة في الفهرس خاضعة لتراخيصها الخاصة: راجع [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

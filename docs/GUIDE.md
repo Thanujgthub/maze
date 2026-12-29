@@ -6,7 +6,7 @@ An agent skill is a folder containing a `SKILL.md` that teaches an AI coding age
 
 Maze turns that problem into an **on-demand inventory**:
 
-- A compact catalog of **238 reviewed skills** across **8 fields** (`~370 KB` total) lives inside Maze.
+- A compact catalog of **238 reviewed skills** across **8 fields** (`~377 KB` total) lives inside Maze.
 - Skill files stay on the internet until a task actually needs them, then download into `~/.maze/cache`.
 - Storage stays bounded (default **200 MB** cap with automatic least-recently-used eviction, plus **Keep** pinning).
 - Agents discover and load the right skill automatically through **MCP tools**, **native prompt hooks**, or **`maze sync`**.
@@ -21,7 +21,10 @@ Maze turns that problem into an **on-demand inventory**:
 
 ### Install & Connect
 ```bash
-npm install -g maze-skills
+git clone https://github.com/Thanujgthub/maze.git
+cd maze
+npm install
+npm link             # makes the `maze` command available everywhere
 maze init            # detects installed tools and connects Maze
 maze doctor          # checks Node, catalog, cache, agents, browser & ffmpeg
 ```
@@ -119,28 +122,24 @@ Start a stateless, read-only Streamable HTTP `/mcp` endpoint (exposing reviewed 
 maze serve --port 3777 --host 127.0.0.1
 ```
 
-## Proof & Measured Results
+## Measuring Results
 
-![Blind before/after proof report for Aether M1 landing page](proof-report.png)
+Turn on **Show before and after proof** in the Build tab, or pass `--compare`:
 
-In Maze's reference web comparison — a product launch landing page for **Aether M1** (a tactile desktop spatial synthesizer by Aether Audio) built twice from the same prompt and scored across Maze's five web rubric criteria using `frontend-design`, `impeccable`, and `emil-design-eng`:
+```bash
+maze build "a landing page for a coffee shop" --field web --compare
+```
 
-| Metric | Without skills | With Maze skills | Change |
-|---|---:|---:|---:|
-| Visual design | 6 | 9 | +3 |
-| Layout and hierarchy | 6 | 9 | +3 |
-| Typography | 6 | 9 | +3 |
-| Responsiveness and accessibility | 7 | 10 | +3 |
-| Professional finish | 6 | 9 | +3 |
-| **Total** | **31** | **46** | **+15 (+48.4%)** |
+Maze builds the task twice in separate folders, with and without skills. A judge then scores both results without being told which is which. A comparison uses about twice the tokens.
 
-A single run is a concrete reference point, not a universal guarantee. Maze credits outcomes strictly based on blind evaluation and surfaces losses honestly alongside wins.
+One run shows what happened once. It does not prove that skills always help, and Maze records losses as well as wins.
 
 ## Catalog Maintenance
 
 ```bash
 node scripts/catalog.js collect [field...]   # fetch & pin candidates (requires gh CLI auth)
 node scripts/catalog.js build                # merge verdicts with cross-field safety-flag union
+node scripts/catalog.js licenses             # record each skill's license and rebuild THIRD_PARTY_NOTICES.md
 node scripts/catalog.js verify               # validate schema, SHAs, and scanner hygiene
 ```
 

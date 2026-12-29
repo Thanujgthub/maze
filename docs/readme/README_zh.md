@@ -12,7 +12,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![经过审查的技能](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![私有预览](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · **简体中文** · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze：一个包含 238 项经过审查、按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
 
-<sub>约 371 KB 的目录收录 238 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
+<sub>约 377 KB 的目录收录 238 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ node bin/maze.js ui
 
 ### 盲测前后对比证明
 
-<img src="../proof-report.png" alt="Maze 盲测前后对比报告，围绕五项评分标准对比未使用技能与使用 Maze 技能构建的咖啡馆落地页。" width="800" />
-
 开启**显示前后对比证明**（或在 CLI 中传入 `--compare`），即可在隔离文件夹中分别用“无技能”和“有 Maze 技能”运行同一提示词，并围绕五项领域标准对两份结果进行盲测评分。每次结果都会反馈到技能排序中。
 
 ### 带实时提示词测试器的技能与包清单
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 Maze 遵循三条严格规则：
 
-1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存元数据（238 项固定到精确 GitHub 提交的技能约占 371 KB）。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
+1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存元数据（238 项固定到精确 GitHub 提交的技能约占 377 KB）。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
 2. **技能是补充，而非限制。** Maze 最多提供 5 项技能作为可选的专业参考。你的需求与智能体自身的判断永远优先；不相关的提示词不会返回任何技能。
 3. **技能文本视为不可信输入。** Maze 绝不执行技能文件。每次下载都会校验路径与大小，扫描风险模式（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`），并拒绝向智能体提供被标记的未审查技能。
 
@@ -122,7 +120,7 @@ Maze 遵循三条严格规则：
 | **营销与内容** | `marketing` | 32 | 技术与 AI SEO、付费广告诊断、转化追踪、文案写作、社交媒体与邮件营销流 |
 | **代码质量** | `quality` | 32 | 安全审计、Playwright 与 Vitest 测试、TDD、系统化调试、Go 与 Swift 最佳实践 |
 
-*（其中 5 项技能横跨两个领域，共计 **238 项唯一经过审查的技能**。）*
+*（其中 6 项技能横跨两个领域，共计 **238 项唯一经过审查的技能**。）*
 
 ## 其他内置工具
 
@@ -163,7 +161,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # 运行只读 Streamab
 
 ## 参与贡献
 
-在公开发布前，本仓库目前仍处于**私有状态**，以便我们与协作者共同迭代。获得访问权限后，请参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md) 了解本地配置、目录维护（`node scripts/catalog.js build` / `verify`）以及运行测试套件（`npm test`）。
+欢迎贡献！本地环境配置和测试方法请参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md)，并请阅读我们的[行为准则](../../CODE_OF_CONDUCT.md)。
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # 运行只读 Streamab
 <a id="license"></a>
 ## 许可证
 
-**私有预览版 — 许可证待定。**
-
-本仓库目前仅面向内部开发及受邀协作者保持私有，尚未授予任何开源许可证；待 Maze 准备公开发布时将选定并添加相应许可证。
+Maze 基于 [MIT 许可证](../../LICENSE)发布。目录中的技能仍适用各自的许可证，详见 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。

@@ -12,7 +12,7 @@
 [![GitHub স্টার](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![যাচাইকৃত স্কিল](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![প্রাইভেট প্রিভিউ](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · **বাংলা**</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze: অন-ডিমান্ড লোড হওয়া ২৩৮টি যাচাইকৃত স্কিলের একটি ছোট ক্যাটালগ, যেখানে রয়েছে উদ্দেশ্য-সচেতন BM25F সার্চ, Skill Inspector এবং সীমিত LRU ক্যাশ।" width="1000" />
 
-<sub>~371 KB ক্যাটালগে ২৩৮টি যাচাইকৃত স্কিল। কোনো কাজের জন্য প্রয়োজন হলে তবেই ফাইলগুলো ডাউনলোড হয় এবং আপনার স্টোরেজ সীমার মধ্যে থাকে।</sub>
+<sub>~377 KB ক্যাটালগে ২৩৮টি যাচাইকৃত স্কিল। কোনো কাজের জন্য প্রয়োজন হলে তবেই ফাইলগুলো ডাউনলোড হয় এবং আপনার স্টোরেজ সীমার মধ্যে থাকে।</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ node bin/maze.js ui
 
 ### ব্লাইন্ড আগে-ও-পরের প্রমাণ
 
-<img src="../proof-report.png" alt="Maze ব্লাইন্ড আগে-ও-পরের প্রমাণ প্রতিবেদন যেখানে পাঁচটি রুব্রিক মানদণ্ডে স্কিল ছাড়া বনাম Maze স্কিল দিয়ে তৈরি কফি শপ ল্যান্ডিং পেজের তুলনা করা হয়েছে।" width="800" />
-
 **Show before and after proof** টগল চালু করুন (অথবা CLI-তে `--compare` দিন) যাতে বিচ্ছিন্ন ফোল্ডারে একই প্রম্পট Maze স্কিলসহ এবং ছাড়া চালানো হয়, এরপর পাঁচটি ক্ষেত্রভিত্তিক মানদণ্ডে উভয় ফলাফল ব্লাইন্ডভাবে স্কোর করা হয়। প্রতিটি ফলাফল স্কিল র‍্যাংকিংয়ে ফিরে যায়।
 
 ### লাইভ প্রম্পট টেস্টারসহ স্কিল ও প্যাক ইনভেন্টরি
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 Maze তিনটি কঠোর নিয়ম মেনে চলে:
 
-1. **ইনভেন্টরি, ইনস্টল নয়।** `catalog/catalog.json` কেবল মেটাডাটা ধারণ করে (সঠিক GitHub commit-এ পিন করা ২৩৮টি স্কিলের জন্য ~371 KB)। ফাইলগুলো প্রথম ব্যবহারের সময় `~/.maze/cache`-এ ডাউনলোড হয় এবং স্টোরেজ সীমা (ডিফল্ট `200 MB`) ছাড়িয়ে গেলে সবচেয়ে কম সম্প্রতি ব্যবহৃত এন্ট্রিগুলো স্বয়ংক্রিয়ভাবে অপসারিত হয়, তবে `keep` দিয়ে সুরক্ষিত স্কিলগুলো থেকে যায়।
+1. **ইনভেন্টরি, ইনস্টল নয়।** `catalog/catalog.json` কেবল মেটাডাটা ধারণ করে (সঠিক GitHub commit-এ পিন করা ২৩৮টি স্কিলের জন্য ~377 KB)। ফাইলগুলো প্রথম ব্যবহারের সময় `~/.maze/cache`-এ ডাউনলোড হয় এবং স্টোরেজ সীমা (ডিফল্ট `200 MB`) ছাড়িয়ে গেলে সবচেয়ে কম সম্প্রতি ব্যবহৃত এন্ট্রিগুলো স্বয়ংক্রিয়ভাবে অপসারিত হয়, তবে `keep` দিয়ে সুরক্ষিত স্কিলগুলো থেকে যায়।
 2. **স্কিল যোগ করে, কখনো সীমাবদ্ধ করে না।** Maze ঐচ্ছিক বিশেষজ্ঞ রেফারেন্স হিসেবে সর্বোচ্চ ৫টি স্কিল দেখায়। আপনার অনুরোধ এবং এজেন্টের বিচারবুদ্ধি সবসময়ই সবার আগে; অপ্রাসঙ্গিক প্রম্পটে কিছুই ফেরত আসে না।
 3. **স্কিল টেক্সট অবিশ্বস্ত।** Maze কখনোই স্কিল ফাইল চালায় না। প্রতিটি ডাউনলোড পাথ ও আকার যাচাই করে, ঝুঁকিপূর্ণ প্যাটার্ন (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) স্ক্যান করে এবং চিহ্নিত অযাচাইকৃত স্কিল এজেন্টদের কাছে পৌঁছাতে দেয় না।
 
@@ -122,7 +120,7 @@ Maze তিনটি কঠোর নিয়ম মেনে চলে:
 | **মার্কেটিং ও কনটেন্ট** | `marketing` | 32 | টেকনিক্যাল ও AI SEO, পেইড অ্যাড ডায়াগনস্টিকস, কনভার্সন ট্র্যাকিং, কপিরাইটিং, সোশ্যাল ও ইমেইল ফ্লো |
 | **কোড মান** | `quality` | 32 | সিকিউরিটি অডিট, Playwright ও Vitest টেস্টিং, TDD, নিয়মতান্ত্রিক ডিবাগিং, Go ও Swift-এর সেরা চর্চা |
 
-*(৫টি স্কিল দুটি ক্ষেত্রে রয়েছে, ফলে মোট **২৩৮টি অনন্য যাচাইকৃত স্কিল** হয়।)*
+*(৬টি স্কিল দুটি ক্ষেত্রে রয়েছে, ফলে মোট **২৩৮টি অনন্য যাচাইকৃত স্কিল** হয়।)*
 
 ## বাক্সের ভেতরে আরও যা আছে
 
@@ -163,7 +161,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # রিড-অনল�
 
 ## অবদান
 
-পাবলিক লঞ্চের আগে সহযোগীদের সাথে কাজ করার সময় এই রিপোজিটরিটি বর্তমানে **প্রাইভেট** রয়েছে। অ্যাক্সেস পেলে লোকাল সেটআপ, ক্যাটালগ রক্ষণাবেক্ষণ (`node scripts/catalog.js build` / `verify`) এবং টেস্ট স্যুট চালানোর (`npm test`) জন্য [CONTRIBUTING.md](../../CONTRIBUTING.md) দেখুন।
+অবদান স্বাগত! লোকাল সেটআপ ও টেস্ট চালানোর জন্য [CONTRIBUTING.md](../../CONTRIBUTING.md) এবং আমাদের [আচরণবিধি](../../CODE_OF_CONDUCT.md) দেখুন।
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # রিড-অনল�
 <a id="license"></a>
 ## লাইসেন্স
 
-**প্রাইভেট প্রিভিউ — লাইসেন্স প্রক্রিয়াধীন।**
-
-অভ্যন্তরীণ উন্নয়ন এবং আমন্ত্রিত সহযোগীদের জন্য এই রিপোজিটরিটি বর্তমানে প্রাইভেট। এখনো কোনো ওপেন-সোর্স লাইসেন্স দেওয়া হয়নি; Maze জনসাধারণের জন্য প্রকাশের উপযুক্ত হলে একটি লাইসেন্স নির্বাচন করে যুক্ত করা হবে।
+Maze [MIT লাইসেন্সের](../../LICENSE) অধীনে প্রকাশিত। ক্যাটালগের স্কিলগুলোর নিজস্ব লাইসেন্স বহাল থাকে: [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) দেখুন।

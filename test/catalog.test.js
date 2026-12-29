@@ -4,10 +4,24 @@ import test from 'node:test';
 
 delete process.env.MAZE_CATALOG;
 const { find, loadCatalog } = await import('../src/core.js');
+const { licenseId } = await import('../scripts/catalog.js');
 const hook = (prompt) => find(prompt, { limit: 3, strict: true }).map((h) => h.skill);
 
 test('the shipped catalog loads', () => {
   assert.ok(loadCatalog().skills.length >= 200);
+});
+
+test('every shipped skill has had its license checked', () => {
+  assert.deepEqual(loadCatalog().skills.filter((s) => s.license === undefined).map((s) => s.id), []);
+});
+
+test('license text maps to an SPDX id, and unknown text to null', () => {
+  assert.equal(licenseId('Apache License\n   Version 2.0, January 2004'), 'Apache-2.0');
+  assert.equal(licenseId('Apache 2.0'), 'Apache-2.0');
+  assert.equal(licenseId('Permission... MIT License'), 'MIT');
+  assert.equal(licenseId('Complete terms in LICENSE.txt'), null);
+  assert.equal(licenseId('limited permission, all rights reserved'), null);
+  assert.equal(licenseId(undefined), null);
 });
 
 test('a clear task finds skills of its field', () => {

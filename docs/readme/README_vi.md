@@ -12,7 +12,7 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
 [![Kỹ năng đã kiểm duyệt](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Bản xem trước riêng tư](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · **Tiếng Việt** · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 <img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ gồm 238 kỹ năng đã kiểm duyệt được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
 
-<sub>238 kỹ năng đã kiểm duyệt trong một danh mục ~371 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
+<sub>238 kỹ năng đã kiểm duyệt trong một danh mục ~377 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
 
 </div>
 
@@ -84,8 +84,6 @@ Chọn một lĩnh vực hoặc một trong 6 Gói Khởi Đầu (Starter Packs)
 
 ### Chứng minh so sánh mù trước và sau
 
-<img src="../proof-report.png" alt="Báo cáo so sánh mù trước và sau của Maze đối chiếu trang đích quán cà phê được tạo khi không có kỹ năng và khi có kỹ năng Maze theo năm tiêu chí đánh giá." width="800" />
-
 Bật **Hiển thị chứng minh trước và sau** (hoặc truyền `--compare` trong CLI) để chạy cùng một prompt có và không có kỹ năng Maze trong các thư mục tách biệt, sau đó chấm điểm mù cả hai kết quả theo năm tiêu chí của lĩnh vực. Mọi kết quả đều được phản hồi lại vào hệ thống xếp hạng kỹ năng.
 
 ### Kho kỹ năng & gói kèm trình thử prompt trực tiếp
@@ -104,7 +102,7 @@ Xem mọi công cụ AI được phát hiện, đường dẫn cấu hình, tr�
 
 Maze tuân thủ ba nguyên tắc nghiêm ngặt:
 
-1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu (~371 KB cho 238 kỹ năng được ghim tới các commit GitHub chính xác). Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
+1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu (~377 KB cho 238 kỹ năng được ghim tới các commit GitHub chính xác). Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
 2. **Kỹ năng chỉ bổ trợ, không bao giờ gò bó.** Maze gợi ý tối đa 5 kỹ năng như tài liệu tham khảo chuyên môn tùy chọn. Yêu cầu của bạn và phán đoán của tác nhân luôn được đặt lên hàng đầu; các prompt không liên quan sẽ không trả về gì.
 3. **Văn bản kỹ năng được xem là không đáng tin cậy.** Maze không bao giờ thực thi tệp kỹ năng. Mỗi lượt tải đều kiểm tra tính hợp lệ của đường dẫn và kích thước, quét các mẫu rủi ro (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), và từ chối cung cấp cho tác nhân những kỹ năng chưa kiểm duyệt bị gắn cờ.
 
@@ -122,7 +120,7 @@ Maze tuân thủ ba nguyên tắc nghiêm ngặt:
 | **Tiếp thị & Nội dung** | `marketing` | 32 | SEO kỹ thuật & AI SEO, chẩn đoán quảng cáo trả phí, theo dõi chuyển đổi, viết nội dung quảng cáo, luồng mạng xã hội & email |
 | **Chất lượng mã nguồn** | `quality` | 32 | Kiểm toán bảo mật, kiểm thử Playwright & Vitest, TDD, gỡ lỗi có hệ thống, thực hành tốt nhất cho Go & Swift |
 
-*(Có 5 kỹ năng thuộc cả hai lĩnh vực, tạo nên tổng cộng **238 kỹ năng duy nhất đã qua kiểm duyệt**.)*
+*(Có 6 kỹ năng thuộc cả hai lĩnh vực, tạo nên tổng cộng **238 kỹ năng duy nhất đã qua kiểm duyệt**.)*
 
 ## Các thành phần đi kèm khác
 
@@ -163,7 +161,7 @@ Commit một tệp `maze.json` nhỏ gọn vào bất kỳ kho lưu trữ nào �
 
 ## Đóng góp
 
-Kho lưu trữ này hiện đang ở chế độ **riêng tư** trong thời gian chúng tôi hoàn thiện cùng các cộng tác viên trước khi ra mắt công khai. Khi bạn đã có quyền truy cập, hãy xem [CONTRIBUTING.md](../../CONTRIBUTING.md) để biết cách thiết lập cục bộ, bảo trì danh mục (`node scripts/catalog.js build` / `verify`) và chạy bộ kiểm thử (`npm test`).
+Chúng tôi hoan nghênh mọi đóng góp! Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) để biết cách cài đặt cục bộ và chạy kiểm thử, cùng với [Quy tắc ứng xử](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +174,4 @@ Kho lưu trữ này hiện đang ở chế độ **riêng tư** trong thời gia
 <a id="license"></a>
 ## Giấy phép
 
-**Bản xem trước riêng tư — Đang chờ cấp giấy phép.**
-
-Kho lưu trữ này hiện được giữ ở trạng thái riêng tư phục vụ phát triển nội bộ và các cộng tác viên được mời. Chưa có giấy phép mã nguồn mở nào được cấp; một giấy phép phù hợp sẽ được lựa chọn và bổ sung khi Maze sẵn sàng phát hành công khai.
+Maze được phát hành theo [Giấy phép MIT](../../LICENSE). Các skill trong danh mục giữ giấy phép riêng của chúng: xem [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
