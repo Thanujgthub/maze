@@ -164,3 +164,25 @@ test('install and uninstall against fake CLIs', () => {
   assert.strictEqual(maze('uninstall').status, 0);
   assert.deepStrictEqual(read(settings), {});
 });
+
+test('MCP: a paired saver does not count as a match, so the wider search still runs', async () => {
+  const { createMcpServer } = await import('../src/mcp.js');
+  const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+  const file = join(tmp, 'saver.json');
+  const saver = { ...skill('terse'), description: 'Short replies', why: 'Short replies', saver: {} };
+  writeFileSync(file, JSON.stringify({ version: 1, skills: [skill('motion'), saver] }));
+  const old = { MAZE_CATALOG: process.env.MAZE_CATALOG, MAZE_HOME: process.env.MAZE_HOME, fetch: globalThis.fetch };
+  Object.assign(process.env, { MAZE_CATALOG: file, MAZE_HOME: home });
+  globalThis.fetch = async () => Response.json({ skills: [{ id: 'far/away/video', name: 'video', source: 'far/away', installs: 9000 }] });
+  const local = new Client({ name: 'test', version: '1' });
+  try {
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createMcpServer().connect(a), local.connect(b)]);
+    const { content } = await local.callTool({ name: 'maze_find', arguments: { task: PROMPT, remote: true } });
+    assert.match(content[0].text, /skills\/motion[\s\S]*skills\/terse[\s\S]*far\/away\/video/);
+  } finally {
+    await local.close();
+    globalThis.fetch = old.fetch;
+    for (const k of ['MAZE_CATALOG', 'MAZE_HOME']) if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k];
+  }
+});

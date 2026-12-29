@@ -6,13 +6,13 @@
 
 **Un minuscule catalogue. Chargé à la demande.**
 
-Offrez à n'importe quel agent de code MCP 238 skills experts vérifiés dans 8 domaines — sans saturer votre disque ni alourdir le contexte.<br />
+Offrez à n'importe quel agent de code MCP 257 skills experts vérifiés dans 8 domaines — sans saturer votre disque ni alourdir le contexte.<br />
 Les skills restent distants jusqu'à ce qu'une tâche en ait réellement besoin, puis sont récupérés depuis un commit GitHub épinglé dans un cache local borné.
 
 [![Étoiles GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Skills vérifiés](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Skills vérifiés](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Aperçu privé](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · **Français** · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Les skills restent distants jusqu'à ce qu'une tâche en ait réellement besoin,
 
 <img src="../maze-promo-poster.png" alt="Maze : Un minuscule catalogue de 238 skills vérifiés chargés à la demande, avec recherche BM25F sensible à l'intention, Skill Inspector et cache LRU borné." width="1000" />
 
-<sub>238 skills vérifiés dans un catalogue d'environ 371 Ko. Les fichiers ne sont téléchargés que lorsqu'une tâche l'exige, puis restent sous votre plafond de stockage.</sub>
+<sub>257 skills vérifiés dans un catalogue d'environ 397 Ko. Les fichiers ne sont téléchargés que lorsqu'une tâche l'exige, puis restent sous votre plafond de stockage.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Les skills restent distants jusqu'à ce qu'une tâche en ait réellement besoin,
 
 Un skill d'agent est un dossier contenant un fichier `SKILL.md` qui apprend à un agent de code IA comment bien exécuter un type de tâche précis. Il existe plus d'un million de skills publics en ligne, et en installer des dizaines remplit votre disque tout en encombrant chaque session.
 
-Maze transforme cela en un **inventaire à la demande**. Il embarque un catalogue compact de **238 skills examinés** couvrant **8 domaines**, associe les prompts localement grâce à une recherche BM25F sensible à l'intention, analyse chaque fichier à la recherche de motifs à risque et ne télécharge un skill depuis son commit GitHub épinglé que lorsqu'une tâche en a réellement besoin. Utilisez-le via MCP, les hooks de prompt natifs, la CLI ou le tableau de bord local à 4 onglets.
+Maze transforme cela en un **inventaire à la demande**. Il embarque un catalogue compact de **257 skills examinés** couvrant **8 domaines**, associe les prompts localement grâce à une recherche BM25F sensible à l'intention, analyse chaque fichier à la recherche de motifs à risque et ne télécharge un skill depuis son commit GitHub épinglé que lorsqu'une tâche en a réellement besoin. Utilisez-le via MCP, les hooks de prompt natifs, la CLI ou le tableau de bord local à 4 onglets.
 
 <a id="get-started"></a>
 ## Démarrer
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Le tableau de bord écoute uniquement sur `127.0.0.1`, utilise un jeton secret généré à chaque démarrage et vous permet de parcourir les 238 skills, tester des prompts en direct, lancer des builds et comparer les résultats avant/après.
+Le tableau de bord écoute uniquement sur `127.0.0.1`, utilise un jeton secret généré à chaque démarrage et vous permet de parcourir les 257 skills, tester des prompts en direct, lancer des builds et comparer les résultats avant/après.
 
 ## Aperçus
 
@@ -83,8 +83,6 @@ Le tableau de bord écoute uniquement sur `127.0.0.1`, utilise un jeton secret g
 Choisissez un domaine ou l'un des 6 Starter Packs intégrés, prévisualisez exactement les skills que Maze apportera et lancez l'exécution soit dans un nouveau dossier, soit en toute sécurité dans une branche isolée `git worktree` sans toucher à votre copie de travail.
 
 ### Preuve à l'aveugle avant/après
-
-<img src="../proof-report.png" alt="Rapport de preuve à l'aveugle avant/après de Maze comparant une page d'atterrissage de café construite sans skills et avec les skills Maze selon cinq critères d'évaluation." width="800" />
 
 Activez **Show before and after proof** (ou passez `--compare` en CLI) pour exécuter le même prompt avec et sans les skills Maze dans des dossiers isolés, puis évaluer les deux résultats à l'aveugle selon cinq critères du domaine. Chaque résultat alimente ensuite le classement des skills.
 
@@ -104,7 +102,7 @@ Visualisez chaque outil IA détecté, son chemin de configuration, l'état de la
 
 Maze respecte trois règles strictes :
 
-1. **Inventaire, pas installation.** `catalog/catalog.json` ne contient que des métadonnées (~371 Ko pour 238 skills épinglés sur des commits GitHub exacts). Les fichiers sont téléchargés dans `~/.maze/cache` lors de la première utilisation et évincés automatiquement selon l'ordre du moins récemment utilisé au-delà de votre plafond de stockage (`200 MB` par défaut), à l'exception des skills protégés par `keep`.
+1. **Inventaire, pas installation.** `catalog/catalog.json` ne contient que des métadonnées (~397 Ko pour 257 skills épinglés sur des commits GitHub exacts). Les fichiers sont téléchargés dans `~/.maze/cache` lors de la première utilisation et évincés automatiquement selon l'ordre du moins récemment utilisé au-delà de votre plafond de stockage (`200 MB` par défaut), à l'exception des skills protégés par `keep`.
 2. **Les skills complètent, ils ne restreignent jamais.** Maze présente au maximum 5 skills comme références spécialisées optionnelles. Votre demande et le jugement de l'agent passent toujours en premier ; les prompts sans rapport ne renvoient rien.
 3. **Le texte des skills n'est pas fiable par défaut.** Maze n'exécute jamais les fichiers de skills. Chaque téléchargement valide les chemins et les tailles, recherche les motifs à risque (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) et refuse de transmettre aux agents les skills signalés non vérifiés.
 
@@ -121,8 +119,9 @@ Maze respecte trois règles strictes :
 | **Données & Graphiques** | `data` | 19 | Rigueur statistique, dataviz matplotlib/plotly, patterns PyTorch, recherche approfondie, Search Console & RevOps |
 | **Marketing & Contenu** | `marketing` | 32 | SEO technique & IA, diagnostic publicités payantes, suivi des conversions, copywriting, flux sociaux & e-mail |
 | **Qualité du code** | `quality` | 32 | Audits de sécurité, tests Playwright & Vitest, TDD, débogage systématique, bonnes pratiques Go & Swift |
+| **Économie de tokens** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skills couvrent deux domaines, soit **238 skills uniques vérifiés** au total.)*
+*(6 skills couvrent deux domaines, soit **257 skills uniques vérifiés** au total.)*
 
 ## Également inclus
 
@@ -163,7 +162,7 @@ Versionnez un minuscule fichier `maze.json` dans n'importe quel dépôt afin que
 
 ## Contribuer
 
-Ce dépôt est actuellement **privé** pendant que nous itérons avec nos collaborateurs avant le lancement public. Une fois que vous y avez accès, consultez [CONTRIBUTING.md](../../CONTRIBUTING.md) pour la configuration locale, la maintenance du catalogue (`node scripts/catalog.js build` / `verify`) et l'exécution de la suite de tests (`npm test`).
+Les contributions sont les bienvenues ! Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md) pour l’installation locale et les tests, ainsi que notre [Code de conduite](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Ce dépôt est actuellement **privé** pendant que nous itérons avec nos collab
 <a id="license"></a>
 ## Licence
 
-**Aperçu privé — Licence en attente.**
-
-Ce dépôt est actuellement privé pour le développement interne et les collaborateurs invités. Aucune licence open source n'est encore accordée ; une licence sera choisie et ajoutée lorsque Maze sera prêt pour une publication publique.
+Maze est publié sous [licence MIT](../../LICENSE). Les skills du catalogue conservent leurs propres licences : voir [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

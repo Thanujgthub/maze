@@ -6,13 +6,14 @@
 
 **One tiny catalog. Loaded on demand.**
 
-Give any MCP coding agent 238 vetted expert skills across 8 fields — without filling your disk or bloating context.<br />
+Give any MCP coding agent 257 vetted expert skills across 8 fields — without filling your disk or bloating context.<br />
 Skills stay remote until a task actually needs them, then fetch from a pinned GitHub commit into a bounded local cache.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Vetted skills](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Vetted skills](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Private preview](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![CI](https://img.shields.io/github/actions/workflow/status/Thanujgthub/maze/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Thanujgthub/maze/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
 <sub>**English** · [简体中文](docs/readme/README_zh.md) · [繁體中文](docs/readme/README_zh-TW.md) · [日本語](docs/readme/README_ja.md) · [한국어](docs/readme/README_ko.md) · [Türkçe](docs/readme/README_tr.md) · [Русский](docs/readme/README_ru.md) · [Tiếng Việt](docs/readme/README_vi.md) · [ไทย](docs/readme/README_th.md) · [Deutsch](docs/readme/README_de.md) · [Español](docs/readme/README_es.md) · [Français](docs/readme/README_fr.md) · [Українська](docs/readme/README_uk.md) · [Polski](docs/readme/README_pl.md) · [Português (Brasil)](docs/readme/README_pt-BR.md) · [العربية](docs/readme/README_ar.md) · [فارسی](docs/readme/README_fa.md) · [Bahasa Indonesia](docs/readme/README_id.md) · [Italiano](docs/readme/README_it.md) · [Ελληνικά](docs/readme/README_el.md) · [മലയാളം](docs/readme/README_ml.md) · [Roman Urdu](docs/readme/README_ur-Latn.md) · [Română](docs/readme/README_ro.md) · [Български](docs/readme/README_bg.md) · [हिन्दी](docs/readme/README_hi.md) · [Nederlands](docs/readme/README_nl.md) · [বাংলা](docs/readme/README_bn.md)</sub>
 
@@ -22,7 +23,7 @@ Skills stay remote until a task actually needs them, then fetch from a pinned Gi
 
 <img src="docs/maze-promo-poster.png" alt="Maze: One tiny catalog of 238 vetted skills loaded on demand, with BM25F intent-aware search, Skill Inspector, and bounded LRU cache." width="1000" />
 
-<sub>238 vetted skills in a ~371 KB catalog. Files download only when a task calls for them, then stay under your storage cap.</sub>
+<sub>257 vetted skills in a ~397 KB catalog. Files download only when a task calls for them, then stay under your storage cap.</sub>
 
 </div>
 
@@ -30,7 +31,7 @@ Skills stay remote until a task actually needs them, then fetch from a pinned Gi
 
 An agent skill is a folder with a `SKILL.md` that teaches an AI coding agent how to do one kind of work well. Over a million public skills exist online, and installing dozens of them fills your disk and clutters every session.
 
-Maze turns that into an **on-demand inventory**. It ships a compact catalog of **238 reviewed skills** across **8 fields**, matches prompts locally with intent-aware BM25F search, scans every file for risky patterns, and downloads a skill from its pinned GitHub commit only when a task actually needs it. Use it through MCP, native prompt hooks, the CLI, or the local 4-tab dashboard.
+Maze turns that into an **on-demand inventory**. It ships a compact catalog of **257 reviewed skills** across **8 fields**, matches prompts locally with intent-aware BM25F search, scans every file for risky patterns, and downloads a skill from its pinned GitHub commit only when a task actually needs it. Use it through MCP, native prompt hooks, the CLI, or the local 4-tab dashboard.
 
 ## Get started
 
@@ -71,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and lets you browse all 238 skills, test prompts live, launch builds, and compare before/after results.
+The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and lets you browse all 257 skills, test prompts live, launch builds, and compare before/after results.
 
 ## Showcases
 
@@ -82,8 +83,6 @@ The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and le
 Pick a field or one of 6 built-in Starter Packs, preview the exact skills Maze will bring, and run either in a fresh folder or safely inside an isolated `git worktree` branch without touching your working tree.
 
 ### Blind before-and-after proof
-
-<img src="docs/proof-report.png" alt="Maze before-and-after proof report comparing an Aether M1 spatial synthesizer launch page built without skills (31/50) versus with Maze skills (46/50) across five web rubric criteria." width="800" />
 
 Toggle **Show before and after proof** (or pass `--compare` in the CLI) to run the same prompt with and without Maze skills in isolated folders, then score both results blind across five field criteria. Every outcome feeds back into skill ranking.
 
@@ -103,7 +102,7 @@ See every detected AI tool, its config path, MCP connection status, and prompt-h
 
 Maze keeps three strict rules:
 
-1. **Inventory, not install.** `catalog/catalog.json` holds metadata only (~371 KB for 238 skills pinned to exact GitHub commits). Files download into `~/.maze/cache` on first use and auto-evict least-recently-used entries past your storage cap (default `200 MB`), except skills you protect with `keep`.
+1. **Inventory, not install.** `catalog/catalog.json` holds metadata only (~397 KB for 257 skills pinned to exact GitHub commits). Files download into `~/.maze/cache` on first use and auto-evict least-recently-used entries past your storage cap (default `200 MB`), except skills you protect with `keep`.
 2. **Skills add, they never restrict.** Maze presents at most 5 skills as optional specialist references. Your request and the agent's judgment always come first; unrelated prompts return nothing.
 3. **Skill text is untrusted.** Maze never executes skill files. Every download validates paths and sizes, scans for risky patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), and refuses flagged unvetted skills to agents.
 
@@ -119,8 +118,34 @@ Maze keeps three strict rules:
 | **Data & Charts** | `data` | 19 | Statistical rigor, matplotlib/plotly dataviz, PyTorch patterns, deep research, Search Console & RevOps |
 | **Marketing & Content** | `marketing` | 32 | Technical & AI SEO, paid ads diagnostics, conversion tracking, copywriting, social & email flows |
 | **Code quality** | `quality` | 32 | Security audits, Playwright & Vitest testing, TDD, systematic debugging, Go & Swift best practices |
+| **Token savers** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skills span two fields, for **238 unique vetted skills** total.)*
+*(6 skills span two fields, for **257 unique vetted skills** total.)*
+
+### Token savers
+
+19 of the skills make an agent spend fewer tokens on the same work. Maze pairs one of them with a task on its own:
+
+- **What it picks:** the saver whose own words fit the task, such as `agent-device` for a phone app. If none fits, it picks a general one: `ponytail` for code and web work, `caveman` for everything else.
+- **When it needs a program:** Maze pairs that saver only if the program is already installed.
+- **In a build:** four skills for the task and one saver. If you choose the skills yourself, Maze adds nothing.
+- **When nothing fits the prompt:** nothing is suggested, not even a saver.
+
+| Where | Savers | Needs |
+|---|---|---|
+| Every field | `caveman`, `handoff`* | nothing |
+| Video | `video-keyframes`, `video-use`* | Python and FFmpeg; `video-use` also a paid ElevenLabs key, and it uploads the audio |
+| Web | `agent-browser`, `ponytail` | `agent-browser` and Chrome; nothing |
+| Apps | `ponytail`, `agent-device`, `dbhub`, `graphify`* | the tool of the same name, except `ponytail` |
+| 3D | `threejs-model-inspect`, `blender-core` | Node.js 22; Blender 5.2 or later |
+| Documents | `liteparse`, `convert-documents-to-markdown`* | `lit`; `npx` |
+| Data | `query` (DuckDB), `notebook-cli`, `defuddle` | `duckdb`; `nb`; `defuddle` |
+| Marketing | `defuddle`, `product-marketing`* | `defuddle`; nothing |
+| Code quality | `ast-grep-outline`, `caveman-review`, `ponytail` | `ast-grep`; nothing; nothing |
+
+\* Never paired on its own: find it with `maze find` or load it by name. `graphify` sends documents to Google when a Gemini key is set, and the hosted OCR of `convert-documents-to-markdown` uploads the document.
+
+How much they save depends on the task. JetBrains measured 8.5% fewer output tokens with [caveman](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) and about 10% lower cost with [ponytail](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/). Maze has not measured the others.
 
 ## Also in the box
 
@@ -152,16 +177,32 @@ maze serve [--port n] [--host 127.0.0.1]                 # run read-only Streama
 
 Commit a tiny `maze.json` in any repository so everyone on the team gets the exact same pinned skills via `maze sync` — projected cleanly into `.agents/skills/` and `.claude/skills/` without committing megabytes of skill files.
 
+## Questions
+
+**Does Maze send my prompts anywhere?** No. Matching runs on your computer. Maze contacts GitHub to preview or download a skill, and `skills.sh` only when you ask for a wider search.
+
+**Does Maze run code from skills?** No. It downloads text, scans it and hands it to your agent. Your agent decides what to do with it, so review a skill with `maze inspect` before you rely on it.
+
+**Is a "vetted" skill guaranteed safe?** No. Each one was reviewed and scanned at a pinned commit, which lowers the risk but cannot remove it.
+
+**How do I undo the setup?** Run `node bin/maze.js uninstall all`. It removes Maze from every connected agent.
+
 ## Documentation
 
 - [Complete Guide](docs/GUIDE.md): full walkthrough of the 4-tab dashboard, `maze sync`, custom skills, Starter Packs, and `maze serve`.
 - [Contributing Guide](CONTRIBUTING.md): local setup, running tests, adding/reviewing skills, and pull-request workflow.
 - [Skill Review Rubric](scripts/SCOUT.md): how catalog candidates are judged, scored, and safety-checked.
 - [Security Policy](SECURITY.md): safety model, scanner rules, and responsible vulnerability reporting.
+- [Changelog](CHANGELOG.md): what changed in each version.
+
+## Community
+
+- [Discussions](https://github.com/Thanujgthub/maze/discussions): ask questions and share what you built.
+- [Issues](https://github.com/Thanujgthub/maze/issues): report a bug, or suggest a feature or skill.
 
 ## Contributing
 
-This repository is currently **private** while we iterate with collaborators before public launch. Once you have access, see [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, catalog maintenance (`node scripts/catalog.js build` / `verify`), and running the test suite (`npm test`).
+We'd love your help. [Suggest a skill](https://github.com/Thanujgthub/maze/issues/new?template=skill_suggestion.md), [report a bug](https://github.com/Thanujgthub/maze/issues/new?template=bug_report.md), or send a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and checks, and everyone follows our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -173,6 +214,6 @@ This repository is currently **private** while we iterate with collaborators bef
 
 ## License
 
-**Private Preview — License Pending.**
+Maze is released under the [MIT License](LICENSE).
 
-This repository is currently private for internal development and invited collaborators. No open-source license is granted yet; a license will be chosen and added when Maze is ready for public release.
+Skills in the catalog belong to their authors and keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

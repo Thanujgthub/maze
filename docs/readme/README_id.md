@@ -6,13 +6,13 @@
 
 **Satu katalog mungil. Dimuat saat dibutuhkan.**
 
-Berikan 238 skill ahli terverifikasi di 8 bidang kepada agen coding MCP mana pun — tanpa memenuhi disk atau membengkakkan konteks.<br />
+Berikan 257 skill ahli terverifikasi di 8 bidang kepada agen coding MCP mana pun — tanpa memenuhi disk atau membengkakkan konteks.<br />
 Skill tetap berada di remote hingga suatu tugas benar-benar membutuhkannya, lalu diunduh dari commit GitHub yang dipin ke dalam cache lokal dengan batas kapasitas.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Skill terverifikasi](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Skill terverifikasi](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Pratinjau privat](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · **Bahasa Indonesia** · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Skill tetap berada di remote hingga suatu tugas benar-benar membutuhkannya, lalu
 
 <img src="../maze-promo-poster.png" alt="Maze: Satu katalog mungil berisi 238 skill terverifikasi yang dimuat sesuai permintaan, dengan pencarian BM25F yang sadar maksud, Pemeriksa Skill, dan cache LRU terbatas." width="1000" />
 
-<sub>238 skill terverifikasi dalam katalog ~371 KB. File hanya diunduh saat tugas memanggilnya, lalu tetap berada di bawah batas penyimpanan Anda.</sub>
+<sub>257 skill terverifikasi dalam katalog ~397 KB. File hanya diunduh saat tugas memanggilnya, lalu tetap berada di bawah batas penyimpanan Anda.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Skill tetap berada di remote hingga suatu tugas benar-benar membutuhkannya, lalu
 
 Skill agen adalah folder berisi `SKILL.md` yang mengajarkan agen coding AI cara mengerjakan satu jenis tugas dengan baik. Ada lebih dari satu juta skill publik di internet, dan memasang puluhan di antaranya memenuhi disk Anda serta mengacaukan setiap sesi.
 
-Maze mengubahnya menjadi **inventaris sesuai permintaan**. Alat ini menyertakan katalog ringkas berisi **238 skill yang telah ditinjau** di **8 bidang**, mencocokkan prompt secara lokal dengan pencarian BM25F yang sadar maksud, memindai setiap file untuk pola berisiko, dan mengunduh skill dari commit GitHub yang dipin hanya ketika tugas benar-benar membutuhkannya. Gunakan melalui MCP, prompt hook bawaan, CLI, atau dasbor lokal 4 tab.
+Maze mengubahnya menjadi **inventaris sesuai permintaan**. Alat ini menyertakan katalog ringkas berisi **257 skill yang telah ditinjau** di **8 bidang**, mencocokkan prompt secara lokal dengan pencarian BM25F yang sadar maksud, memindai setiap file untuk pola berisiko, dan mengunduh skill dari commit GitHub yang dipin hanya ketika tugas benar-benar membutuhkannya. Gunakan melalui MCP, prompt hook bawaan, CLI, atau dasbor lokal 4 tab.
 
 <a id="get-started"></a>
 ## Mulai
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Dasbor hanya mendengarkan di `127.0.0.1`, menggunakan token rahasia per-sesi mulai, dan memungkinkan Anda menelusuri semua 238 skill, menguji prompt secara langsung, meluncurkan build, serta membandingkan hasil sebelum dan sesudah.
+Dasbor hanya mendengarkan di `127.0.0.1`, menggunakan token rahasia per-sesi mulai, dan memungkinkan Anda menelusuri semua 257 skill, menguji prompt secara langsung, meluncurkan build, serta membandingkan hasil sebelum dan sesudah.
 
 ## Tampilan Fitur
 
@@ -83,8 +83,6 @@ Dasbor hanya mendengarkan di `127.0.0.1`, menggunakan token rahasia per-sesi mul
 Pilih sebuah bidang atau salah satu dari 6 Paket Pemula bawaan, pratinjau skill persis yang akan dibawa Maze, lalu jalankan di folder baru atau dengan aman di dalam cabang `git worktree` terisolasi tanpa menyentuh working tree Anda.
 
 ### Bukti perbandingan buta sebelum dan sesudah
-
-<img src="../proof-report.png" alt="Laporan bukti buta sebelum-dan-sesudah Maze yang membandingkan halaman arahan kedai kopi yang dibangun tanpa skill versus dengan skill Maze di lima kriteria rubrik." width="800" />
 
 Aktifkan **Tampilkan bukti sebelum dan sesudah** (atau teruskan `--compare` di CLI) untuk menjalankan prompt yang sama dengan dan tanpa skill Maze di folder terisolasi, lalu nilai kedua hasilnya secara buta di lima kriteria bidang. Setiap hasil menjadi umpan balik bagi pemeringkatan skill.
 
@@ -104,7 +102,7 @@ Lihat setiap alat AI yang terdeteksi, jalur konfigurasinya, status koneksi MCP, 
 
 Maze menjaga tiga aturan ketat:
 
-1. **Inventaris, bukan instalasi.** `catalog/catalog.json` hanya menyimpan metadata (~371 KB untuk 238 skill yang dipin ke commit GitHub persis). File diunduh ke `~/.maze/cache` saat pertama kali digunakan dan otomatis mengeluarkan entri yang paling jarang digunakan jika melewati batas penyimpanan Anda (bawaan `200 MB`), kecuali skill yang Anda lindungi dengan `keep`.
+1. **Inventaris, bukan instalasi.** `catalog/catalog.json` hanya menyimpan metadata (~397 KB untuk 257 skill yang dipin ke commit GitHub persis). File diunduh ke `~/.maze/cache` saat pertama kali digunakan dan otomatis mengeluarkan entri yang paling jarang digunakan jika melewati batas penyimpanan Anda (bawaan `200 MB`), kecuali skill yang Anda lindungi dengan `keep`.
 2. **Skill menambah kemampuan, tidak pernah membatasi.** Maze menyajikan paling banyak 5 skill sebagai referensi spesialis opsional. Permintaan Anda dan pertimbangan agen selalu diutamakan; prompt yang tidak relevan tidak mengembalikan apa pun.
 3. **Teks skill dianggap tidak tepercaya.** Maze tidak pernah mengeksekusi file skill. Setiap unduhan memvalidasi jalur dan ukuran, memindai pola berisiko (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), dan menolak memberikan skill belum terverifikasi yang ditandai kepada agen.
 
@@ -121,8 +119,9 @@ Maze menjaga tiga aturan ketat:
 | **Data & Grafik** | `data` | 19 | Ketelitian statistik, visualisasi data matplotlib/plotly, pola PyTorch, riset mendalam, Search Console & RevOps |
 | **Pemasaran & Konten** | `marketing` | 32 | SEO teknis & AI, diagnostik iklan berbayar, pelacakan konversi, copywriting, alur media sosial & email |
 | **Kualitas kode** | `quality` | 32 | Audit keamanan, pengujian Playwright & Vitest, TDD, debugging sistematis, praktik terbaik Go & Swift |
+| **Penghemat token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skill mencakup dua bidang, sehingga total terdapat **238 skill unik yang telah diverifikasi**.)*
+*(6 skill mencakup dua bidang, sehingga total terdapat **257 skill unik yang telah diverifikasi**.)*
 
 ## Fitur lain di dalamnya
 
@@ -163,7 +162,7 @@ Commit file `maze.json` berukuran kecil di repositori mana pun agar semua anggot
 
 ## Berkontribusi
 
-Repositori ini saat ini bersifat **privat** sementara kami beriterasi bersama para kolaborator sebelum peluncuran publik. Setelah Anda memiliki akses, lihat [CONTRIBUTING.md](../../CONTRIBUTING.md) untuk penyiapan lokal, pemeliharaan katalog (`node scripts/catalog.js build` / `verify`), serta menjalankan rangkaian pengujian (`npm test`).
+Kontribusi sangat diterima! Lihat [CONTRIBUTING.md](../../CONTRIBUTING.md) untuk penyiapan lokal dan pengujian, serta [Kode Etik](../../CODE_OF_CONDUCT.md) kami.
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Repositori ini saat ini bersifat **privat** sementara kami beriterasi bersama pa
 <a id="license"></a>
 ## Lisensi
 
-**Pratinjau Privat — Lisensi Menyusul.**
-
-Repositori ini saat ini bersifat privat untuk pengembangan internal dan kolaborator yang diundang. Belum ada lisensi sumber terbuka yang diberikan; sebuah lisensi akan dipilih dan ditambahkan saat Maze siap untuk rilis publik.
+Maze dirilis di bawah [Lisensi MIT](../../LICENSE). Skill dalam katalog tetap memakai lisensinya masing-masing: lihat [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

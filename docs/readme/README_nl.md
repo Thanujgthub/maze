@@ -6,13 +6,13 @@
 
 **Eén kleine catalogus. Op aanvraag geladen.**
 
-Geef elke MCP-codeeragent 238 gecontroleerde expertskills verspreid over 8 vakgebieden — zonder je schijf te vullen of de context op te blazen.<br />
+Geef elke MCP-codeeragent 257 gecontroleerde expertskills verspreid over 8 vakgebieden — zonder je schijf te vullen of de context op te blazen.<br />
 Skills blijven extern totdat een taak ze echt nodig heeft, en worden dan vanaf een vastgepinde GitHub-commit opgehaald naar een begrensde lokale cache.
 
 [![GitHub-sterren](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Gecontroleerde skills](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Gecontroleerde skills](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Privévoorvertoning](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · **Nederlands** · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Skills blijven extern totdat een taak ze echt nodig heeft, en worden dan vanaf e
 
 <img src="../maze-promo-poster.png" alt="Maze: Eén kleine catalogus van 238 gecontroleerde skills die op aanvraag worden geladen, met intentiebewuste BM25F-zoekfunctie, Skill Inspector en begrensde LRU-cache." width="1000" />
 
-<sub>238 gecontroleerde skills in een catalogus van ~371 KB. Bestanden worden alleen gedownload wanneer een taak erom vraagt en blijven onder je opslaglimiet.</sub>
+<sub>257 gecontroleerde skills in een catalogus van ~397 KB. Bestanden worden alleen gedownload wanneer een taak erom vraagt en blijven onder je opslaglimiet.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Skills blijven extern totdat een taak ze echt nodig heeft, en worden dan vanaf e
 
 Een agentskill is een map met een `SKILL.md` die een AI-codeeragent leert hoe hij één bepaald soort werk goed uitvoert. Er staan meer dan een miljoen publieke skills online, en het installeren van tientallen daarvan vult je schijf en vervuilt elke sessie.
 
-Maze maakt daar een **on-demand inventaris** van. Het levert een compacte catalogus met **238 beoordeelde skills** in **8 vakgebieden**, koppelt prompts lokaal met intentiebewuste BM25F-zoektechniek, scant elk bestand op risicovolle patronen en downloadt een skill pas vanaf zijn vastgepinde GitHub-commit wanneer een taak hem echt nodig heeft. Gebruik Maze via MCP, native prompt-hooks, de CLI of het lokale dashboard met 4 tabbladen.
+Maze maakt daar een **on-demand inventaris** van. Het levert een compacte catalogus met **257 beoordeelde skills** in **8 vakgebieden**, koppelt prompts lokaal met intentiebewuste BM25F-zoektechniek, scant elk bestand op risicovolle patronen en downloadt een skill pas vanaf zijn vastgepinde GitHub-commit wanneer een taak hem echt nodig heeft. Gebruik Maze via MCP, native prompt-hooks, de CLI of het lokale dashboard met 4 tabbladen.
 
 <a id="get-started"></a>
 ## Aan de slag
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Het dashboard luistert alleen op `127.0.0.1`, gebruikt bij elke start een eigen geheim token en laat je door alle 238 skills bladeren, prompts live testen, builds starten en resultaten voor en na vergelijken.
+Het dashboard luistert alleen op `127.0.0.1`, gebruikt bij elke start een eigen geheim token en laat je door alle 257 skills bladeren, prompts live testen, builds starten en resultaten voor en na vergelijken.
 
 ## Voorbeelden
 
@@ -83,8 +83,6 @@ Het dashboard luistert alleen op `127.0.0.1`, gebruikt bij elke start een eigen 
 Kies een vakgebied of een van de 6 ingebouwde Starter Packs, bekijk vooraf precies welke skills Maze meebrengt en voer alles uit in een nieuwe map of veilig binnen een geïsoleerde `git worktree`-branch zonder je werkmap aan te raken.
 
 ### Blinde voor-en-na-proef
-
-<img src="../proof-report.png" alt="Maze blind voor-en-na-rapport dat een landingspagina voor een koffiezaak gebouwd zonder skills vergelijkt met een pagina gebouwd met Maze-skills op vijf beoordelingscriteria." width="800" />
 
 Schakel **Show before and after proof** in (of geef `--compare` mee in de CLI) om dezelfde prompt met en zonder Maze-skills in geïsoleerde mappen uit te voeren en beide resultaten vervolgens blind te scoren op vijf vakcriteria. Elk resultaat voedt de ranking van skills opnieuw bij.
 
@@ -104,7 +102,7 @@ Bekijk elke gedetecteerde AI-tool, het configuratiepad, de MCP-verbindingsstatus
 
 Maze hanteert drie strikte regels:
 
-1. **Inventaris, geen installatie.** `catalog/catalog.json` bevat alleen metadata (~371 KB voor 238 skills die aan exacte GitHub-commits zijn vastgepind). Bestanden worden bij het eerste gebruik gedownload naar `~/.maze/cache` en oudste minst gebruikte items worden automatisch verwijderd boven je opslaglimiet (standaard `200 MB`), behalve skills die je beschermt met `keep`.
+1. **Inventaris, geen installatie.** `catalog/catalog.json` bevat alleen metadata (~397 KB voor 257 skills die aan exacte GitHub-commits zijn vastgepind). Bestanden worden bij het eerste gebruik gedownload naar `~/.maze/cache` en oudste minst gebruikte items worden automatisch verwijderd boven je opslaglimiet (standaard `200 MB`), behalve skills die je beschermt met `keep`.
 2. **Skills voegen toe, ze beperken nooit.** Maze biedt maximaal 5 skills aan als optionele specialistische referenties. Jouw verzoek en het oordeel van de agent gaan altijd voor; niet-gerelateerde prompts geven niets terug.
 3. **Skilltekst is onbetrouwbaar.** Maze voert nooit skillbestanden uit. Elke download valideert paden en groottes, scant op risicovolle patronen (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) en weigert gemarkeerde, ongecontroleerde skills aan agents door te geven.
 
@@ -121,8 +119,9 @@ Maze hanteert drie strikte regels:
 | **Data & Grafieken** | `data` | 19 | Statistische nauwkeurigheid, dataviz met matplotlib/plotly, PyTorch-patronen, diepgaand onderzoek, Search Console & RevOps |
 | **Marketing & Content** | `marketing` | 32 | Technische & AI-SEO, diagnose van betaalde advertenties, conversietracking, copywriting, social- & e-mailflows |
 | **Codekwaliteit** | `quality` | 32 | Beveiligingsaudits, testen met Playwright & Vitest, TDD, systematisch debuggen, Go- & Swift-best practices |
+| **Tokenbesparing** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skills bestrijken twee vakgebieden, wat neerkomt op **238 unieke gecontroleerde skills** in totaal.)*
+*(6 skills bestrijken twee vakgebieden, wat neerkomt op **257 unieke gecontroleerde skills** in totaal.)*
 
 ## Ook inbegrepen
 
@@ -163,7 +162,7 @@ Commit een klein `maze.json`-bestand in elke repository zodat iedereen in het te
 
 ## Bijdragen
 
-Deze repository is momenteel **privé** terwijl we samen met medewerkers itereren vóór de publieke lancering. Zodra je toegang hebt, zie [CONTRIBUTING.md](../../CONTRIBUTING.md) voor lokale installatie, catalogusonderhoud (`node scripts/catalog.js build` / `verify`) en het uitvoeren van de testsuite (`npm test`).
+Bijdragen zijn welkom! Zie [CONTRIBUTING.md](../../CONTRIBUTING.md) voor de lokale installatie en tests, en onze [Gedragscode](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Deze repository is momenteel **privé** terwijl we samen met medewerkers iterere
 <a id="license"></a>
 ## Licentie
 
-**Privévoorvertoning — Licentie in afwachting.**
-
-Deze repository is momenteel privé voor interne ontwikkeling en uitgenodigde medewerkers. Er wordt nog geen open-sourcelicentie verleend; een licentie wordt gekozen en toegevoegd zodra Maze klaar is voor publieke vrijgave.
+Maze wordt uitgebracht onder de [MIT-licentie](../../LICENSE). Skills in de catalogus behouden hun eigen licentie: zie [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

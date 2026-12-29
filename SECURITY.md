@@ -12,7 +12,9 @@ Maze treats every downloaded skill file as **untrusted text**:
 
 ## Reporting a vulnerability
 
-Because this repository is currently in private preview, please report any security issue, scanner bypass, or unsafe catalog skill directly to the repository owner (`@Thanujgthub`) via a private channel or a repository issue while the repo remains private.
+Please report security issues, scanner bypasses and unsafe catalog skills **privately**, through the [private report form](https://github.com/Thanujgthub/maze/security/advisories/new). Do not open a public issue.
+
+Only the latest version gets security fixes.
 
 Please include:
 - Steps to reproduce or the affected skill ID / commit SHA

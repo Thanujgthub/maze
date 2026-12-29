@@ -6,13 +6,13 @@
 
 **Ek chhota catalog. Zaroorat par load hota hai.**
 
-Kisi bhi MCP coding agent ko 8 fields mein 238 vetted expert skills dein — bina disk bhare ya context ko bojh banaye.<br />
+Kisi bhi MCP coding agent ko 8 fields mein 257 vetted expert skills dein — bina disk bhare ya context ko bojh banaye.<br />
 Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho, phir woh ek pinned GitHub commit se ek mahdood local cache mein fetch hoti hain.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Vetted skills](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Vetted skills](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Private preview](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · **Roman Urdu** · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho,
 
 <img src="../maze-promo-poster.png" alt="Maze: 238 vetted skills ka ek chhota catalog jo on-demand load hota hai, jisme BM25F intent-aware search, Skill Inspector aur mahdood LRU cache shamil hain." width="1000" />
 
-<sub>~371 KB ke catalog mein 238 vetted skills. Files sirf tab download hoti hain jab kisi task ko unki zaroorat ho, aur phir aapki storage had ke andar rehti hain.</sub>
+<sub>~397 KB ke catalog mein 257 vetted skills. Files sirf tab download hoti hain jab kisi task ko unki zaroorat ho, aur phir aapki storage had ke andar rehti hain.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Skills tab tak remote rehti hain jab tak kisi task ko waqai unki zaroorat na ho,
 
 Agent skill ek folder hota hai jisme `SKILL.md` maujood hota hai jo kisi AI coding agent ko sikhata hai ke ek tarah ka kaam umda tareeqe se kaise kiya jaye. Online aik million se zyada public skills maujood hain, aur darjanon skills install karne se disk bhar jati hai aur har session mein be-zaroorat bheed jama ho jati hai.
 
-Maze isay ek **on-demand inventory** mein badal deta hai. Yeh **8 fields** mein **238 reviewed skills** ka ek mukhtasar catalog faraham karta hai, intent-aware BM25F search ke zariye prompts ko locally match karta hai, har file ko khatarnak patterns ke liye scan karta hai, aur kisi skill ko uske pinned GitHub commit se sirf tab download karta hai jab kisi task ko waqai uski zaroorat ho. Isay MCP, native prompt hooks, CLI, ya 4-tab local dashboard ke zariye istemal karein.
+Maze isay ek **on-demand inventory** mein badal deta hai. Yeh **8 fields** mein **257 reviewed skills** ka ek mukhtasar catalog faraham karta hai, intent-aware BM25F search ke zariye prompts ko locally match karta hai, har file ko khatarnak patterns ke liye scan karta hai, aur kisi skill ko uske pinned GitHub commit se sirf tab download karta hai jab kisi task ko waqai uski zaroorat ho. Isay MCP, native prompt hooks, CLI, ya 4-tab local dashboard ke zariye istemal karein.
 
 <a id="get-started"></a>
 ## Shuru karein
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Dashboard sirf `127.0.0.1` par chalta hai, har start par aik naya secret token istemal karta hai, aur aapko tamam 238 skills browse karne, prompts ko live test karne, builds chalane, aur pehle/baad ke nataij ka mawazna karne ki sahulat deta hai.
+Dashboard sirf `127.0.0.1` par chalta hai, har start par aik naya secret token istemal karta hai, aur aapko tamam 257 skills browse karne, prompts ko live test karne, builds chalane, aur pehle/baad ke nataij ka mawazna karne ki sahulat deta hai.
 
 ## Numayan jhalkiyan
 
@@ -83,8 +83,6 @@ Dashboard sirf `127.0.0.1` par chalta hai, har start par aik naya secret token i
 Koi field ya 6 built-in Starter Packs mein se ek chunein, preview karein ke Maze theek kaunsi skills layega, aur apni working tree ko chhedhe baghair ya to kisi naye folder mein ya ek alag `git worktree` branch ke andar mehfooz tareeqe se chalayein.
 
 ### Blind pehle-aur-baad ka saboot
-
-<img src="../proof-report.png" alt="Maze blind pehle-aur-baad saboot report jo paanch rubric mayaron par bina skills aur Maze skills ke sath banayi gayi coffee shop landing page ka mawazna karti hai." width="800" />
 
 **Show before and after proof** toggle on karein (ya CLI mein `--compare` dein) taake wahi prompt alag folders mein Maze skills ke sath aur unke baghair chalaya jaye, phir dono nataij ko paanch field mayaron par blind tareeqe se score kiya jaye. Har natija wapas skill ranking ko behtar banane mein shamil hota hai.
 
@@ -104,7 +102,7 @@ Har daryaft shuda AI tool, uska config path, MCP connection status, aur prompt-h
 
 Maze teen sakht usoolon par chalta hai:
 
-1. **Inventory, install nahi.** `catalog/catalog.json` mein sirf metadata hota hai (asal GitHub commits se pinned 238 skills ke liye ~371 KB). Files pehle istemal par `~/.maze/cache` mein download hoti hain aur storage had (default `200 MB`) se tajawuz karne par sab se kam haaliya istemal shuda entries khud-ba-khud nikal jati hain, siwaye un skills ke jinhein aap `keep` se mehfooz rakhte hain.
+1. **Inventory, install nahi.** `catalog/catalog.json` mein sirf metadata hota hai (asal GitHub commits se pinned 257 skills ke liye ~397 KB). Files pehle istemal par `~/.maze/cache` mein download hoti hain aur storage had (default `200 MB`) se tajawuz karne par sab se kam haaliya istemal shuda entries khud-ba-khud nikal jati hain, siwaye un skills ke jinhein aap `keep` se mehfooz rakhte hain.
 2. **Skills izafa karti hain, kabhi pabandi nahi lagatin.** Maze ikhtiyari mahirana hawala-jaat ke taur par zyada se zyada 5 skills pesh karta hai. Aapki darkhwast aur agent ka faisla hamesha sab se aage rehta hai; ghair-mutaliqa prompts kuch wapas nahi karte.
 3. **Skill text par bharosa nahi kiya jata.** Maze kabhi bhi skill files ko execute nahi karta. Har download paths aur sizes ki tasdeeq karta hai, khatarnak patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) ke liye scan karta hai, aur nishan-zada ghair-tasdeeq-shuda skills ko agents ko dene se inkar karta hai.
 
@@ -121,8 +119,9 @@ Maze teen sakht usoolon par chalta hai:
 | **Data aur Charts** | `data` | 19 | Statistical rigor, matplotlib/plotly dataviz, PyTorch patterns, deep research, Search Console aur RevOps |
 | **Marketing aur Content** | `marketing` | 32 | Technical aur AI SEO, paid ads diagnostics, conversion tracking, copywriting, social aur email flows |
 | **Code quality** | `quality` | 32 | Security audits, Playwright aur Vitest testing, TDD, systematic debugging, Go aur Swift best practices |
+| **Token bachat** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skills do fields mein shamil hain, jisse kul **238 munfarid vetted skills** banti hain.)*
+*(6 skills do fields mein shamil hain, jisse kul **257 munfarid vetted skills** banti hain.)*
 
 ## Iske ilawa bhi shamil hai
 
@@ -163,7 +162,7 @@ Kisi bhi repository mein ek chhoti si `maze.json` commit karein taake team ke ha
 
 ## Taawun
 
-Awami launch se pehle hum taawun karne walon ke sath mil kar behtari la rahe hain, isliye yeh repository filhaal **private** hai. Access milne ke baad, local setup, catalog ki dekh-bhaal (`node scripts/catalog.js build` / `verify`), aur test suite chalane (`npm test`) ke liye [CONTRIBUTING.md](../../CONTRIBUTING.md) dekhein.
+Contributions ka khair-maqdam hai! Local setup aur tests ke liye [CONTRIBUTING.md](../../CONTRIBUTING.md) aur hamara [Code of Conduct](../../CODE_OF_CONDUCT.md) dekhein.
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Awami launch se pehle hum taawun karne walon ke sath mil kar behtari la rahe hai
 <a id="license"></a>
 ## License
 
-**Private Preview — License Pending.**
-
-Yeh repository filhaal andaroni taraqqi aur mad'oo shuda taawun karne walon ke liye private hai. Abhi koi open-source license nahi diya gaya hai; jab Maze awami release ke liye tayyar hoga to ek license chuna aur shamil kiya jayega.
+Maze [MIT License](../../LICENSE) ke tehat release kiya gaya hai. Catalog ki skills apne apne licenses par qaim rehti hain: [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) dekhein.

@@ -6,13 +6,13 @@
 
 **Un catalogo minuscolo. Caricato su richiesta.**
 
-Offri a qualsiasi agente di programmazione MCP 238 skill esperti verificati in 8 ambiti — senza riempire il disco né appesantire il contesto.<br />
+Offri a qualsiasi agente di programmazione MCP 257 skill esperti verificati in 8 ambiti — senza riempire il disco né appesantire il contesto.<br />
 Gli skill restano remoti finché un'attività non ne ha davvero bisogno, poi vengono scaricati da un commit GitHub fissato in una cache locale delimitata.
 
 [![Stelle GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Skill verificati](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Skill verificati](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Anteprima privata](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · **Italiano** · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Gli skill restano remoti finché un'attività non ne ha davvero bisogno, poi ven
 
 <img src="../maze-promo-poster.png" alt="Maze: Un catalogo minuscolo di 238 skill verificati caricati su richiesta, con ricerca BM25F orientata all'intento, Skill Inspector e cache LRU delimitata." width="1000" />
 
-<sub>238 skill verificati in un catalogo di ~371 KB. I file vengono scaricati solo quando un'attività li richiede e restano entro il limite di spazio impostato.</sub>
+<sub>257 skill verificati in un catalogo di ~397 KB. I file vengono scaricati solo quando un'attività li richiede e restano entro il limite di spazio impostato.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Gli skill restano remoti finché un'attività non ne ha davvero bisogno, poi ven
 
 Uno skill per agenti è una cartella con un file `SKILL.md` che insegna a un agente di programmazione AI come svolgere al meglio un determinato tipo di lavoro. Online esistono oltre un milione di skill pubblici, e installarne decine riempie il disco e ingombra ogni sessione.
 
-Maze trasforma tutto questo in un **inventario su richiesta**. Include un catalogo compatto di **238 skill revisionati** in **8 ambiti**, abbina i prompt localmente tramite ricerca BM25F orientata all'intento, analizza ogni file alla ricerca di pattern rischiosi e scarica uno skill dal suo commit GitHub fissato solo quando un'attività ne ha effettivamente bisogno. Usalo tramite MCP, hook nativi sui prompt, CLI o la dashboard locale a 4 schede.
+Maze trasforma tutto questo in un **inventario su richiesta**. Include un catalogo compatto di **257 skill revisionati** in **8 ambiti**, abbina i prompt localmente tramite ricerca BM25F orientata all'intento, analizza ogni file alla ricerca di pattern rischiosi e scarica uno skill dal suo commit GitHub fissato solo quando un'attività ne ha effettivamente bisogno. Usalo tramite MCP, hook nativi sui prompt, CLI o la dashboard locale a 4 schede.
 
 <a id="get-started"></a>
 ## Per iniziare
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-La dashboard è in ascolto solo su `127.0.0.1`, usa un token segreto per ogni avvio e ti permette di sfogliare tutti i 238 skill, testare i prompt dal vivo, avviare build e confrontare i risultati prima e dopo.
+La dashboard è in ascolto solo su `127.0.0.1`, usa un token segreto per ogni avvio e ti permette di sfogliare tutti i 257 skill, testare i prompt dal vivo, avviare build e confrontare i risultati prima e dopo.
 
 ## Panoramica
 
@@ -83,8 +83,6 @@ La dashboard è in ascolto solo su `127.0.0.1`, usa un token segreto per ogni av
 Scegli un ambito o uno dei 6 Starter Pack integrati, visualizza in anteprima gli skill esatti che Maze includerà ed esegui l'operazione in una nuova cartella oppure in sicurezza dentro un branch isolato `git worktree` senza toccare la tua working tree.
 
 ### Verifica cieca prima e dopo
-
-<img src="../proof-report.png" alt="Report cieco prima e dopo di Maze che confronta la landing page di una caffetteria realizzata senza skill rispetto a una realizzata con gli skill di Maze su cinque criteri di valutazione." width="800" />
 
 Attiva **Show before and after proof** (o passa `--compare` da CLI) per eseguire lo stesso prompt con e senza gli skill di Maze in cartelle isolate, poi valuta entrambi i risultati alla cieca su cinque criteri dell'ambito. Ogni esito aggiorna la classifica degli skill.
 
@@ -104,7 +102,7 @@ Visualizza ogni strumento AI rilevato, il suo percorso di configurazione, lo sta
 
 Maze segue tre regole rigorose:
 
-1. **Inventario, non installazione.** `catalog/catalog.json` contiene solo metadati (~371 KB per 238 skill fissati a commit GitHub esatti). I file vengono scaricati in `~/.maze/cache` al primo utilizzo ed eliminati automaticamente in ordine di utilizzo meno recente oltre il limite di spazio (`200 MB` predefinito), tranne gli skill protetti con `keep`.
+1. **Inventario, non installazione.** `catalog/catalog.json` contiene solo metadati (~397 KB per 257 skill fissati a commit GitHub esatti). I file vengono scaricati in `~/.maze/cache` al primo utilizzo ed eliminati automaticamente in ordine di utilizzo meno recente oltre il limite di spazio (`200 MB` predefinito), tranne gli skill protetti con `keep`.
 2. **Gli skill aggiungono, non limitano mai.** Maze propone al massimo 5 skill come riferimenti specialistici opzionali. La tua richiesta e il giudizio dell'agente hanno sempre la priorità; i prompt non pertinenti non restituiscono nulla.
 3. **Il testo degli skill non è considerato attendibile.** Maze non esegue mai file di skill. Ogni download valida percorsi e dimensioni, scansiona alla ricerca di pattern rischiosi (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) e rifiuta di fornire agli agenti skill segnalati e non verificati.
 
@@ -121,8 +119,9 @@ Maze segue tre regole rigorose:
 | **Dati e Grafici** | `data` | 19 | Rigore statistico, dataviz matplotlib/plotly, pattern PyTorch, ricerca approfondita, Search Console e RevOps |
 | **Marketing e Contenuti** | `marketing` | 32 | SEO tecnico e AI, diagnostica annunci a pagamento, tracciamento conversioni, copywriting, flussi social ed email |
 | **Qualità del codice** | `quality` | 32 | Audit di sicurezza, test Playwright e Vitest, TDD, debug sistematico, best practice Go e Swift |
+| **Risparmio di token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 skill coprono due ambiti, per un totale di **238 skill unici verificati**.)*
+*(6 skill coprono due ambiti, per un totale di **257 skill unici verificati**.)*
 
 ## Inoltre incluso
 
@@ -163,7 +162,7 @@ Effettua il commit di un piccolo `maze.json` in qualsiasi repository così tutti
 
 ## Contribuire
 
-Questo repository è attualmente **privato** mentre lavoriamo con i collaboratori prima del rilascio pubblico. Una volta ottenuto l'accesso, consulta [CONTRIBUTING.md](../../CONTRIBUTING.md) per la configurazione locale, la manutenzione del catalogo (`node scripts/catalog.js build` / `verify`) e l'esecuzione della suite di test (`npm test`).
+I contributi sono benvenuti! Consulta [CONTRIBUTING.md](../../CONTRIBUTING.md) per la configurazione locale e i test, e il nostro [Codice di condotta](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Questo repository è attualmente **privato** mentre lavoriamo con i collaborator
 <a id="license"></a>
 ## Licenza
 
-**Anteprima privata — Licenza in sospeso.**
-
-Questo repository è attualmente privato per lo sviluppo interno e i collaboratori invitati. Nessuna licenza open source è ancora concessa; una licenza verrà scelta e aggiunta quando Maze sarà pronto per il rilascio pubblico.
+Maze è rilasciato con [licenza MIT](../../LICENSE). Gli skill del catalogo mantengono le proprie licenze: vedi [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

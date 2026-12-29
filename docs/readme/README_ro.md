@@ -6,13 +6,13 @@
 
 **Un singur catalog compact. Încărcat la cerere.**
 
-Oferă oricărui agent de programare MCP 238 de competențe verificate de experți din 8 domenii — fără a-ți umple discul sau a supraîncărca contextul.<br />
+Oferă oricărui agent de programare MCP 257 de competențe verificate de experți din 8 domenii — fără a-ți umple discul sau a supraîncărca contextul.<br />
 Competențele rămân la distanță până când o sarcină are nevoie de ele, apoi se descarcă dintr-un commit GitHub fixat într-un cache local cu dimensiune limitată.
 
 [![Stele GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Competențe verificate](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Competențe verificate](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![Previzualizare privată](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · **Română** · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@ Competențele rămân la distanță până când o sarcină are nevoie de ele, a
 
 <img src="../maze-promo-poster.png" alt="Maze: Un singur catalog compact de 238 de competențe verificate încărcate la cerere, cu căutare BM25F sensibilă la intenție, Inspector de competențe și cache LRU limitat." width="1000" />
 
-<sub>238 de competențe verificate într-un catalog de ~371 KB. Fișierele se descarcă doar când o sarcină le solicită și rămân sub limita ta de stocare.</sub>
+<sub>257 de competențe verificate într-un catalog de ~397 KB. Fișierele se descarcă doar când o sarcină le solicită și rămân sub limita ta de stocare.</sub>
 
 </div>
 
@@ -30,7 +30,7 @@ Competențele rămân la distanță până când o sarcină are nevoie de ele, a
 
 O competență de agent (skill) este un folder cu un fișier `SKILL.md` care învață un agent AI de programare cum să execute bine un anumit tip de muncă. Există peste un milion de competențe publice online, iar instalarea a zeci dintre ele umple discul și aglomerează fiecare sesiune.
 
-Maze transformă acest lucru într-un **inventar la cerere**. Include un catalog compact cu **238 de competențe evaluate** din **8 domenii**, potrivește prompturile local cu ajutorul căutării BM25F sensibile la intenție, scanează fiecare fișier pentru tipare riscante și descarcă o competență din commit-ul său GitHub fixat doar atunci când o sarcină chiar are nevoie de ea. Folosește-l prin MCP, hook-uri native pentru prompturi, CLI sau panoul de control local cu 4 file.
+Maze transformă acest lucru într-un **inventar la cerere**. Include un catalog compact cu **257 de competențe evaluate** din **8 domenii**, potrivește prompturile local cu ajutorul căutării BM25F sensibile la intenție, scanează fiecare fișier pentru tipare riscante și descarcă o competență din commit-ul său GitHub fixat doar atunci când o sarcină chiar are nevoie de ea. Folosește-l prin MCP, hook-uri native pentru prompturi, CLI sau panoul de control local cu 4 file.
 
 <a id="get-started"></a>
 ## Începe acum
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Panoul ascultă doar pe `127.0.0.1`, folosește un token secret unic la fiecare pornire și îți permite să răsfoiești toate cele 238 de competențe, să testezi prompturi live, să pornești execuții și să compari rezultatele înainte/după.
+Panoul ascultă doar pe `127.0.0.1`, folosește un token secret unic la fiecare pornire și îți permite să răsfoiești toate cele 257 de competențe, să testezi prompturi live, să pornești execuții și să compari rezultatele înainte/după.
 
 ## Demonstrații
 
@@ -83,8 +83,6 @@ Panoul ascultă doar pe `127.0.0.1`, folosește un token secret unic la fiecare 
 Alege un domeniu sau unul dintre cele 6 pachete de pornire integrate (Starter Packs), previzualizează exact competențele pe care le va aduce Maze și rulează fie într-un folder nou, fie în siguranță într-o ramură izolată `git worktree`, fără a atinge arborele de lucru.
 
 ### Dovadă oarbă înainte și după
-
-<img src="../proof-report.png" alt="Raportul Maze de comparație oarbă înainte și după pentru o pagină de prezentare a unei cafenele construită fără competențe față de cu competențe Maze, pe cinci criterii de evaluare." width="800" />
 
 Activează **Show before and after proof** (sau transmite `--compare` în CLI) pentru a rula același prompt cu și fără competențele Maze în foldere izolate, apoi evaluează ambele rezultate în orb pe cinci criterii ale domeniului. Fiecare rezultat contribuie la clasificarea competențelor.
 
@@ -104,7 +102,7 @@ Vezi fiecare instrument AI detectat, calea configurației sale, starea conexiuni
 
 Maze respectă trei reguli stricte:
 
-1. **Inventar, nu instalare.** `catalog/catalog.json` păstrează doar metadate (~371 KB pentru 238 de competențe fixate la commit-uri GitHub exacte). Fișierele se descarcă în `~/.maze/cache` la prima utilizare și sunt eliminate automat în ordine LRU când depășesc limita de stocare (implicit `200 MB`), cu excepția competențelor protejate cu `keep`.
+1. **Inventar, nu instalare.** `catalog/catalog.json` păstrează doar metadate (~397 KB pentru 257 de competențe fixate la commit-uri GitHub exacte). Fișierele se descarcă în `~/.maze/cache` la prima utilizare și sunt eliminate automat în ordine LRU când depășesc limita de stocare (implicit `200 MB`), cu excepția competențelor protejate cu `keep`.
 2. **Competențele adaugă, nu restricționează niciodată.** Maze prezintă cel mult 5 competențe ca referințe opționale de specialitate. Cererea ta și judecata agentului au întotdeauna prioritate; prompturile fără legătură nu returnează nimic.
 3. **Textul competențelor este considerat nesigur.** Maze nu execută niciodată fișierele de competențe. Fiecare descărcare validează căile și dimensiunile, scanează pentru tipare riscante (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) și refuză să livreze agenților competențele semnalate ca neverificate.
 
@@ -121,8 +119,9 @@ Maze respectă trei reguli stricte:
 | **Date și Grafice** | `data` | 19 | Rigoare statistică, vizualizări matplotlib/plotly, tipare PyTorch, cercetare aprofundată, Search Console și RevOps |
 | **Marketing și Conținut** | `marketing` | 32 | SEO tehnic și pentru AI, diagnosticare reclame plătite, urmărire conversii, copywriting, rețele sociale și fluxuri email |
 | **Calitatea codului** | `quality` | 32 | Audituri de securitate, testare Playwright și Vitest, TDD, depanare sistematică, bune practici Go și Swift |
+| **Economisire de tokeni** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*(5 competențe acoperă două domenii, rezultând în total **238 de competențe unice verificate**.)*
+*(6 competențe acoperă două domenii, rezultând în total **257 de competențe unice verificate**.)*
 
 ## Ce mai include
 
@@ -163,7 +162,7 @@ Adaugă un fișier minuscul `maze.json` în orice depozit pentru ca toată echip
 
 ## Contribuții
 
-Acest depozit este momentan **privat**, cât timp iterăm alături de colaboratori înainte de lansarea publică. După ce ai acces, consultă [CONTRIBUTING.md](../../CONTRIBUTING.md) pentru configurarea locală, întreținerea catalogului (`node scripts/catalog.js build` / `verify`) și rularea suitei de teste (`npm test`).
+Contribuțiile sunt binevenite! Consultă [CONTRIBUTING.md](../../CONTRIBUTING.md) pentru configurarea locală și teste, precum și [Codul de conduită](../../CODE_OF_CONDUCT.md).
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ Acest depozit este momentan **privat**, cât timp iterăm alături de colaborato
 <a id="license"></a>
 ## Licență
 
-**Previzualizare privată — Licență în așteptare.**
-
-Acest depozit este momentan privat pentru dezvoltare internă și colaboratori invitați. Nicio licență open-source nu este acordată încă; o licență va fi aleasă și adăugată când Maze va fi gata pentru lansarea publică.
+Maze este publicat sub [licența MIT](../../LICENSE). Skill-urile din catalog își păstrează propriile licențe: vezi [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

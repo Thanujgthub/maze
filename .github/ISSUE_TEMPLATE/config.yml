@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/Thanujgthub/maze/discussions
+    about: Get help, share ideas, or show what you built with Maze.
+  - name: Report a security problem
+    url: https://github.com/Thanujgthub/maze/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.

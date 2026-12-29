@@ -6,13 +6,13 @@
 
 **一個精巧目錄，隨需載入。**
 
-為任何 MCP 程式設計代理提供橫跨 8 大領域的 238 項經過審查的專業技能——既不會佔滿磁碟，也不會讓上下文膨脹。<br />
+為任何 MCP 程式設計代理提供橫跨 8 大領域的 257 項經過審查的專業技能——既不會佔滿磁碟，也不會讓上下文膨脹。<br />
 在任務真正需要之前，技能會維持在遠端，隨後才從固定的 GitHub 提交拉取到設有上限的本機快取中。
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![經過審查的技能](https://img.shields.io/badge/vetted%20skills-238%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![經過審查的技能](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
-[![私有預覽](https://img.shields.io/badge/status-private%20preview-6e7681?style=flat-square)](#license)
+[![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · **繁體中文** · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
@@ -22,7 +22,7 @@
 
 <img src="../maze-promo-poster.png" alt="Maze：包含 238 項經過審查且隨需載入技能的精巧目錄，具備意圖感知 BM25F 搜尋、技能檢查器與有界 LRU 快取。" width="1000" />
 
-<sub>約 371 KB 的目錄收錄 238 項經過審查的技能。檔案僅在任務需要時下載，並保持在您的儲存空間上限之內。</sub>
+<sub>約 397 KB 的目錄收錄 257 項經過審查的技能。檔案僅在任務需要時下載，並保持在您的儲存空間上限之內。</sub>
 
 </div>
 
@@ -30,7 +30,7 @@
 
 代理技能（Agent Skill）是一個包含 `SKILL.md` 的資料夾，用來教導 AI 程式設計代理如何把特定類型的工作做好。網路上有超過一百萬個公開技能，但安裝數十個就會塞滿磁碟，並讓每次對話變得雜亂。
 
-Maze 將此轉變為**隨需技能清單**。它內建一個收錄 **8 大領域 238 項經過審查的技能**的精巧目錄，透過意圖感知 BM25F 搜尋在本機比對提示詞，掃描每個檔案中的風險模式，並僅在任務實際需要時從固定的 GitHub 提交下載對應技能。您可以透過 MCP、原生提示詞掛鉤（prompt hooks）、CLI 或本機 4 分頁儀表板來使用它。
+Maze 將此轉變為**隨需技能清單**。它內建一個收錄 **8 大領域 257 項經過審查的技能**的精巧目錄，透過意圖感知 BM25F 搜尋在本機比對提示詞，掃描每個檔案中的風險模式，並僅在任務實際需要時從固定的 GitHub 提交下載對應技能。您可以透過 MCP、原生提示詞掛鉤（prompt hooks）、CLI 或本機 4 分頁儀表板來使用它。
 
 <a id="get-started"></a>
 ## 快速開始
@@ -72,7 +72,7 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-儀表板僅監聽 `127.0.0.1`，使用每次啟動時產生的密鑰權杖，讓您瀏覽全部 238 項技能、即時測試提示詞、啟動建置，並比較前後結果。
+儀表板僅監聽 `127.0.0.1`，使用每次啟動時產生的密鑰權杖，讓您瀏覽全部 257 項技能、即時測試提示詞、啟動建置，並比較前後結果。
 
 ## 功能展示
 
@@ -83,8 +83,6 @@ node bin/maze.js ui
 選擇一個領域或 6 個內建入門包之一，預覽 Maze 將帶入的確切技能，並在全新資料夾中執行，或在隔離的 `git worktree` 分支中安全執行而不更動您的工作區。
 
 ### 盲測前後對比證明
-
-<img src="../proof-report.png" alt="Maze 盲測前後對比報告，依五項評分標準比較未使用技能與使用 Maze 技能建置的咖啡店著陸頁。" width="800" />
 
 切換**顯示前後對比證明**（或在 CLI 中傳入 `--compare`），即可在隔離資料夾中分別以「不使用技能」與「使用 Maze 技能」執行相同提示詞，接著依五項領域標準對兩份結果進行盲測評分。每次結果都會回饋至技能排序中。
 
@@ -104,7 +102,7 @@ node bin/maze.js ui
 
 Maze 遵守三項嚴格規則：
 
-1. **只列清單，不預先安裝。** `catalog/catalog.json` 僅保存中繼資料（238 項固定至精確 GitHub 提交的技能約為 371 KB）。檔案僅在首次使用時下載至 `~/.maze/cache`，並在超過儲存上限（預設 `200 MB`）時自動淘汰最久未使用的項目，除非您使用 `keep` 保護該技能。
+1. **只列清單，不預先安裝。** `catalog/catalog.json` 僅保存中繼資料（257 項固定至精確 GitHub 提交的技能約為 397 KB）。檔案僅在首次使用時下載至 `~/.maze/cache`，並在超過儲存上限（預設 `200 MB`）時自動淘汰最久未使用的項目，除非您使用 `keep` 保護該技能。
 2. **技能是輔助，絕不設限。** Maze 最多提供 5 項技能作為選用的專業參考。您的需求與代理的判斷永遠優先；不相關的提示詞不會傳回任何內容。
 3. **技能文字視為不受信任。** Maze 絕不執行技能檔案。每次下載都會驗證路徑與大小，掃描風險模式（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`），並拒絕將標記為未經審查的技能提供給代理。
 
@@ -121,8 +119,9 @@ Maze 遵守三項嚴格規則：
 | **資料與圖表** | `data` | 19 | 統計嚴謹性、matplotlib/plotly 資料視覺化、PyTorch 模式、深度研究、Search Console 與 RevOps |
 | **行銷與內容** | `marketing` | 32 | 技術與 AI SEO、付費廣告診斷、轉換追蹤、文案撰寫、社群與電子郵件行銷流程 |
 | **程式碼品質** | `quality` | 32 | 安全性稽核、Playwright 與 Vitest 測試、TDD、系統化除錯、Go 與 Swift 最佳實務 |
+| **節省 token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
 
-*（其中 5 項技能橫跨兩個領域，合計共 **238 項獨立且經過審查的技能**。）*
+*（其中 6 項技能橫跨兩個領域，合計共 **257 項獨立且經過審查的技能**。）*
 
 ## 內附其他工具
 
@@ -163,7 +162,7 @@ maze serve [--port n] [--host 127.0.0.1]                 # 執行唯讀 Streamab
 
 ## 參與貢獻
 
-在公開發布前，此儲存庫目前維持**私有狀態**，以便我們與協作者持續迭代。取得存取權限後，請參閱 [CONTRIBUTING.md](../../CONTRIBUTING.md) 以了解本機設定、目錄維護（`node scripts/catalog.js build` / `verify`）與執行測試套件（`npm test`）。
+歡迎貢獻！本機環境設定與測試方式請參閱 [CONTRIBUTING.md](../../CONTRIBUTING.md)，並請閱讀我們的[行為準則](../../CODE_OF_CONDUCT.md)。
 
 <a href="https://www.star-history.com/?repos=Thanujgthub%2Fmaze&amp;type=date">
   <picture>
@@ -176,6 +175,4 @@ maze serve [--port n] [--host 127.0.0.1]                 # 執行唯讀 Streamab
 <a id="license"></a>
 ## 授權條款
 
-**私有預覽版 — 授權條款待定。**
-
-此儲存庫目前僅供內部開發與受邀協作者使用而維持私有，尚未授予任何開源授權；待 Maze 準備公開發布時，將會選定並加入授權條款。
+Maze 以 [MIT 授權條款](../../LICENSE)發布。目錄中的技能仍適用各自的授權條款，詳見 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。
