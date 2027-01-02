@@ -285,7 +285,10 @@ export async function extractSkill(id, include, parent = process.cwd()) {
     rmSync(join(source, META));
     const dir = mkdtempSync(join(parent, 'maze-review-'));
     try {
-      cpSync(source, dir, { recursive: true, force: false, errorOnExist: true });
+      // mkdtempSync already created the root, so enforce no-overwrite on its children.
+      for (const name of readdirSync(source)) {
+        cpSync(join(source, name), join(dir, name), { recursive: true, force: false, errorOnExist: true });
+      }
     } catch (error) {
       rmSync(dir, { recursive: true, force: true });
       throw error;
