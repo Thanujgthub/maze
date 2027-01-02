@@ -17,6 +17,7 @@ const need = (value, what) => {
 const HELP = `maze ${PKG_VERSION}: expert AI agent skills downloaded only on demand
 
 Setup & Diagnostics
+  maze start [--port n] [--no-open]       connect detected agents, run doctor and start dashboard
   maze init [agent...|detected|all]       detect and connect installed agents (12+ tools)
   maze install [agent...|detected|all]    register Maze MCP server (and prompt hook where supported)
   maze uninstall [agent...|all]           remove Maze from agents
@@ -34,6 +35,7 @@ Discovery & Inventory
 
 Custom Skills, Packs & Project Sync
   maze create <name> [--dir path] [--field id] [--description text]
+  maze extract <owner/repo/skill> --include <file|folder/>   save a subset for review
   maze add <local-dir | owner/repo/skill> [--field id] [--force]
   maze remove-custom <id>
   maze pack list | show <id> | export <id> | import <file> | delete <id>
@@ -57,8 +59,10 @@ const CMD_HELP = {
   keep: 'Usage: maze keep <id> [--off]',
   box: 'Usage: maze box [field] [sub...]',
   cap: 'Usage: maze cap <megabytes>',
+  start: 'Usage: maze start [--port n] [--no-open]  Connect detected agents, run doctor and start the dashboard.',
   doctor: 'Usage: maze doctor [--dir path] [--json]',
   create: 'Usage: maze create <name> [--dir path] [--field id] [--description text]',
+  extract: 'Usage: maze extract <owner/repo/skill> --include SKILL.md [--include references/]',
   add: 'Usage: maze add <local-dir | owner/repo/skill> [--field id] [--force]',
   'remove-custom': 'Usage: maze remove-custom <id>',
   pack: 'Usage: maze pack <list | show <id> | export <id> | import <file> | delete <id>>',
@@ -130,9 +134,11 @@ const commands = {
     const remote = remoteFlag ? await maze.findRemote(query) : [];
     if (asJson) return say(JSON.stringify({ hits, remote, stack }, null, 2));
     for (const { skill, cached, reason } of hits) {
-      say(`${skill.id}  ${size(skill.size)}${cached ? '  cached' : ''}${skill.custom ? '  custom' : ''}`);
+      say(`${skill.id}  ${size(skill.size)}${cached ? '  cached' : ''}${skill.custom ? '  custom' : ''}${skill.flags?.includes('review-required') ? '  REVIEW REQUIRED' : ''}`);
       say(`  ${short(skill.why || skill.description)}`);
-      if (explain && reason) {
+      if (explain && reason?.exactId) {
+        say('  Exact skill ID match');
+      } else if (explain && reason) {
         say(`  score=${reason.bm25} terms=[${reason.matchedTerms.join(', ')}]${reason.suppressed?.length ? ` negated=[${reason.suppressed.join(', ')}]` : ''}${reason.conflict < 1 ? ` damped=${reason.conflict}` : ''}${reason.stackBoost > 1 ? ` stackBoost=${reason.stackBoost.toFixed(2)}` : ''}`);
       }
     }
@@ -156,6 +162,7 @@ const commands = {
   async use(args) {
     const unvetted = args.includes('--unvetted');
     const [id] = stripFlags(args, [], ['--unvetted']);
+    if (!unvetted && maze.getSkill(id)?.flags?.includes('review-required')) throw new Error('Held for safety review. Inspect this skill before manual use.');
     const loaded = await maze.use(need(id, 'skill id'), { allowUnvetted: unvetted });
     say(`${loaded.name}  ${loaded.vetted ? 'vetted' : 'UNVETTED'}  ${size(loaded.size)}  ${loaded.files.length} files`);
     say(`Read: ${loaded.dir}${process.platform === 'win32' ? '\\' : '/'}SKILL.md`);
@@ -204,7 +211,7 @@ const commands = {
       if (!info.subs.some((s) => s.id === clean)) throw new Error(`unknown sub-category "${sub}" for field "${field}"`);
     }
     const skills = maze.box(field, subs);
-    for (const s of skills) say(`${s.id}  ${size(s.size)}\n  ${short(s.why || s.description)}`);
+    for (const s of skills) say(`${s.id}  ${size(s.size)}${s.flags?.includes('review-required') ? '  REVIEW REQUIRED' : ''}\n  ${short(s.why || s.description)}`);
     if (!skills.length) say('No skills in this box yet.');
   },
   cap(args) {
@@ -242,6 +249,13 @@ const commands = {
     const created = createSkill({ name: need(name, 'skill name'), dir, field, description });
     say(`Created custom skill scaffold: ${created.skillMd}`);
     say(`Register it with: maze add "${created.dir}"`);
+  },
+  async extract(args) {
+    const ids = stripFlags(args, ['--include']);
+    if (ids.length !== 1) throw new Error(CMD_HELP.extract);
+    const result = await maze.extractSkill(ids[0], takeFlag(args, '--include'));
+    say('Review folder: ' + result.dir + ' at ' + result.ref);
+    say(result.omittedCount + ' files omitted. Check references and licenses before importing. No skills registered.');
   },
   async add(args) {
     const field = takeFlag(args, '--field').at(-1) || 'app';
@@ -294,10 +308,12 @@ const commands = {
     throw new Error(`unknown pack subcommand: ${sub}`);
   },
   async sync(args) {
+    if (args.some((arg, i) => arg === '--dir' && args[i + 1]?.startsWith('--'))) throw new Error('missing value for --dir');
     const dir = takeFlag(args, '--dir').at(-1) || process.cwd();
     const clean = args.includes('--clean');
     const force = args.includes('--force');
-    stripFlags(args, ['--dir'], ['--clean', '--force']);
+    const extra = stripFlags(args, ['--dir'], ['--clean', '--force']);
+    if (extra.length) throw new Error('unexpected argument: ' + extra[0] + '. Use --dir <path> to select a project.');
     const res = await syncProject(dir, { clean, force, useSkill: maze.use, getSkill: maze.getSkill });
     if (clean) return say(`Removed ${res.removed.length} Maze-managed skill folders.`);
     say(`Synced ${res.synced.length} skills into .agents/skills/ and .claude/skills/`);
@@ -306,27 +322,35 @@ const commands = {
   async jobs(args) {
     const asJson = args.includes('--json');
     const [sub = 'list', id] = stripFlags(args, [], ['--json']);
-    const runMod = await import('../run.js');
+    const jobs = await import('../services/jobs.js');
     if (sub === 'list') {
-      const list = runMod.listJobs();
+      const list = jobs.listJobs();
       if (asJson) return say(JSON.stringify(list, null, 2));
       if (!list.length) return say('No build jobs yet.');
       for (const j of list) say(`${j.id}  ${j.status.padEnd(11)}  ${j.field.padEnd(9)}  ${short(j.topic)}`);
       return;
     }
     if (sub === 'show') {
-      const job = runMod.getJob(need(id, 'job id'));
+      const job = jobs.getJob(need(id, 'job id'));
       if (!job) throw new Error(`no such job: ${id}`);
       return say(JSON.stringify(job, null, 2));
     }
     if (sub === 'cancel') {
-      if (!runMod.cancelJob(need(id, 'job id'))) throw new Error(`job is not running: ${id}`);
+      if (!await jobs.requestJobCancellation(need(id, 'job id'))) throw new Error(`job is not running: ${id}`);
       return say(`Cancelled job ${id}`);
     }
     throw new Error(`unknown jobs subcommand: ${sub}`);
   },
   help: () => say(HELP),
   version: () => say(PKG_VERSION),
+  async start(args) {
+    const uiMod = await import('../ui.js');
+    uiMod.parseDashboardArgs(args);
+    const installMod = await import('../install.js');
+    await installMod.main(['init']);
+    await commands.doctor([]);
+    return uiMod.main(args);
+  },
 };
 
 export async function main([rawCmd = 'help', ...args]) {

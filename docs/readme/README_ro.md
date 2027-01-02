@@ -6,12 +6,12 @@
 
 **Un singur catalog compact. Încărcat la cerere.**
 
-Oferă oricărui agent de programare MCP 257 de competențe verificate de experți din 8 domenii — fără a-ți umple discul sau a supraîncărca contextul.<br />
+Oferă oricărui agent de programare MCP un catalog la cerere de competențe de experți din multiple domenii — fără a-ți umple discul sau a supraîncărca contextul.<br />
 Competențele rămân la distanță până când o sarcină are nevoie de ele, apoi se descarcă dintr-un commit GitHub fixat într-un cache local cu dimensiune limitată.
 
 [![Stele GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Competențe verificate](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Catalog la cerere](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · **Română** · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@ Competențele rămân la distanță până când o sarcină are nevoie de ele, a
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Un singur catalog compact de 257 de competențe verificate încărcate la cerere, cu căutare BM25F sensibilă la intenție, Inspector de competențe și cache LRU limitat." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Un catalog compact de competențe încărcate la cerere, cu căutare BM25F sensibilă la intenție, Inspector de competențe și cache LRU limitat." width="1000" />
 
-<sub>257 de competențe verificate într-un catalog de ~397 KB. Fișierele se descarcă doar când o sarcină le solicită și rămân sub limita ta de stocare.</sub>
+<sub>Un catalog compact doar cu metadate. Fișierele se descarcă doar când o sarcină le solicită și rămân sub limita ta de stocare.</sub>
 
 </div>
 
@@ -30,12 +30,12 @@ Competențele rămân la distanță până când o sarcină are nevoie de ele, a
 
 O competență de agent (skill) este un folder cu un fișier `SKILL.md` care învață un agent AI de programare cum să execute bine un anumit tip de muncă. Există peste un milion de competențe publice online, iar instalarea a zeci dintre ele umple discul și aglomerează fiecare sesiune.
 
-Maze transformă acest lucru într-un **inventar la cerere**. Include un catalog compact cu **257 de competențe evaluate** din **8 domenii**, potrivește prompturile local cu ajutorul căutării BM25F sensibile la intenție, scanează fiecare fișier pentru tipare riscante și descarcă o competență din commit-ul său GitHub fixat doar atunci când o sarcină chiar are nevoie de ea. Folosește-l prin MCP, hook-uri native pentru prompturi, CLI sau panoul de control local cu 4 file.
+Maze transformă acest lucru într-un **inventar la cerere**. Include un catalog compact de **competențe evaluate din multiple domenii**, potrivește prompturile local cu ajutorul căutării BM25F sensibile la intenție, scanează fiecare fișier pentru tipare riscante și descarcă o competență din commit-ul său GitHub fixat doar atunci când o sarcină chiar are nevoie de ea. Folosește-l prin MCP, hook-uri native pentru prompturi, CLI sau panoul de control local cu 4 file.
 
 <a id="get-started"></a>
 ## Începe acum
 
-Necesită **Node.js 20 sau o versiune mai nouă**.
+Necesită **Node.js 22.12.0 sau o versiune mai nouă**.
 
 ### 1. Clonare și instalare
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Panoul ascultă doar pe `127.0.0.1`, folosește un token secret unic la fiecare pornire și îți permite să răsfoiești toate cele 257 de competențe, să testezi prompturi live, să pornești execuții și să compari rezultatele înainte/după.
+Panoul ascultă doar pe `127.0.0.1`, folosește un token secret unic la fiecare pornire și îți permite să răsfoiești întregul catalog, să testezi prompturi live, să pornești execuții și să compari rezultatele înainte/după.
 
 ## Demonstrații
 
 ### Construiește de la zero sau îmbunătățește un depozit git existent
 
-<img src="../dashboard-create.png" alt="Fila Build din Maze care afișează caseta de prompt, 8 domenii de competențe, Pachete de pornire și modurile New folder / Enhance git repo." width="800" />
+<img src="../dashboard-create.png" alt="Fila Build din Maze care arată caseta de prompt, domeniile de competențe, pachetele Starter și modurile Folder nou / Îmbunătățește repo git." width="800" />
 
-Alege un domeniu sau unul dintre cele 6 pachete de pornire integrate (Starter Packs), previzualizează exact competențele pe care le va aduce Maze și rulează fie într-un folder nou, fie în siguranță într-o ramură izolată `git worktree`, fără a atinge arborele de lucru.
+Alege un domeniu sau unul dintre pachetele Starter integrate, previzualizează competențele exacte pe care le va aduce Maze și rulează într-un folder nou sau în siguranță într-o ramură izolată `git worktree`, fără a atinge arborele de lucru.
 
 ### Dovadă oarbă înainte și după
 
@@ -102,26 +102,14 @@ Vezi fiecare instrument AI detectat, calea configurației sale, starea conexiuni
 
 Maze respectă trei reguli stricte:
 
-1. **Inventar, nu instalare.** `catalog/catalog.json` păstrează doar metadate (~397 KB pentru 257 de competențe fixate la commit-uri GitHub exacte). Fișierele se descarcă în `~/.maze/cache` la prima utilizare și sunt eliminate automat în ordine LRU când depășesc limita de stocare (implicit `200 MB`), cu excepția competențelor protejate cu `keep`.
+1. **Inventar, nu instalare.** `catalog/catalog.json` păstrează doar metadate pentru intrări fixate la commit-uri GitHub exacte. Fișierele se descarcă în `~/.maze/cache` la prima utilizare și sunt eliminate automat în ordinea celor mai rar folosite odată ce se depășește limita de stocare (`200 MB` implicit), cu excepția competențelor protejate prin `keep`.
 2. **Competențele adaugă, nu restricționează niciodată.** Maze prezintă cel mult 5 competențe ca referințe opționale de specialitate. Cererea ta și judecata agentului au întotdeauna prioritate; prompturile fără legătură nu returnează nimic.
-3. **Textul competențelor este considerat nesigur.** Maze nu execută niciodată fișierele de competențe. Fiecare descărcare validează căile și dimensiunile, scanează pentru tipare riscante (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) și refuză să livreze agenților competențele semnalate ca neverificate.
+3. **Textul competențelor este considerat nesigur.** Maze nu execută niciodată fișierele de competențe. Fiecare descărcare validează căile și dimensiunile, scanează pentru tipare riscante (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`) și refuză să livreze agenților competențele semnalate ca neverificate.
 
 <a id="what-maze-covers"></a>
 ## Ce acoperă Maze
 
-| Domeniu | ID | Competențe | Repere |
-|---|---|---:|---|
-| **Video și Animație** | `video` | 22 | HyperFrames, Remotion, **Sculta** (motor 3D Rust headless), FFmpeg, motion design Lottie, subtitrări și clipuri scurte |
-| **Site-uri și Web Design** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, accesibilitate WCAG 2.2, Core Web Vitals |
-| **Aplicații și Dezvoltare de proiecte** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, constructor MCP, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D și Jocuri** | `3d` | 41 | **Sculta**, Three.js și R3F, Godot 4, Unity 6, PixiJS v8, fluxuri de resurse glTF, CAD build123d |
-| **Documente și Prezentări** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, diagrame Mermaid, ADR-uri, runbook-uri și redactare tehnică |
-| **Date și Grafice** | `data` | 19 | Rigoare statistică, vizualizări matplotlib/plotly, tipare PyTorch, cercetare aprofundată, Search Console și RevOps |
-| **Marketing și Conținut** | `marketing` | 32 | SEO tehnic și pentru AI, diagnosticare reclame plătite, urmărire conversii, copywriting, rețele sociale și fluxuri email |
-| **Calitatea codului** | `quality` | 32 | Audituri de securitate, testare Playwright și Vitest, TDD, depanare sistematică, bune practici Go și Swift |
-| **Economisire de tokeni** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*(6 competențe acoperă două domenii, rezultând în total **257 de competențe unice verificate**.)*
+Consultă [README.md](../../README.md#what-maze-covers) pentru lista actuală de domenii, numerele din catalog, intrările reținute pentru revizuire și instrumentele de economisire a tokenurilor.
 
 ## Ce mai include
 

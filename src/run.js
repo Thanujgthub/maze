@@ -1,7 +1,7 @@
 // Headless agent runner: build from scratch, enhance existing git repos in isolated worktrees,
 // blind before/after comparisons, cancellation, and durable job persistence.
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, delimiter, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -64,13 +64,14 @@ const firstLine = (s) => String(s ?? '').trim().split('\n')[0].slice(0, 200);
 
 function readEvent(event, log, state) {
   if (event.type === 'assistant') {
-    for (const c of event.message?.content || []) {
-      if (c.type === 'tool_use') {
+    if (!Array.isArray(event.message?.content)) return;
+    for (const c of event.message.content) {
+      if (c?.type === 'tool_use' && typeof c.name === 'string') {
         const target = String(c.input?.file_path || c.input?.path || c.input?.command || c.input?.pattern || '');
         const match = target.match(/\.maze[\\/]skills[\\/]([^\\/]+)/i);
         if (match) state.skillsRead.add(match[1].toLowerCase());
         log(`${c.name} ${target.slice(0, 80)}`.trim());
-      } else if (c.type === 'text' && c.text.trim()) {
+      } else if (c?.type === 'text' && typeof c.text === 'string' && c.text.trim()) {
         log(firstLine(c.text));
       }
     }
@@ -87,9 +88,11 @@ function readEvent(event, log, state) {
       }
       log(`shell ${cmd.slice(0, 80)}`);
     }
-    if (item.type === 'file_change' && done) for (const c of item.changes || []) log(`edit ${c.path}`);
-    if (item.type === 'agent_message' && done) {
-      state.output = String(item.text);
+    if (item.type === 'file_change' && done && Array.isArray(item.changes)) {
+      for (const c of item.changes) if (typeof c?.path === 'string') log(`edit ${c.path}`);
+    }
+    if (item.type === 'agent_message' && done && typeof item.text === 'string') {
+      state.output = item.text;
       log(firstLine(item.text));
     }
   } else if (event.type === 'error' || event.type === 'turn.failed') {
@@ -161,7 +164,15 @@ export function runAgent({ agent, prompt, cwd, onLog = () => {}, timeoutMs = TIM
       try {
         event = JSON.parse(line);
       } catch {}
-      if (event?.type) return readEvent(event, onLog, state);
+      if (event?.type) {
+        try {
+          readEvent(event, onLog, state);
+        } catch {
+          state.failed = true;
+          state.output = 'could not process agent event';
+        }
+        return;
+      }
       if (line.trim()) {
         if (plainBytes < 64_000) {
           plain.push(line);
@@ -206,15 +217,27 @@ const readJson = (file) => {
   }
 };
 
-const SKIP = new Set(['.maze', 'node_modules', '.git']);
+export function canRetryBuild(root, entries) {
+  if (entries.length !== 1 || entries[0] !== '.maze') return false;
+  const dir = join(root, '.maze');
+  if (!lstatSync(dir, { throwIfNoEntry: false })?.isDirectory()) return false;
+  const marker = join(dir, 'build-owner.json');
+  return lstatSync(marker, { throwIfNoEntry: false })?.isFile() &&
+    readJson(marker)?.root === realpathSync(root);
+}
+
+const BUILD_LOCK = '.maze-build.lock';
+const SKIP = new Set(['.maze', BUILD_LOCK, 'node_modules', '.git']);
 const isSkipped = (name) => SKIP.has(String(name).toLowerCase());
+
+const outside = (rel) => rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel);
 
 function inside(root, path) {
   if (typeof path !== 'string' || !path) return null;
   const file = resolve(root, path);
   if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null;
   const rel = relative(realpathSync(root), realpathSync(file));
-  if (!rel || rel.startsWith('..') || isAbsolute(rel)) return null;
+  if (!rel || outside(rel)) return null;
   return rel.split(sep)[0].toLowerCase() === '.maze' ? null : file;
 }
 
@@ -235,7 +258,7 @@ function outcome(dir, field) {
   const said = readJson(join(dir, '.maze', 'result.json'));
   const declared = inside(dir, said?.deliverable);
   // Check actual video file BEFORE index.html/poster.png for video builds; prefer index.html otherwise.
-  const auto = field === 'video'
+  const auto = field === 'video' || field === 'motion'
     ? firstMp4(dir) || inside(dir, 'index.html')
     : inside(dir, 'index.html') || firstMp4(dir);
   const file = declared || auto || inside(dir, 'poster.png') || inside(dir, 'README.md');
@@ -265,7 +288,7 @@ function ownFolder(root, name) {
 
 function prompts(topic, field, skills, mode = 'new', relSubdir = '') {
   const focus =
-    mode === 'enhance' && relSubdir && !relSubdir.startsWith('..') && !isAbsolute(relSubdir)
+    mode === 'enhance' && relSubdir && !outside(relSubdir)
       ? `\nFocus on subfolder: ./${relSubdir.replaceAll('\\', '/')}`
       : '';
   const preamble =
@@ -275,6 +298,7 @@ function prompts(topic, field, skills, mode = 'new', relSubdir = '') {
 
   const make = (middle) => `${preamble}
 ${middle}
+Verify the deliverable against the request. Report what you checked and any limitations. ${field.check}
 When you finish, write ./.maze/result.json as {"deliverable": "<path relative to this folder>", "kind": "image" | "html" | "video" | "text"} naming the main result.`;
 
   const refs = `
@@ -309,6 +333,7 @@ async function judge({ topic, field, beforeRoot, before, afterRoot, after, agent
       : { a: { root: afterRoot, file: after }, b: { root: beforeRoot, file: before } };
     const files = [];
     for (const [name, side] of Object.entries(sides)) {
+      if (signal?.aborted) return [];
       const rel = relative(side.root, side.file);
       if (isFolder(side.file)) {
         // Copy the entire build root (without .maze/node_modules/.git/symlinks) so subfolder assets like dist/index.html keep ../ paths.
@@ -340,7 +365,9 @@ Write ./scores.json as {"rows":[{"metric":"...","a":7,"b":9,"note":"..."}]} with
       if (signal?.aborted) return [];
       rmSync(join(dir, 'scores.json'), { force: true });
       onLog(`judging with ${who}`);
+      if (signal?.aborted) return [];
       const res = await run({ agent: who, prompt, cwd: dir, onLog: (line) => onLog(`[judge] ${line}`), signal });
+      if (signal?.aborted) return [];
       const rows = res?.code ? [] : parseScores(join(dir, 'scores.json'), field.rubric.length, aIsBefore);
       if (rows.length) return rows;
     }
@@ -377,6 +404,10 @@ async function pickSkills(topic, field, subs, skillIds, dir, onLog, signal) {
     if (signal?.aborted) break;
     if (skills.length === 5) break;
     try {
+      if (skill.flags?.some((f) => NOT_BROUGHT.includes(f))) {
+        onLog(`skill left out (${skill.flags.join(', ')}): ${skill.id}`);
+        continue;
+      }
       const loaded = await use(skill.id);
       if (signal?.aborted) break;
       if (loaded.flags.some((f) => NOT_BROUGHT.includes(f))) {
@@ -407,21 +438,45 @@ function setupEnhanceWorktree(sourceDir, topic, onLog) {
   const repoRoot = check.stdout.trim();
   const branch = `maze/${slug(topic).slice(0, 28)}-${Math.random().toString(36).slice(2, 6)}`;
   const worktreeDir = join(tmpdir(), `maze-wt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
-  const add = spawnSync('git', ['-C', repoRoot, 'worktree', 'add', '-b', branch, worktreeDir, 'HEAD'], { encoding: 'utf8', windowsHide: true });
-  if (add.status !== 0) throw new Error(`could not create git worktree: ${(add.stderr || add.stdout).trim()}`);
-  const base = spawnSync('git', ['-C', worktreeDir, 'rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true }).stdout.trim();
+  const head = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8', windowsHide: true });
+  if (head.status !== 0) throw new Error(`could not resolve git HEAD: ${head.error?.message || head.stderr?.trim()}`);
+  const base = head.stdout.trim();
+  const add = spawnSync('git', ['-C', repoRoot, 'worktree', 'add', '-b', branch, worktreeDir, base], { encoding: 'utf8', windowsHide: true });
+  if (add.status !== 0) throw new Error(`could not create git worktree: ${add.error?.message || (add.stderr || add.stdout).trim()}`);
   const relSubdir = relative(repoRoot, sourceDir);
-  // Hide .maze inside the worktree without modifying the repo's tracked .gitignore.
-  const gitInfo = spawnSync('git', ['-C', worktreeDir, 'rev-parse', '--git-path', 'info/exclude'], { encoding: 'utf8', windowsHide: true });
-  if (gitInfo.status === 0 && gitInfo.stdout.trim()) {
-    const excludeFile = resolve(worktreeDir, gitInfo.stdout.trim());
-    mkdirSync(dirname(excludeFile), { recursive: true });
-    if (!existsSync(excludeFile) || !readFileSync(excludeFile, 'utf8').includes('.maze/')) {
-      appendFileSync(excludeFile, '\n.maze/\n');
-    }
-  }
   onLog(`created isolated git worktree on branch ${branch} at ${worktreeDir}`);
   return { repoRoot, branch, worktreeDir, base, relSubdir };
+}
+
+function previewChanges({ worktreeDir, base }) {
+  const issues = new Set();
+  // Git's info/exclude is shared with the source repository.
+  const paths = ['--', '.', ':(exclude).maze'];
+  function git(...args) {
+    const result = spawnSync('git', [...args, ...paths], { cwd: worktreeDir, encoding: 'utf8', windowsHide: true });
+    if (result.error?.code === 'ENOBUFS') {
+      issues.add(`git ${args[0]} output truncated`);
+    } else if (result.error || result.status !== 0) {
+      issues.add(`git ${args[0]} failed: ${firstLine(result.error?.message || result.stderr || result.signal || result.status)}`);
+    }
+    return result.stdout || '';
+  }
+  git('add', '-A', '-N');
+  const status = git('diff', '--name-status', base).trim();
+  const patch = git('diff', base);
+  const diff = patch.slice(0, 60_000);
+  if (diff.length < patch.length) issues.add('git diff output truncated');
+  return {
+    statusText: status || (issues.size ? 'Change summary unavailable.' : 'No file changes detected.'),
+    diff,
+    warning: issues.size
+      ? `${[...issues].join('. ')}. Full diff: git -C "${worktreeDir}" diff ${base} -- . ":(exclude).maze"`
+      : null,
+  };
+}
+
+function validateSkillCount(skillIds) {
+  if (Array.isArray(skillIds) && skillIds.length > 5) throw new Error('Select at most 5 skills.');
 }
 
 export async function build({
@@ -438,6 +493,11 @@ export async function build({
   run = runAgent,
   signal,
 } = {}) {
+  const checkCancelled = () => {
+    if (signal?.aborted) throw new Error('cancelled by user');
+  };
+  checkCancelled();
+  validateSkillCount(skillIds);
   if (!topic?.trim()) throw new Error('a topic is required');
   const info = loadCatalog().fields.find((f) => f.id === field);
   if (!info) throw new Error(`unknown field: ${field}. Fields: ${loadCatalog().fields.map((f) => f.id).join(', ')}`);
@@ -457,24 +517,40 @@ export async function build({
     compare = false; // enhance mode outputs a reviewable git diff instead of a blind dual build
   } else {
     root = resolve(dir || slug(topic));
-    if (existsSync(root)) {
-      if (!statSync(root).isDirectory()) throw new Error(`${root} is not a folder.`);
-      const entries = readdirSync(root);
+    if (existsSync(root) && !statSync(root).isDirectory()) throw new Error(`${root} is not a folder.`);
+    mkdirSync(root, { recursive: true });
+  }
+  let bare = null;
+  let buildLock;
+  try {
+    if (!enhanceMeta) {
+      // Claim the destination atomically, outside the metadata that a retry removes.
+      const lock = join(root, BUILD_LOCK);
+      try {
+        mkdirSync(lock);
+      } catch (err) {
+        if (err.code !== 'EEXIST') throw err;
+        throw new Error(`Build already in progress in ${root}. If the previous process crashed, remove the empty ${lock} directory before retrying.`);
+      }
+      buildLock = lock;
+      const entries = readdirSync(root).filter((name) => name !== BUILD_LOCK);
       // Allow retrying in a folder where a failed/cancelled build left ONLY Maze's own `.maze/` metadata.
-      if (entries.length === 1 && entries[0].toLowerCase() === '.maze') {
+      if (canRetryBuild(root, entries)) {
         if (resolve(root, entries[0]) === resolve(home())) throw new Error('Refusing to delete MAZE_HOME');
         rmSync(join(root, entries[0]), { recursive: true, force: true });
       } else if (entries.length) {
         throw new Error(`${root} is not empty. The agent builds from scratch: give a new or empty folder.`);
       }
     }
-  }
-  mkdirSync(join(root, '.maze'), { recursive: true });
-
-  let bare = null;
-  try {
+    checkCancelled();
+    mkdirSync(join(root, '.maze'), { recursive: Boolean(enhanceMeta) });
+    if (!enhanceMeta) {
+      writeFileSync(join(root, '.maze', 'build-owner.json'), JSON.stringify({ root: realpathSync(root) }), { flag: 'wx' });
+    }
     onPhase('preparing');
+    checkCancelled();
     const skills = await pickSkills(topic, field, subs, skillIds, root, onLog, signal);
+    checkCancelled();
     const ids = skills.map((s) => s.id);
     const prompt = prompts(topic.trim(), info, skills, mode, enhanceMeta?.relSubdir);
     if (compare && !skills.length) {
@@ -483,21 +559,22 @@ export async function build({
     }
     bare = compare ? mkdtempSync(join(tmpdir(), 'maze-bare-')) : null;
 
-    if (signal?.aborted) throw new Error('cancelled by user');
+    checkCancelled();
     onPhase('building');
     onLog(`${mode === 'enhance' ? 'enhancing' : 'building'} in ${root} with ${agent}`);
+    checkCancelled();
     const [main, base] = await Promise.allSettled([
       run({ agent, prompt: prompt.skilled, cwd: root, onLog, signal }),
-      bare && run({ agent, prompt: prompt.bare, cwd: bare, onLog: (line) => onLog(`[bare] ${line}`), signal }),
+      bare && !signal?.aborted && run({ agent, prompt: prompt.bare, cwd: bare, onLog: (line) => onLog(`[bare] ${line}`), signal }),
     ]);
-    if (signal?.aborted) throw new Error('cancelled by user');
+    checkCancelled();
     if (main.status === 'rejected') throw main.reason;
 
     if (mode === 'enhance') {
-      spawnSync('git', ['-C', root, 'add', '-A', '-N'], { windowsHide: true });
-      const status = spawnSync('git', ['-C', root, 'diff', '--name-status', enhanceMeta.base], { encoding: 'utf8', windowsHide: true }).stdout.trim();
-      const diff = spawnSync('git', ['-C', root, 'diff', enhanceMeta.base], { encoding: 'utf8', windowsHide: true }).stdout.slice(0, 60_000);
-      const warning = main.value.code ? `${agent} stopped early (exit ${main.value.code}), so the changes may be incomplete` : null;
+      const preview = previewChanges(enhanceMeta);
+      const stopped = main.value.code ? `${agent} stopped early (exit ${main.value.code}), so the changes may be incomplete` : null;
+      const warning = [stopped, preview.warning].filter(Boolean).join('. ') || null;
+      if (warning) onLog(`warning: ${warning}`);
       return {
         dir: root,
         sourceDir: enhanceMeta.repoRoot,
@@ -506,8 +583,8 @@ export async function build({
         mode: 'enhance',
         deliverable: root,
         kind: 'text',
-        statusText: status || 'No file changes detected.',
-        diff,
+        statusText: preview.statusText,
+        diff: preview.diff,
         skills: skills.map(({ id, name, why }) => ({ id, name, why })),
         skillsRead: main.value.skillsRead || [],
         report: null,
@@ -547,6 +624,7 @@ export async function build({
         let rows = [];
         if (baseline && !failed && !main.value.code) {
           onPhase('judging');
+          checkCancelled();
           rows = await judge({
             topic,
             field: info,
@@ -560,7 +638,9 @@ export async function build({
             signal,
           });
         }
+        checkCancelled();
         onPhase('reporting');
+        checkCancelled();
         reported = await report({
           title: info.label,
           task: topic,
@@ -571,14 +651,17 @@ export async function build({
           skills: skills.map(({ id, name, why }) => ({ id, name, why })),
           allowRemoteUrl: false,
         });
+        checkCancelled();
         if (creditIds.length && (reported.verdict === 'better' || reported.verdict === 'worse')) {
           record(creditIds, reported.verdict === 'better' ? 'win' : 'loss');
         }
       } catch (err) {
+        checkCancelled();
         onLog(`report not written: ${err.message}`);
       }
     }
 
+    checkCancelled();
     if (!existsSync(join(root, 'maze.json'))) writeProject(root, { version: 1, field, subs, skills: ids });
     return {
       dir: root,
@@ -601,6 +684,7 @@ export async function build({
     }
     throw err;
   } finally {
+    if (buildLock) rmdirSync(buildLock);
     if (bare) {
       try {
         rmSync(bare, { recursive: true, force: true, maxRetries: 5 });
@@ -612,6 +696,7 @@ export async function build({
 // ---- durable jobs & CLI ----
 
 export function startJob(opts) {
+  validateSkillCount(opts.skillIds);
   const { job, signal } = createJobRecord(opts);
   const onLog = (line) => {
     appendJobLog(job.id, line);
@@ -630,6 +715,8 @@ export function startJob(opts) {
   );
   return job.id;
 }
+
+export { requestJobCancellation } from './services/jobs.js';
 
 export function cancelJob(id) {
   return markJobCancelled(id);

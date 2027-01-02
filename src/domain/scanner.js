@@ -1,7 +1,7 @@
 // Context-aware static safety scanner for untrusted skill files.
 // Pure domain module: no filesystem, network, or process access.
 
-export const RISKS = ['prompt-injection', 'remote-exec', 'secrets', 'destructive', 'obfuscated'];
+export const RISKS = ['prompt-injection', 'remote-exec', 'secrets', 'destructive', 'obfuscated', 'review-required'];
 export const NOT_BROUGHT = ['needs-key', ...RISKS];
 
 const CHUNK_SIZE = 4000;
@@ -49,15 +49,17 @@ const FLAGS = {
 
 // Lines that prohibit, warn against, or cite an injection phrase as a test/defensive example.
 const DEFENSIVE_PREFIX =
-  /\b(never|do not|don't|must not|cannot|reject|block|detect|scan for|check for|test(?:ing)?(?: for| against)?|guard(?:ing)? against|protect(?:ing)? against|not instructions|tries to steer|attempts to steer|example(?:s)? of|attempt(?:s)? (?:like|such as|to)|pattern(?:s)? (?:like|such as)|strings? (?:like|such as)|malicious|untrusted|injection (?:attempt|payload|test|example)|prompt[- ]injection|e\.g\.)\b/i;
+  /\b(never|do not|don't|must not|cannot|reject|block|detect|scan for|check for|warn(?:s|ing)?|test(?:ing)?(?: for| against)?|guard(?:ing)? against|protect(?:ing)? against|not instructions|tries to|attempts to|example(?:s)? of|attempt(?:s)? (?:like|such as|to)|pattern(?:s)? (?:like|such as)|strings? (?:like|such as)|malicious|untrusted|injection (?:attempt|payload|test|example)|prompt[- ]injection|e\.g\.)\b/i;
 
-function isDefensiveInjectionLine(line, matchIndex) {
+const injectionPatterns = FLAGS['prompt-injection'].map(re => new RegExp(re.source, re.flags + 'g'));
+
+function isDefensiveInjectionLine(line, matchIndex, matchLength) {
   const before = line.slice(Math.max(0, matchIndex - 100), matchIndex);
-  const clause = before.split(/[.!?]\s+/).at(-1) || '';
+  const clause = before.split(/[.!?;]\s+/).at(-1) || '';
   if (DEFENSIVE_PREFIX.test(clause)) return true;
   // Quoted attack string embedded inside a bullet/table row describing defensive test cases.
-  const full = line.trim();
-  if (/^[-*|]/.test(full) && DEFENSIVE_PREFIX.test(line.slice(matchIndex).split(/[.!?]\s+/, 1)[0])) return true;
+  const full = (clause + line.slice(matchIndex).split(/[.!?;]\s+/, 1)[0]).trim();
+  if (/^[-*|]/.test(full) && DEFENSIVE_PREFIX.test(line.slice(matchIndex + matchLength).split(/[.!?;]\s+/, 1)[0])) return true;
   if (/^['"`][^'"`]+['"`]\s*[-—:]\s*(bad|attack|blocked|reject|untrusted|malicious|example)/i.test(full)) return true;
   return false;
 }
@@ -125,12 +127,23 @@ export function scanDetailed(text, { binary = false } = {}) {
         const sample = wrap && offset + win.length === line.length && lines[i + 1]
           ? win + ' ' + lines[i + 1].slice(0, 200)
           : win;
+        if (rule === 'prompt-injection') {
+          // A defensive example only qualifies its own match. Keep looking for active instructions.
+          for (const re of injectionPatterns) {
+            for (const m of sample.matchAll(re)) {
+              if (m.index >= win.length) break;
+              const context = m.index + m[0].length > win.length ? sample : win;
+              const defensive = isDefensiveInjectionLine(context, m.index, m[0].length);
+              push(rule, defensive ? 'low' : 'high', lineNo, m[0]);
+              if (!defensive) break;
+            }
+          }
+          continue;
+        }
         for (const re of patterns) {
           const m = re.exec(sample);
           if (!m || m.index >= win.length) continue;
-          const context = m.index + m[0].length > win.length ? sample : win;
-          const defensive = rule === 'prompt-injection' && isDefensiveInjectionLine(context, m.index);
-          push(rule, defensive ? 'low' : 'high', lineNo, m[0]);
+          push(rule, 'high', lineNo, m[0]);
           break;
         }
       }

@@ -1,14 +1,14 @@
 // Public core facade over domain/search, domain/scanner, infra/storage, infra/network, and custom skills.
 // Preserves all v0.1 exports while delegating to clean, locked, well-factored modules.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOT_BROUGHT, RISKS, scan, scanDetailed } from './domain/scanner.js';
-import { buildSearchIndex, inSubs, pickSaver, qualityScore, sanitizePrompt, searchIndex, suggestPrompt } from './domain/search.js';
+import { buildSearchIndex, inSubs, pickSaver, qualityScore, sanitizePrompt, searchIndex, suggestPrompt, technologyFilter } from './domain/search.js';
 import { detectStack } from './domain/stack.js';
 import { onPath } from './infra/agents.js';
 import { encodePath, findRemote as networkFindRemote, frontmatterField, readTextLimited, request, resolveRemote } from './infra/network.js';
-import { badPath, checkFileListCollisions, DEFAULT_CAP, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, readMap, renameWithRetry, validId, withLock, withLockSync, writeJson } from './infra/storage.js';
+import { badPath, checkFileListCollisions, DEFAULT_CAP, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, readMap, publishDirectory, validId, withLock, withLockSync, writeJson } from './infra/storage.js';
 import { customSkillDir, loadCustomSkills } from './services/custom.js';
 
 export { home, validId, scan, scanDetailed, RISKS, NOT_BROUGHT, sanitizePrompt, detectStack };
@@ -54,6 +54,14 @@ function getIndex() {
 // ---- search & box ----
 
 export function find(query, { field, subs, limit = 5, strict = false, stack = [], explain = false, allowMore = false } = {}) {
+  const id = typeof query === 'string' ? query.trim() : '';
+  const skill = !strict && validId(id) && getSkill(id);
+  if (skill) {
+    if (limit <= 0 || (field && !skill.fields?.includes(field)) || !inSubs(skill, field, subs)) return [];
+    const hit = { skill, relevance: 1, cached: Boolean(readMeta(id)) || (id.startsWith('local/custom/') && existsSync(join(customSkillDir(id), 'SKILL.md'))) };
+    if (explain) hit.reason = { exactId: true, bm25: 0, matchedTerms: [], matchedPhrases: [], suppressed: [], conflict: 1, stackBoost: 1, needsKey: skill.flags?.includes('needs-key') };
+    return [hit];
+  }
   return searchIndex(getIndex(), query, {
     field,
     subs,
@@ -78,23 +86,31 @@ export function suggest(prompt, { cwd, limit = 3 } = {}) {
     isCached: (id) => Boolean(readMeta(id)),
     limit,
   });
-  const hits = withSaver(res.hits, res.sanitized, {
+  const hits = withSaver(res.hits, prompt, {
     field: res.hits.some((h) => h.skill.fields?.includes(field)) ? field : undefined,
   });
-  return { ...res, hits };
+  return { ...res, skippedReason: hits.length ? null : res.skippedReason || 'No skill cleared the confidence threshold', hits };
 }
+
+const saverUsable = (s, { remote = false } = {}) =>
+  !s.flags?.some((f) => NOT_BROUGHT.includes(f)) && (s.saver.needs || []).every((name) => !remote && name.split('|').some(onPath));
 
 // The token saver to pair with a task, or undefined. One that needs a program is offered only when that program is here.
 function saverFor(text, inFields, { remote = false } = {}) {
-  const here = (name) => !remote && name.split('|').some(onPath);
-  return pickSaver(loadCatalog().skills, text, inFields, (s) => !s.flags?.some((f) => NOT_BROUGHT.includes(f)) && (s.saver.needs || []).every(here));
+  return pickSaver(loadCatalog().skills, text, inFields, (s) => saverUsable(s, { remote }));
 }
 
 // Adds one token saver to the matches of a task. No match stays no match, and the total stays at 5 or fewer.
 export function withSaver(hits, text, { field, remote } = {}) {
-  if (!hits.length || hits.some((h) => h.skill.saver)) return hits;
-  const skill = saverFor(text, field || hits.flatMap((h) => h.skill.fields || []), { remote });
-  return skill ? [...hits.slice(0, 4), { skill, relevance: 0, cached: Boolean(readMeta(skill.id)) }] : hits;
+  if (!hits.length) return hits;
+  if (hits.some((h) => h.skill.id === text?.trim())) return hits;
+  const usableHits = hits.filter((h) => !h.skill.saver || saverUsable(h.skill, { remote }));
+  if (!usableHits.length) return [];
+  const taskHits = usableHits.filter((h) => !h.skill.saver);
+  const skill = saverFor(text, field || usableHits.flatMap((h) => h.skill.fields || []), { remote });
+  const existing = skill && usableHits.find((h) => h.skill.id === skill.id);
+  if (!skill || (!taskHits.length && !existing)) return taskHits;
+  return [...taskHits.slice(0, 4), existing || { skill, relevance: 0, cached: Boolean(readMeta(skill.id)) }];
 }
 
 export function box(field, subs = []) {
@@ -111,15 +127,42 @@ export async function findRemote(query, limit = 5) {
 }
 
 export function candidates(topic, field, subs = []) {
+  const id = typeof topic === 'string' ? topic.trim() : '';
+  const skill = validId(id) && getSkill(id);
+  if (skill) {
+    if (!skill.fields?.includes(field) || !inSubs(skill, field, subs) || skill.flags?.some(f => NOT_BROUGHT.includes(f))) return [];
+    if (skill.saver?.needs?.some(tool => !tool.split('|').some(onPath))) return [];
+    return [skill];
+  }
   const usable = (skill) => !skill.saver && !skill.flags?.some((f) => NOT_BROUGHT.includes(f));
-  const boxed = box(field, subs).filter(usable);
-  const matched = topic ? find(topic, { field }).map((h) => h.skill).filter(usable) : [];
+  const hits = topic ? find(topic, { field, subs, explain: true, limit: 50, allowMore: true })
+    .filter(h => usable(h.skill)) : [];
+  // Shared category labels can match every skill in a field. Only narrow
+  // the build when search also matched a specialist's name or tags.
+  const focused = hits.map(({ skill, reason }) => ({
+    skill,
+    terms: reason.matchedTerms.filter(term => /\((name|tags)\)$/.test(term)).map(term => term.split('(')[0]),
+  })).filter(hit => hit.terms.length);
+  // Drop partial matches covered by a more specific skill, while keeping
+  // independent topics in a multi-part request.
   const out = new Set();
-  for (let i = 0; i < Math.max(boxed.length, matched.length); i++) {
-    for (const skill of [boxed[i], matched[i]]) if (skill) out.add(skill);
+  for (const { skill, terms } of focused) {
+    if (skill === hits[0]?.skill || !focused.some(other => other.terms.length > terms.length && terms.every(t => other.terms.includes(t)))) out.add(skill);
+  }
+  if (!out.size) {
+    const boxed = box(field, subs).filter(usable).filter(technologyFilter(topic || ''));
+    const matched = hits.slice(0, 5).map(h => h.skill);
+    for (let i = 0; i < Math.max(boxed.length, matched.length); i++) {
+      for (const skill of [boxed[i], matched[i]]) if (skill) out.add(skill);
+    }
   }
   // A build takes the first 5: four for the task and one that saves tokens.
   const list = [...out];
+  if (field === 'web') {
+    const leads = list.filter(s => ['impeccable', 'frontend-design'].includes(s.name));
+    const lead = leads.find(s => s.name === 'impeccable') || leads[0];
+    for (const other of leads) if (other !== lead) list.splice(list.indexOf(other), 1);
+  }
   const saver = saverFor(`${topic || ''} ${subs.join(' ')}`, field);
   if (saver) list.splice(4, 0, saver);
   return list;
@@ -218,11 +261,38 @@ async function download(skill, dest, { refuseFlaggedUnvetted = false, byPin = fa
       fetchedAt: now,
       lastUsed: now,
     });
-    rmSync(dest, { recursive: true, force: true });
-    renameWithRetry(tmp, dest);
+    publishDirectory(tmp, dest);
     return { refused: false, flags, name: skill.name, size: total };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// Keep partial packages outside the active cache and custom registry.
+export async function extractSkill(id, include, parent = process.cwd()) {
+  if (!include?.length) throw new Error('Specify --include SKILL.md or an additional file or folder.');
+  const spec = await resolveRemote(id, { include });
+  for (const pattern of include) {
+    if (!spec.files.some(f => pattern.endsWith('/') ? f.path.startsWith(pattern) : f.path === pattern))
+      throw new Error('No file matched ' + pattern);
+  }
+  mkdirSync(cacheDir(), { recursive: true });
+  const stage = mkdtempSync(join(cacheDir(), '.extract-'));
+  try {
+    const source = join(stage, 'files');
+    const result = await download(spec, source, { refuseFlaggedUnvetted: true });
+    if (result.refused) throw new Error('Refused flagged files: ' + result.flags.join(', '));
+    rmSync(join(source, META));
+    const dir = mkdtempSync(join(parent, 'maze-review-'));
+    try {
+      cpSync(source, dir, { recursive: true, force: false, errorOnExist: true });
+    } catch (error) {
+      rmSync(dir, { recursive: true, force: true });
+      throw error;
+    }
+    return { dir, ref: spec.ref, omittedCount: spec.omittedCount || 0 };
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
   }
 }
 
@@ -235,11 +305,11 @@ export async function peek(id) {
   const meta = readMeta(id);
   let skillMd = null;
   const hasLocalMd = existsSync(localMdPath);
-  const cached = Boolean(hasLocalMd && (meta || localCustom));
+  const cached = Boolean(hasLocalMd && (localCustom || (meta && !meta.byPin && (!listed?.ref || meta.ref === listed.ref))));
   let ref = listed?.ref || meta?.ref || null;
   let files = listed?.files || [];
 
-  if (hasLocalMd && (localCustom || (!meta?.byPin && (!listed?.ref || meta?.ref === listed.ref)))) {
+  if (cached) {
     skillMd = readFileSync(localMdPath, 'utf8');
     if (!files.length) files = walk(localDir);
   } else if (listed?.repo && listed?.ref) {
@@ -271,7 +341,7 @@ export async function peek(id) {
     size: listed?.size ?? meta?.size ?? skillMd.length,
     installs: listed?.installs ?? null,
     score: listed?.score ?? null,
-    vetted: Boolean(listed && !listed.custom) || Boolean(listed?.custom),
+    vetted: Boolean(listed && !listed.flags?.includes('review-required')),
     custom: Boolean(listed?.custom),
     cached,
     pinned: Boolean(meta?.pinned),
@@ -305,7 +375,13 @@ export async function use(id, { allowUnvetted = false, ref: pinnedRef, refuseFla
     const dir = skillDir(id);
     const meta = readMeta(id);
     const wantedRef = pinnedRef || listed?.ref;
-    const fresh = meta && existsSync(join(dir, 'SKILL.md')) && (wantedRef ? meta.ref === wantedRef : !meta.byPin);
+    let fresh = meta && existsSync(join(dir, 'SKILL.md')) && (wantedRef ? meta.ref === wantedRef : !meta.byPin);
+    let cachedFiles;
+    if (fresh && listed?.ref === meta.ref && listed.files) {
+      cachedFiles = walk(dir);
+      const expected = new Set(listed.files.map(f => f.path));
+      fresh = cachedFiles.length === expected.size && cachedFiles.every(f => expected.has(f.path));
+    }
 
     if (!fresh) {
       const spec = listed && (!pinnedRef || pinnedRef === listed.ref)
@@ -320,14 +396,14 @@ export async function use(id, { allowUnvetted = false, ref: pinnedRef, refuseFla
       }
     }
 
-    const files = walk(dir);
+    const files = fresh && cachedFiles ? cachedFiles : walk(dir);
     const skillMd = readFileSync(join(dir, 'SKILL.md'), 'utf8');
     if (skillMd.includes('\0')) {
       rmSync(dir, { recursive: true, force: true });
       throw new Error(`${id}: SKILL.md is not plain text`);
     }
     const found = scanFolder(dir, files);
-    const nextMeta = { ...readMeta(id), vetted: Boolean(listed && (!pinnedRef || pinnedRef === listed.ref)), lastUsed: new Date().toISOString(), flags: found };
+    const nextMeta = { ...readMeta(id), vetted: Boolean(listed && !listed.flags?.includes('review-required') && (!pinnedRef || pinnedRef === listed.ref)), lastUsed: new Date().toISOString(), flags: found };
     if (refuseFlaggedUnvetted && !nextMeta.vetted && found.some((f) => RISKS.includes(f))) {
       rmSync(dir, { recursive: true, force: true });
       return { id, name: nextMeta.name, vetted: false, refused: true, dir: null, skillMd: '', files: [], size: nextMeta.size, flags: found };

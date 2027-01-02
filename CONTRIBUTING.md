@@ -4,7 +4,7 @@ Thank you for helping build Maze! Bug reports, skill suggestions, translations a
 
 ## Development setup
 
-Requires **Node.js 20+**.
+Requires **Node.js 22.12.0+**.
 
 ```bash
 git clone https://github.com/Thanujgthub/maze.git
@@ -34,7 +34,7 @@ node bin/maze.js doctor
 - `src/interfaces/cli.js` — CLI command router
 - `src/mcp.js` — stdio and Streamable HTTP MCP server
 - `src/ui.js` & `ui/` — local 4-tab dashboard
-- `catalog/` — `fields.json` and curated `catalog.json` (257 vetted skills)
+- `catalog/` — `fields.json` and curated `catalog.json`
 - `scripts/` — `catalog.js` (`collect`, `build`, `licenses`, `verify`) and `SCOUT.md` reviewer rubric
 - `docs/` — guides, screenshots, and multilingual READMEs (`docs/readme/`)
 - `test/` — Node built-in test runner suite (`npm test`)
@@ -43,7 +43,7 @@ node bin/maze.js doctor
 
 **To suggest a skill,** open a [skill suggestion](https://github.com/Thanujgthub/maze/issues/new?template=skill_suggestion.md). You don't need to edit the catalog. [scripts/SCOUT.md](scripts/SCOUT.md) explains the quality bar, the score (60+ to keep) and the safety flags.
 
-**Maintainers** add it with the review files in `catalog/work/`. That folder is not in git, so `build` does not work in a fresh clone.
+**Maintainers** add it with the review files in `catalog/work/`. In a fresh clone run `node scripts/catalog.js seed` once to recreate accepted candidates and verdicts from the published catalog. This refuses to overwrite existing reviews. Rejected submissions and original guide bodies require separate review records.
 
 1. Add the candidate to `catalog/work/candidates/<field>.json`, its `SKILL.md` to `catalog/work/skills/<field>/` and the verdict to `catalog/work/verdicts/<field>.json`.
 2. Rebuild, record licenses and verify:

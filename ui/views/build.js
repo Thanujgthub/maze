@@ -8,6 +8,8 @@ const EXAMPLES = [
   { label: 'Startup pitch deck', field: 'docs', subs: ['slides'], topic: 'A 10-slide investor pitch deck for an AI developer tools startup with problem, product, and traction' },
 ];
 
+const MAX_SKILLS = 5;
+
 let draft = {
   topic: '',
   field: '',
@@ -20,9 +22,20 @@ let draft = {
   pack: false,
   candidates: [],
   selectedSkills: new Set(),
+  skippedSkills: new Set(),
 };
 
-let mounted = false;
+let renderId = 0;
+let suggestReq = 0;
+let previewTimer = null;
+let previewPending = false;
+let previewError = '';
+
+function cancelPreview() {
+  clearTimeout(previewTimer);
+  previewTimer = null;
+  suggestReq++;
+}
 
 function nextSuggestedDir(base, topic, usedJobs) {
   const sep = base.includes('\\') ? '\\' : '/';
@@ -41,10 +54,21 @@ export function renderBuild(root, store) {
   if (!draft.agent && agents.length) draft.agent = agents[0];
   if (!draft.dir && draft.mode === 'new') draft.dir = nextSuggestedDir(defaultDir, draft.topic, store.jobs);
 
+  const myRender = ++renderId;
+  const isCurrent = () => myRender === renderId;
+  const shouldRefetch = Boolean(draft.field && !draft.pack && (previewPending || previewTimer));
+  cancelPreview();
+  if (shouldRefetch) {
+    previewPending = true;
+    previewError = '';
+    draft.candidates = [];
+    draft.selectedSkills = new Set();
+  }
+
   const runningJob = (store.jobs || []).find((j) => j.status === 'running');
-  let suggestReq = 0;
 
   const bringContainer = h('div', {});
+  const budgetEl = h('p', { class: 'hint', 'aria-live': 'polite', hidden: true });
   const subsContainer = h('div', { class: 'chips' });
   const formError = h('p', { class: 'notice bad', role: 'alert', hidden: true });
   const dirInput = h('input', {
@@ -69,15 +93,61 @@ export function renderBuild(root, store) {
         draft.dir = nextSuggestedDir(defaultDir, draft.topic, store.jobs);
         dirInput.value = draft.dir;
       }
-      clearTimeout(topicInput._t);
-      topicInput._t = setTimeout(refreshPreview, 250);
+      if (draft.field && !draft.pack) {
+        cancelPreview();
+        previewPending = true;
+        previewError = '';
+        draft.candidates = [];
+        draft.selectedSkills = new Set();
+        renderBring();
+        syncSubmitState();
+        previewTimer = setTimeout(() => {
+          previewTimer = null;
+          if (isCurrent()) refreshPreview();
+        }, 250);
+      }
     },
   });
   topicInput.value = draft.topic;
 
+  function updateBudget() {
+    if (!draft.field || previewPending || previewError || !draft.candidates.length) {
+      budgetEl.hidden = true;
+      return;
+    }
+    const count = draft.selectedSkills.size;
+    const over = count > MAX_SKILLS;
+    budgetEl.hidden = false;
+    budgetEl.setAttribute('class', over ? 'notice bad' : 'hint');
+    budgetEl.textContent = over
+      ? `${count} of ${MAX_SKILLS} skills selected — uncheck ${count - MAX_SKILLS} to fit the ${MAX_SKILLS}-skill budget.`
+      : `${count} of ${MAX_SKILLS} skills selected.`;
+  }
+
+  function syncSubmitState() {
+    const buildBtn = root.querySelector('#start-build-btn');
+    if (!buildBtn) return;
+    const overBudget = draft.selectedSkills.size > MAX_SKILLS;
+    buildBtn.disabled = !agents.length || previewPending || Boolean(previewError) || overBudget;
+  }
+
   function renderBring() {
+    updateBudget();
     if (!draft.field) {
       bringContainer.replaceChildren(h('p', { class: 'hint' }, 'Choose a field or click a Starter Pack to see which skills Maze will bring.'));
+      return;
+    }
+    if (previewPending) {
+      bringContainer.replaceChildren(h('p', { class: 'hint' }, 'Updating skill suggestions...'));
+      return;
+    }
+    if (previewError) {
+      bringContainer.replaceChildren(
+        h('div', { class: 'notice bad stack-gap', role: 'alert' },
+          h('p', {}, `Could not load skill suggestions: ${previewError}`),
+          h('button', { type: 'button', class: 'small', onclick: () => refreshPreview() }, 'Retry'),
+        ),
+      );
       return;
     }
     if (!draft.candidates.length) {
@@ -85,6 +155,7 @@ export function renderBuild(root, store) {
       return;
     }
     bringContainer.replaceChildren(
+      budgetEl,
       h('ul', { class: 'bring-list' },
         draft.candidates.map((s) =>
           h('li', { class: 'bring-item' },
@@ -93,8 +164,15 @@ export function renderBuild(root, store) {
               checked: draft.selectedSkills.has(s.id) ? true : false,
               'aria-label': `Include ${s.name}`,
               onchange: (e) => {
-                if (e.target.checked) draft.selectedSkills.add(s.id);
-                else draft.selectedSkills.delete(s.id);
+                if (e.target.checked) {
+                  draft.selectedSkills.add(s.id);
+                  draft.skippedSkills.delete(s.id);
+                } else {
+                  draft.selectedSkills.delete(s.id);
+                  if (!draft.pack) draft.skippedSkills.add(s.id);
+                }
+                updateBudget();
+                syncSubmitState();
               },
             }),
             h('div', {},
@@ -108,18 +186,39 @@ export function renderBuild(root, store) {
   }
 
   async function refreshPreview() {
-    if (!draft.field || draft.pack) return renderBring();
-    const mine = ++suggestReq;
+    if (!isCurrent()) return;
+    if (!draft.field || draft.pack) {
+      renderBring();
+      syncSubmitState();
+      return;
+    }
+    cancelPreview();
+    const mine = suggestReq;
+    previewPending = true;
+    previewError = '';
+    draft.candidates = [];
+    draft.selectedSkills = new Set();
+    renderBring();
+    syncSubmitState();
     try {
       const qs = new URLSearchParams({ field: draft.field, subs: [...draft.subs].join(','), topic: draft.topic });
       const { skills } = await api(`/api/box?${qs}`);
-      if (mine !== suggestReq) return;
-      const skipped = new Set(draft.candidates.filter((s) => !draft.selectedSkills.has(s.id)).map((s) => s.id));
+      if (mine !== suggestReq || !isCurrent()) return;
+      previewPending = false;
+      previewError = '';
       draft.candidates = skills || [];
-      draft.selectedSkills = new Set(draft.candidates.filter((s) => !skipped.has(s.id)).map((s) => s.id));
+      draft.selectedSkills = new Set(draft.candidates.filter((s) => !draft.skippedSkills.has(s.id)).map((s) => s.id));
       renderBring();
+      syncSubmitState();
     } catch (err) {
-      if (mine === suggestReq) store.showError(err);
+      if (mine !== suggestReq || !isCurrent()) return;
+      previewPending = false;
+      previewError = err?.message || 'Could not load skill suggestions.';
+      draft.candidates = [];
+      draft.selectedSkills = new Set();
+      renderBring();
+      syncSubmitState();
+      store.showError(err);
     }
   }
 
@@ -149,6 +248,7 @@ export function renderBuild(root, store) {
   }
 
   function selectField(fieldId, subs = []) {
+    if (draft.field !== fieldId) draft.skippedSkills.clear();
     draft.pack = false;
     draft.field = fieldId;
     draft.subs = new Set(subs);
@@ -158,8 +258,11 @@ export function renderBuild(root, store) {
   }
 
   function applyPack(pack) {
+    cancelPreview();
+    previewPending = false;
+    previewError = '';
     draft.pack = true;
-    suggestReq++;
+    draft.skippedSkills.clear();
     draft.field = pack.field;
     draft.subs = new Set(pack.subs || []);
     const byId = new Map((store.state?.skills || []).map((s) => [s.id, s]));
@@ -168,6 +271,7 @@ export function renderBuild(root, store) {
     for (const r of root.querySelectorAll('input[name="build-field"]')) r.checked = r.value === pack.field;
     renderSubs();
     renderBring();
+    syncSubmitState();
   }
 
   async function submitBuild(e) {
@@ -184,6 +288,21 @@ export function renderBuild(root, store) {
       formError.hidden = false;
       return;
     }
+    if (previewPending || previewTimer) {
+      formError.textContent = 'Wait for skill suggestions to finish updating before starting the build.';
+      formError.hidden = false;
+      return;
+    }
+    if (previewError) {
+      formError.textContent = 'Retry skill suggestions or pick a Starter Pack before starting the build.';
+      formError.hidden = false;
+      return;
+    }
+    if (draft.selectedSkills.size > MAX_SKILLS) {
+      formError.textContent = `Choose up to ${MAX_SKILLS} skills per build (currently ${draft.selectedSkills.size} selected).`;
+      formError.hidden = false;
+      return;
+    }
     const buildBtn = root.querySelector('#start-build-btn');
     buildBtn.disabled = true;
     buildBtn.textContent = 'Starting...';
@@ -197,7 +316,7 @@ export function renderBuild(root, store) {
         mode: draft.mode,
         compare: draft.mode === 'new' && draft.compare,
       };
-      if (draft.candidates.length > 0) payload.skillIds = [...draft.selectedSkills];
+      if (draft.pack || draft.candidates.length > 0) payload.skillIds = [...draft.selectedSkills];
       const { jobId } = await api('/api/build', payload);
       if (draft.mode === 'new') {
         draft.dir = '';
@@ -209,7 +328,7 @@ export function renderBuild(root, store) {
     } catch (err) {
       formError.textContent = err.message;
       formError.hidden = false;
-      buildBtn.disabled = !agents.length;
+      syncSubmitState();
       buildBtn.textContent = draft.mode === 'enhance' ? 'Enhance in worktree' : 'Build project';
     }
   }
@@ -316,7 +435,7 @@ export function renderBuild(root, store) {
           ? h('div', {},
               h('label', { class: 'name' }, 'Or apply a Starter Pack'),
               h('div', { class: 'packs-row' },
-                packs.slice(0, 6).map((p) => h('button', { type: 'button', class: 'pack-chip', onclick: () => applyPack(p) }, p.title)),
+                packs.map((p) => h('button', { type: 'button', class: 'pack-chip', onclick: () => applyPack(p) }, p.title)),
               ),
             )
           : null,
@@ -353,7 +472,7 @@ export function renderBuild(root, store) {
     h('aside', { class: 'build-side' },
       h('div', { class: 'card' },
         h('h2', {}, 'Skills Maze will bring'),
-        h('p', { class: 'hint' }, 'Uncheck any skill you want skipped. Click a name to inspect its SKILL.md first.'),
+        h('p', { class: 'hint' }, `Uncheck any skill you want skipped (up to ${MAX_SKILLS} per build). Click a name to inspect its SKILL.md first.`),
         bringContainer,
       ),
     ),
@@ -366,5 +485,6 @@ export function renderBuild(root, store) {
   );
   renderSubs();
   renderBring();
-  mounted = true;
+  syncSubmitState();
+  if (shouldRefetch) refreshPreview();
 }

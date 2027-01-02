@@ -13,12 +13,104 @@
       "Professional finish"
     ],
     "subs": [
-      { "id": "animated-video", "label": "Animated videos", "queries": ["animated explainer video", "animation video", "remotion", "hyperframes", "motion canvas", "animated video", "explainer video", "promo video", "sculta"] },
-      { "id": "video-editing", "label": "Video editing", "queries": ["video editing", "ffmpeg", "video cut trim", "color grading", "edit video", "video footage"] },
-      { "id": "motion-graphics", "label": "Motion graphics", "queries": ["motion graphics", "motion design", "kinetic typography", "lottie"] },
-      { "id": "captions-audio", "label": "Captions & audio", "queries": ["captions subtitles", "voiceover text to speech", "audio editing", "transcription"] },
-      { "id": "shorts", "label": "Shorts & reels", "queries": ["short form video", "reels tiktok video", "youtube video", "short video", "instagram reel"] }
-    ]
+      {
+        "id": "animated-video",
+        "label": "Animated videos",
+        "queries": [
+          "animated explainer video",
+          "animation video",
+          "remotion",
+          "hyperframes",
+          "motion canvas",
+          "animated video",
+          "explainer video",
+          "promo video",
+          "sculta"
+        ]
+      },
+      {
+        "id": "video-editing",
+        "label": "Video editing",
+        "queries": [
+          "video editing",
+          "ffmpeg",
+          "video cut trim",
+          "color grading",
+          "edit video",
+          "video footage"
+        ]
+      },
+      {
+        "id": "motion-graphics",
+        "label": "Motion graphics",
+        "queries": [
+          "motion graphics",
+          "motion design",
+          "kinetic typography",
+          "lottie"
+        ]
+      },
+      {
+        "id": "captions-audio",
+        "label": "Captions & audio",
+        "queries": [
+          "captions subtitles",
+          "voiceover text to speech",
+          "audio editing",
+          "transcription"
+        ]
+      },
+      {
+        "id": "shorts",
+        "label": "Shorts & reels",
+        "queries": [
+          "short form video",
+          "reels tiktok video",
+          "youtube video",
+          "short video",
+          "instagram reel"
+        ]
+      }
+    ],
+    "check": "Check source duration, cuts, captions and export playback."
+  },
+  {
+    "id": "motion",
+    "label": "Animation & Motion",
+    "blurb": "Animated explainers, Motion graphics, UI animation.",
+    "deliverable": "a playable animation or interactive motion demo with its source",
+    "kind": "visual",
+    "rubric": [
+      "Timing",
+      "Legibility",
+      "Smooth playback",
+      "Visual hierarchy",
+      "Accessibility"
+    ],
+    "subs": [
+      {
+        "id": "animation",
+        "label": "Animated explainers",
+        "queries": [
+          "animated explainers"
+        ]
+      },
+      {
+        "id": "motion",
+        "label": "Motion graphics",
+        "queries": [
+          "motion graphics"
+        ]
+      },
+      {
+        "id": "ui",
+        "label": "UI animation",
+        "queries": [
+          "ui animation"
+        ]
+      }
+    ],
+    "check": "Check timing, legibility and reduced motion for interactive UI."
   },
   {
     "id": "web",
@@ -34,12 +126,63 @@
       "Professional finish"
     ],
     "subs": [
-      { "id": "landing-page", "label": "Landing pages", "queries": ["landing page design", "frontend design", "web design", "landing page", "website", "homepage", "portfolio site"] },
-      { "id": "product-ui", "label": "Product UI & dashboards", "queries": ["ui design", "dashboard ui", "tailwind", "shadcn", "user interface", "redesign ui", "admin dashboard"] },
-      { "id": "design-system", "label": "Design systems", "queries": ["design system", "design tokens", "figma"] },
-      { "id": "web-motion", "label": "Web animation", "queries": ["web animation", "gsap", "framer motion", "css animation"] },
-      { "id": "web-quality", "label": "Accessibility & speed", "queries": ["accessibility", "web performance", "core web vitals", "responsive design"] }
-    ]
+      {
+        "id": "landing-page",
+        "label": "Landing pages",
+        "queries": [
+          "landing page design",
+          "frontend design",
+          "web design",
+          "landing page",
+          "website",
+          "homepage",
+          "portfolio site"
+        ]
+      },
+      {
+        "id": "product-ui",
+        "label": "Product UI & dashboards",
+        "queries": [
+          "ui design",
+          "dashboard ui",
+          "tailwind",
+          "shadcn",
+          "user interface",
+          "redesign ui",
+          "admin dashboard"
+        ]
+      },
+      {
+        "id": "design-system",
+        "label": "Design systems",
+        "queries": [
+          "design system",
+          "design tokens",
+          "figma"
+        ]
+      },
+      {
+        "id": "web-motion",
+        "label": "Web animation",
+        "queries": [
+          "web animation",
+          "gsap",
+          "framer motion",
+          "css animation"
+        ]
+      },
+      {
+        "id": "web-quality",
+        "label": "Accessibility & speed",
+        "queries": [
+          "accessibility",
+          "web performance",
+          "core web vitals",
+          "responsive design"
+        ]
+      }
+    ],
+    "check": "Check mobile layout, keyboard use and contrast."
   },
   {
     "id": "app",
@@ -55,13 +198,172 @@
       "Setup and docs"
     ],
     "subs": [
-      { "id": "fullstack", "label": "Web apps", "queries": ["nextjs", "react", "full stack app", "typescript", "web app", "saas app", "build an app"] },
-      { "id": "mobile", "label": "Mobile apps", "queries": ["react native", "expo", "flutter", "swift ios", "android kotlin", "mobile app", "ios app", "android app"] },
-      { "id": "backend", "label": "Backends & APIs", "queries": ["api design", "backend", "nodejs", "python fastapi", "authentication", "rest api", "api server", "login auth"] },
-      { "id": "database", "label": "Databases", "queries": ["database schema", "postgres", "supabase", "sql"] },
-      { "id": "deploy", "label": "Deploy & DevOps", "queries": ["deploy", "docker", "ci cd", "kubernetes"] },
-      { "id": "ai-agents", "label": "AI agents & MCP", "queries": ["mcp server", "ai agent", "prompt engineering", "rag", "chatbot", "llm app"] }
-    ]
+      {
+        "id": "fullstack",
+        "label": "Web apps",
+        "queries": [
+          "nextjs",
+          "react",
+          "full stack app",
+          "typescript",
+          "web app",
+          "saas app",
+          "build an app"
+        ]
+      },
+      {
+        "id": "mobile",
+        "label": "Mobile apps",
+        "queries": [
+          "react native",
+          "expo",
+          "flutter",
+          "swift ios",
+          "android kotlin",
+          "mobile app",
+          "ios app",
+          "android app"
+        ]
+      },
+      {
+        "id": "backend",
+        "label": "Backends & APIs",
+        "queries": [
+          "api design",
+          "backend",
+          "nodejs",
+          "python fastapi",
+          "authentication",
+          "rest api",
+          "api server",
+          "login auth"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "Databases",
+        "queries": [
+          "database schema",
+          "postgres",
+          "supabase",
+          "sql"
+        ]
+      },
+      {
+        "id": "deploy",
+        "label": "Deploy & DevOps",
+        "queries": [
+          "deploy",
+          "docker",
+          "ci cd",
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "ai-agents",
+        "label": "AI agents & MCP",
+        "queries": [
+          "mcp server",
+          "ai agent",
+          "prompt engineering",
+          "rag",
+          "chatbot",
+          "llm app"
+        ]
+      }
+    ],
+    "check": "Exercise the main flow, empty state, failure and recovery."
+  },
+  {
+    "id": "deploy",
+    "label": "Deployment & Infrastructure",
+    "blurb": "Hosting and deployment, CI pipelines.",
+    "deliverable": "a reproducible deployment plan, configuration and rollback steps. Do not publish without explicit authorization",
+    "kind": "text",
+    "rubric": [
+      "Reproducibility",
+      "Secret handling",
+      "Health checks",
+      "Rollback",
+      "Cost awareness"
+    ],
+    "subs": [
+      {
+        "id": "hosting",
+        "label": "Hosting and deployment",
+        "queries": [
+          "hosting and deployment"
+        ]
+      },
+      {
+        "id": "ci",
+        "label": "CI pipelines",
+        "queries": [
+          "ci pipelines"
+        ]
+      }
+    ],
+    "check": "Review included files, environment, rollback and health check."
+  },
+  {
+    "id": "data",
+    "label": "Machine Learning & Data",
+    "blurb": "Model training, analysis, charts and datasets.",
+    "deliverable": "a reproducible analysis or model workflow with validation results",
+    "kind": "text",
+    "rubric": [
+      "Correctness",
+      "Insight",
+      "Chart and table quality",
+      "Method",
+      "Professional finish"
+    ],
+    "subs": [
+      {
+        "id": "analysis",
+        "label": "Data analysis",
+        "queries": [
+          "data analysis",
+          "pandas",
+          "statistics",
+          "sql analytics",
+          "analyze data",
+          "csv analysis",
+          "dataset"
+        ]
+      },
+      {
+        "id": "dataviz",
+        "label": "Charts & dashboards",
+        "queries": [
+          "data visualization",
+          "charts",
+          "d3",
+          "analytics dashboard",
+          "make charts",
+          "graphs plots"
+        ]
+      },
+      {
+        "id": "research",
+        "label": "Research & scraping",
+        "queries": [
+          "deep research",
+          "web scraping",
+          "literature review"
+        ]
+      },
+      {
+        "id": "ml",
+        "label": "Machine learning",
+        "queries": [
+          "machine learning",
+          "model training",
+          "data pipeline"
+        ]
+      }
+    ],
+    "check": "Check split integrity, baseline, reproducibility and cost."
   },
   {
     "id": "3d",
@@ -77,50 +379,44 @@
       "Professional finish"
     ],
     "subs": [
-      { "id": "web-3d", "label": "Web 3D", "queries": ["threejs", "3d web", "react three fiber", "webgl shader", "3d scene", "3d model viewer"] },
-      { "id": "games", "label": "Game development", "queries": ["game development", "unity", "godot", "unreal engine", "game design", "video game", "build a game", "2d game"] },
-      { "id": "assets", "label": "3D assets", "queries": ["blender", "3d modeling", "low poly", "sculta"] }
-    ]
-  },
-  {
-    "id": "docs",
-    "label": "Documents & Slides",
-    "blurb": "Decks, reports, spreadsheets, technical writing.",
-    "deliverable": "the finished document file",
-    "kind": "text",
-    "rubric": [
-      "Clarity",
-      "Structure",
-      "Accuracy and depth",
-      "Formatting",
-      "Professional finish"
+      {
+        "id": "web-3d",
+        "label": "Web 3D",
+        "queries": [
+          "threejs",
+          "3d web",
+          "react three fiber",
+          "webgl shader",
+          "3d scene",
+          "3d model viewer"
+        ]
+      },
+      {
+        "id": "games",
+        "label": "Game development",
+        "queries": [
+          "game development",
+          "unity",
+          "godot",
+          "unreal engine",
+          "game design",
+          "video game",
+          "build a game",
+          "2d game"
+        ]
+      },
+      {
+        "id": "assets",
+        "label": "3D assets",
+        "queries": [
+          "blender",
+          "3d modeling",
+          "low poly",
+          "sculta"
+        ]
+      }
     ],
-    "subs": [
-      { "id": "slides", "label": "Slides & decks", "queries": ["presentation slides", "pptx", "pitch deck", "slide deck", "powerpoint presentation"] },
-      { "id": "documents", "label": "Reports & PDFs", "queries": ["docx word document", "pdf", "report writing", "word document", "write a report"] },
-      { "id": "sheets", "label": "Spreadsheets", "queries": ["spreadsheet excel", "xlsx", "excel spreadsheet", "google sheets"] },
-      { "id": "writing", "label": "Technical writing", "queries": ["technical writing", "documentation", "readme", "copy editing"] }
-    ]
-  },
-  {
-    "id": "data",
-    "label": "Data & Charts",
-    "blurb": "Analysis, charts, dashboards, research.",
-    "deliverable": "the analysis output: a report or chart file, with the code that made it",
-    "kind": "text",
-    "rubric": [
-      "Correctness",
-      "Insight",
-      "Chart and table quality",
-      "Method",
-      "Professional finish"
-    ],
-    "subs": [
-      { "id": "analysis", "label": "Data analysis", "queries": ["data analysis", "pandas", "statistics", "sql analytics", "analyze data", "csv analysis", "dataset"] },
-      { "id": "dataviz", "label": "Charts & dashboards", "queries": ["data visualization", "charts", "d3", "analytics dashboard", "make charts", "graphs plots"] },
-      { "id": "research", "label": "Research & scraping", "queries": ["deep research", "web scraping", "literature review"] },
-      { "id": "ml", "label": "Machine learning", "queries": ["machine learning", "model training", "data pipeline"] }
-    ]
+    "check": "Verify controls, frame performance or model dimensions."
   },
   {
     "id": "marketing",
@@ -136,12 +432,121 @@
       "Professional finish"
     ],
     "subs": [
-      { "id": "seo", "label": "SEO & AI search", "queries": ["seo", "ai search optimization", "keyword research"] },
-      { "id": "social", "label": "Social media", "queries": ["social media content", "instagram", "linkedin post", "twitter", "social post", "tweet thread"] },
-      { "id": "copy", "label": "Copywriting & email", "queries": ["copywriting", "email marketing", "landing page copy", "ad copy", "sales email", "newsletter"] },
-      { "id": "ads", "label": "Ads", "queries": ["ads creative", "paid ads", "google ads", "ads campaign", "facebook ads"] },
-      { "id": "brand", "label": "Brand & images", "queries": ["brand identity", "brand guidelines", "logo design", "image generation"] }
-    ]
+      {
+        "id": "seo",
+        "label": "SEO & AI search",
+        "queries": [
+          "seo",
+          "ai search optimization",
+          "keyword research"
+        ]
+      },
+      {
+        "id": "social",
+        "label": "Social media",
+        "queries": [
+          "social media content",
+          "instagram",
+          "linkedin post",
+          "twitter",
+          "social post",
+          "tweet thread"
+        ]
+      },
+      {
+        "id": "copy",
+        "label": "Copywriting & email",
+        "queries": [
+          "copywriting",
+          "email marketing",
+          "landing page copy",
+          "ad copy",
+          "sales email",
+          "newsletter"
+        ]
+      },
+      {
+        "id": "ads",
+        "label": "Ads",
+        "queries": [
+          "ads creative",
+          "paid ads",
+          "google ads",
+          "ads campaign",
+          "facebook ads"
+        ]
+      },
+      {
+        "id": "brand",
+        "label": "Brand & images",
+        "queries": [
+          "brand identity",
+          "brand guidelines",
+          "logo design",
+          "image generation"
+        ]
+      }
+    ],
+    "check": "Check audience, platform rules, sources and conversion goal."
+  },
+  {
+    "id": "docs",
+    "label": "Documents, Slides & Spreadsheets",
+    "blurb": "Decks, reports, spreadsheets, technical writing.",
+    "deliverable": "the finished document file",
+    "kind": "text",
+    "rubric": [
+      "Clarity",
+      "Structure",
+      "Accuracy and depth",
+      "Formatting",
+      "Professional finish"
+    ],
+    "subs": [
+      {
+        "id": "slides",
+        "label": "Slides & decks",
+        "queries": [
+          "presentation slides",
+          "pptx",
+          "pitch deck",
+          "slide deck",
+          "powerpoint presentation"
+        ]
+      },
+      {
+        "id": "documents",
+        "label": "Reports & PDFs",
+        "queries": [
+          "docx word document",
+          "pdf",
+          "report writing",
+          "word document",
+          "write a report"
+        ]
+      },
+      {
+        "id": "sheets",
+        "label": "Spreadsheets",
+        "queries": [
+          "spreadsheet excel",
+          "xlsx",
+          "excel spreadsheet",
+          "google sheets"
+        ]
+      },
+      {
+        "id": "writing",
+        "label": "Technical writing",
+        "queries": [
+          "technical writing",
+          "documentation",
+          "readme",
+          "copy editing"
+        ]
+      }
+    ],
+    "check": "Open the exported file and reconcile figures with the source."
   },
   {
     "id": "quality",
@@ -157,11 +562,324 @@
       "Professional finish"
     ],
     "subs": [
-      { "id": "testing", "label": "Testing", "queries": ["testing", "playwright e2e", "tdd", "unit test", "write tests", "test coverage"] },
-      { "id": "review", "label": "Review & refactor", "queries": ["code review", "refactor", "clean code", "pull request review", "find bugs"] },
-      { "id": "security", "label": "Security", "queries": ["security audit", "secure coding", "owasp", "security review", "vulnerability"] },
-      { "id": "debugging", "label": "Debugging & performance", "queries": ["debugging", "performance optimization", "observability"] },
-      { "id": "workflow", "label": "Workflow & planning", "queries": ["git workflow", "spec driven development", "architecture decision"] }
-    ]
+      {
+        "id": "testing",
+        "label": "Testing",
+        "queries": [
+          "testing",
+          "playwright e2e",
+          "tdd",
+          "unit test",
+          "write tests",
+          "test coverage"
+        ]
+      },
+      {
+        "id": "review",
+        "label": "Review & refactor",
+        "queries": [
+          "code review",
+          "refactor",
+          "clean code",
+          "pull request review",
+          "find bugs"
+        ]
+      },
+      {
+        "id": "security",
+        "label": "Security",
+        "queries": [
+          "security audit",
+          "secure coding",
+          "owasp",
+          "security review",
+          "vulnerability"
+        ]
+      },
+      {
+        "id": "debugging",
+        "label": "Debugging & performance",
+        "queries": [
+          "debugging",
+          "performance optimization",
+          "observability"
+        ]
+      },
+      {
+        "id": "workflow",
+        "label": "Workflow & planning",
+        "queries": [
+          "git workflow",
+          "spec driven development",
+          "architecture decision"
+        ]
+      },
+      {
+        "id": "token-efficiency",
+        "label": "Token efficiency & compression",
+        "queries": [
+          "reduce tokens",
+          "token compression",
+          "context compression",
+          "concise output",
+          "save tokens"
+        ]
+      }
+    ],
+    "check": "Run the smallest meaningful check and report its result."
+  },
+  {
+    "id": "writing",
+    "label": "Writing & Editorial",
+    "blurb": "Technical writing, Copywriting, Video scripts.",
+    "deliverable": "a polished draft in Markdown",
+    "kind": "text",
+    "rubric": [
+      "Accuracy",
+      "Voice",
+      "Structure",
+      "Clarity",
+      "Audience fit"
+    ],
+    "subs": [
+      {
+        "id": "editorial",
+        "label": "Technical writing",
+        "queries": [
+          "technical writing"
+        ]
+      },
+      {
+        "id": "copy",
+        "label": "Copywriting",
+        "queries": [
+          "copywriting"
+        ]
+      },
+      {
+        "id": "scripts",
+        "label": "Video scripts",
+        "queries": [
+          "video scripts"
+        ]
+      }
+    ],
+    "check": "Check audience, factual claims, voice and call to action."
+  },
+  {
+    "id": "graphics",
+    "label": "Images & Graphic Design",
+    "blurb": "Brand and social graphics, Diagrams.",
+    "deliverable": "an exported graphic and its editable source",
+    "kind": "visual",
+    "rubric": [
+      "Composition",
+      "Typography",
+      "Contrast",
+      "Accuracy",
+      "Export quality"
+    ],
+    "subs": [
+      {
+        "id": "artwork",
+        "label": "Brand and social graphics",
+        "queries": [
+          "brand and social graphics"
+        ]
+      },
+      {
+        "id": "diagram",
+        "label": "Diagrams",
+        "queries": [
+          "diagrams"
+        ]
+      }
+    ],
+    "check": "Check dimensions, text accuracy, rights and export quality."
+  },
+  {
+    "id": "audio",
+    "label": "Audio, Speech & Music",
+    "blurb": "Audio editing, Game audio.",
+    "deliverable": "a playable audio export and a short production note",
+    "kind": "text",
+    "rubric": [
+      "Intelligibility",
+      "Dynamics",
+      "Timing",
+      "Noise control",
+      "Export quality"
+    ],
+    "subs": [
+      {
+        "id": "editing",
+        "label": "Audio editing",
+        "queries": [
+          "audio editing"
+        ]
+      },
+      {
+        "id": "games",
+        "label": "Game audio",
+        "queries": [
+          "game audio"
+        ]
+      }
+    ],
+    "check": "Check duration, clipping, intelligibility and consent for external processing."
+  },
+  {
+    "id": "automation",
+    "label": "Automation & AI Agents",
+    "blurb": "AI agents and tools, Browser automation.",
+    "deliverable": "a runnable automation with a dry-run example and instructions",
+    "kind": "text",
+    "rubric": [
+      "Correctness",
+      "Idempotency",
+      "Failure handling",
+      "Permissions",
+      "Observability"
+    ],
+    "subs": [
+      {
+        "id": "agents",
+        "label": "AI agents and tools",
+        "queries": [
+          "ai agents and tools"
+        ]
+      },
+      {
+        "id": "browser",
+        "label": "Browser automation",
+        "queries": [
+          "browser automation"
+        ]
+      }
+    ],
+    "check": "Test with synthetic data, retries and duplicate events."
+  },
+  {
+    "id": "research",
+    "label": "Research & Learning",
+    "blurb": "Research and sources, Learning.",
+    "deliverable": "a sourced report or lesson with a verification exercise",
+    "kind": "text",
+    "rubric": [
+      "Evidence",
+      "Source quality",
+      "Accuracy",
+      "Structure",
+      "Transfer of learning"
+    ],
+    "subs": [
+      {
+        "id": "sources",
+        "label": "Research and sources",
+        "queries": [
+          "research and sources"
+        ]
+      },
+      {
+        "id": "learning",
+        "label": "Learning",
+        "queries": [
+          "learning"
+        ]
+      }
+    ],
+    "check": "Trace claims to sources or check understanding with a new problem."
+  },
+  {
+    "id": "trading",
+    "label": "Trading & Quantitative Finance",
+    "blurb": "Market research, backtesting, technical analysis, options, crypto, risk and execution.",
+    "deliverable": "a reproducible research report, backtest script or risk analysis using historical or paper data only",
+    "kind": "text",
+    "rubric": [
+      "Data provenance & timestamps",
+      "Lookahead & survivorship bias control",
+      "Realistic costs, slippage & liquidity",
+      "Risk sizing, drawdown & failure limits",
+      "No live execution or financial-advice claims"
+    ],
+    "subs": [
+      {
+        "id": "quant-backtest",
+        "label": "Quant research & backtesting",
+        "queries": [
+          "quantitative trading",
+          "backtesting",
+          "algorithmic trading",
+          "factor model",
+          "vectorbt",
+          "machine learning trading"
+        ]
+      },
+      {
+        "id": "risk-portfolio",
+        "label": "Risk & portfolio management",
+        "queries": [
+          "portfolio optimization",
+          "risk management trading",
+          "position sizing",
+          "value at risk",
+          "drawdown control"
+        ]
+      },
+      {
+        "id": "markets-equity",
+        "label": "Equities, filings & valuation",
+        "queries": [
+          "equity research",
+          "stock analysis",
+          "DCF valuation",
+          "SEC filings",
+          "earnings analysis"
+        ]
+      },
+      {
+        "id": "technical-charts",
+        "label": "Technical analysis & Pine Script",
+        "queries": [
+          "technical analysis",
+          "pine script",
+          "tradingview",
+          "price action",
+          "candlestick chart analysis"
+        ]
+      },
+      {
+        "id": "options-derivatives",
+        "label": "Options & derivatives",
+        "queries": [
+          "options trading",
+          "black scholes greeks",
+          "volatility trading",
+          "futures options"
+        ]
+      },
+      {
+        "id": "crypto-defi",
+        "label": "Crypto & DeFi trading",
+        "queries": [
+          "crypto trading",
+          "defi trading",
+          "perpetual funding rate",
+          "onchain trading"
+        ]
+      },
+      {
+        "id": "execution-brokers",
+        "label": "Execution & broker APIs",
+        "queries": [
+          "order execution",
+          "market microstructure",
+          "broker api trading",
+          "trade journal"
+        ]
+      }
+    ],
+    "check": "Use historical or paper data only; verify timestamps, transaction costs, slippage, position limits, and absence of lookahead or survivorship bias. Never place live orders without explicit approval."
   }
 ]

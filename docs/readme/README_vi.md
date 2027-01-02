@@ -6,12 +6,12 @@
 
 **Một danh mục gọn nhẹ. Chỉ tải khi cần.**
 
-Cung cấp cho mọi tác nhân lập trình MCP 257 kỹ năng chuyên sâu đã qua kiểm duyệt thuộc 8 lĩnh vực — mà không làm đầy ổ đĩa hay phình to ngữ cảnh.<br />
+Cung cấp cho mọi tác nhân lập trình MCP một danh mục kỹ năng chuyên sâu theo yêu cầu thuộc nhiều lĩnh vực — mà không làm đầy ổ đĩa hay phình to ngữ cảnh.<br />
 Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sau đó mới được tải từ một commit GitHub đã ghim vào bộ nhớ đệm cục bộ có giới hạn dung lượng.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Kỹ năng đã kiểm duyệt](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Danh mục theo yêu cầu](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · **Tiếng Việt** · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ gồm 257 kỹ năng đã kiểm duyệt được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Danh mục gọn nhẹ các kỹ năng được tải theo yêu cầu, với tìm kiếm BM25F nhận biết ý định, trình kiểm tra kỹ năng và bộ nhớ đệm LRU có giới hạn." width="1000" />
 
-<sub>257 kỹ năng đã kiểm duyệt trong một danh mục ~397 KB. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
+<sub>Danh mục siêu dữ liệu gọn nhẹ. Tệp chỉ được tải xuống khi tác vụ cần đến và luôn nằm trong giới hạn lưu trữ của bạn.</sub>
 
 </div>
 
@@ -30,12 +30,12 @@ Các kỹ năng luôn ở từ xa cho đến khi tác vụ thực sự cần, sa
 
 Kỹ năng cho tác nhân (agent skill) là một thư mục chứa tệp `SKILL.md` hướng dẫn tác nhân lập trình AI thực hiện tốt một loại công việc cụ thể. Có hơn một triệu kỹ năng công khai trên mạng, và việc cài đặt vài chục kỹ năng sẽ nhanh chóng làm đầy ổ đĩa cũng như gây rối mọi phiên làm việc.
 
-Maze biến điều đó thành một **kho lưu trữ theo yêu cầu**. Công cụ đi kèm một danh mục gọn nhẹ gồm **257 kỹ năng đã được đánh giá** thuộc **8 lĩnh vực**, khớp prompt cục bộ bằng thuật toán tìm kiếm BM25F nhận biết ý định, quét mọi tệp để phát hiện mẫu rủi ro, và chỉ tải kỹ năng từ commit GitHub đã ghim khi tác vụ thực sự cần. Bạn có thể sử dụng qua MCP, prompt hook gốc, CLI hoặc bảng điều khiển cục bộ 4 tab.
+Maze biến điều đó thành một **kho lưu trữ theo yêu cầu**. Công cụ đi kèm một danh mục gọn nhẹ gồm **các kỹ năng đã được đánh giá thuộc nhiều lĩnh vực**, khớp prompt cục bộ bằng thuật toán tìm kiếm BM25F nhận biết ý định, quét mọi tệp để phát hiện mẫu rủi ro, và chỉ tải kỹ năng từ commit GitHub đã ghim khi tác vụ thực sự cần. Bạn có thể sử dụng qua MCP, prompt hook gốc, CLI hoặc bảng điều khiển cục bộ 4 tab.
 
 <a id="get-started"></a>
 ## Bắt đầu
 
-Yêu cầu **Node.js 20 trở lên**.
+Yêu cầu **Node.js 22.12.0 trở lên**.
 
 ### 1. Clone và cài đặt
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Bảng điều khiển chỉ lắng nghe trên `127.0.0.1`, sử dụng mã token bí mật tạo mới mỗi lần khởi động, cho phép bạn duyệt toàn bộ 257 kỹ năng, thử nghiệm prompt trực tiếp, chạy các bản dựng và so sánh kết quả trước/sau.
+Bảng điều khiển chỉ lắng nghe trên `127.0.0.1`, sử dụng mã token bí mật tạo mới mỗi lần khởi động, cho phép bạn duyệt toàn bộ danh mục kỹ năng, thử nghiệm prompt trực tiếp, chạy các bản dựng và so sánh kết quả trước/sau.
 
 ## Trình diễn tính năng
 
 ### Xây dựng từ đầu hoặc nâng cấp repo git có sẵn
 
-<img src="../dashboard-create.png" alt="Tab Xây dựng của Maze hiển thị ô nhập prompt, 8 lĩnh vực kỹ năng, các Gói Khởi Đầu và chế độ Thư mục mới / Nâng cấp repo git." width="800" />
+<img src="../dashboard-create.png" alt="Tab Xây dựng của Maze hiển thị ô nhập prompt, các lĩnh vực kỹ năng, các Gói Khởi Đầu và chế độ Thư mục mới / Nâng cấp repo git." width="800" />
 
-Chọn một lĩnh vực hoặc một trong 6 Gói Khởi Đầu (Starter Packs) tích hợp sẵn, xem trước chính xác các kỹ năng mà Maze sẽ đưa vào, rồi chạy trong một thư mục mới hoặc chạy an toàn bên trong một nhánh `git worktree` tách biệt mà không chạm vào cây làm việc của bạn.
+Chọn một lĩnh vực hoặc một Gói Khởi Đầu (Starter Pack) tích hợp sẵn, xem trước chính xác các kỹ năng mà Maze sẽ đưa vào, rồi chạy trong một thư mục mới hoặc chạy an toàn bên trong một nhánh `git worktree` tách biệt mà không chạm vào cây làm việc của bạn.
 
 ### Chứng minh so sánh mù trước và sau
 
@@ -102,26 +102,14 @@ Xem mọi công cụ AI được phát hiện, đường dẫn cấu hình, tr�
 
 Maze tuân thủ ba nguyên tắc nghiêm ngặt:
 
-1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu (~397 KB cho 257 kỹ năng được ghim tới các commit GitHub chính xác). Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
+1. **Danh mục, không phải cài sẵn.** `catalog/catalog.json` chỉ lưu siêu dữ liệu của các mục được ghim tới các commit GitHub chính xác. Tệp được tải vào `~/.maze/cache` ở lần sử dụng đầu tiên và tự động loại bỏ các mục ít được dùng gần đây nhất khi vượt quá giới hạn lưu trữ (mặc định `200 MB`), trừ những kỹ năng bạn bảo vệ bằng `keep`.
 2. **Kỹ năng chỉ bổ trợ, không bao giờ gò bó.** Maze gợi ý tối đa 5 kỹ năng như tài liệu tham khảo chuyên môn tùy chọn. Yêu cầu của bạn và phán đoán của tác nhân luôn được đặt lên hàng đầu; các prompt không liên quan sẽ không trả về gì.
-3. **Văn bản kỹ năng được xem là không đáng tin cậy.** Maze không bao giờ thực thi tệp kỹ năng. Mỗi lượt tải đều kiểm tra tính hợp lệ của đường dẫn và kích thước, quét các mẫu rủi ro (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), và từ chối cung cấp cho tác nhân những kỹ năng chưa kiểm duyệt bị gắn cờ.
+3. **Văn bản kỹ năng được xem là không đáng tin cậy.** Maze không bao giờ thực thi tệp kỹ năng. Mỗi lượt tải đều kiểm tra tính hợp lệ của đường dẫn và kích thước, quét các mẫu rủi ro (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`), và từ chối cung cấp cho tác nhân những kỹ năng chưa kiểm duyệt bị gắn cờ.
 
 <a id="what-maze-covers"></a>
 ## Phạm vi lĩnh vực của Maze
 
-| Lĩnh vực | ID | Số kỹ năng | Điểm nổi bật |
-|---|---|---:|---|
-| **Video & Hoạt hình** | `video` | 22 | HyperFrames, Remotion, **Sculta** (engine 3D Rust chạy ngầm), FFmpeg, thiết kế chuyển động Lottie, phụ đề & video ngắn |
-| **Trang web & Thiết kế Web** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, khả năng tiếp cận WCAG 2.2, Core Web Vitals |
-| **Ứng dụng & Xây dựng Dự án** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, trình tạo MCP, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D & Trò chơi** | `3d` | 41 | **Sculta**, Three.js & R3F, Godot 4, Unity 6, PixiJS v8, quy trình tài nguyên glTF, build123d CAD |
-| **Tài liệu & Trang trình bày** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, sơ đồ Mermaid, ADR, sổ tay vận hành & viết tài liệu kỹ thuật |
-| **Dữ liệu & Biểu đồ** | `data` | 19 | Độ chặt chẽ thống kê, trực quan hóa dữ liệu matplotlib/plotly, mẫu PyTorch, nghiên cứu chuyên sâu, Search Console & RevOps |
-| **Tiếp thị & Nội dung** | `marketing` | 32 | SEO kỹ thuật & AI SEO, chẩn đoán quảng cáo trả phí, theo dõi chuyển đổi, viết nội dung quảng cáo, luồng mạng xã hội & email |
-| **Chất lượng mã nguồn** | `quality` | 32 | Kiểm toán bảo mật, kiểm thử Playwright & Vitest, TDD, gỡ lỗi có hệ thống, thực hành tốt nhất cho Go & Swift |
-| **Tiết kiệm token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*(Có 6 kỹ năng thuộc cả hai lĩnh vực, tạo nên tổng cộng **257 kỹ năng duy nhất đã qua kiểm duyệt**.)*
+Xem [README.md](../../README.md#what-maze-covers) để biết danh sách lĩnh vực hiện tại, số lượng danh mục, các mục đang tạm giữ chờ xem xét và công cụ tiết kiệm token.
 
 ## Các thành phần đi kèm khác
 

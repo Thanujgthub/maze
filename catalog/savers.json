@@ -1,21 +1,547 @@
 [
-  {"id":"juliusbrussee/caveman/caveman","ref":"95227c7c981aa64e97c2398cb3d704e2612fe4b7","installs":698342,"score":84,"fields":["video","web","app","3d","docs","data","marketing","quality"],"subs":[],"why":"Saves tokens: short replies without filler; code, commands and errors stay exact","saver":{},"flags":[]},
-  {"id":"mattpocock/skills/handoff","ref":"558baad362af1352fb24c7998d758ba15ed8d581","installs":1293666,"score":80,"fields":["video","web","app","3d","docs","data","marketing","quality"],"subs":[],"why":"Saves tokens: a fresh session starts from a short document that links the work instead of copying it","saver":{"pair":false},"flags":[]},
-  {"id":"dietrichgebert/ponytail/ponytail","ref":"c01848810e995f356b91dfcf5d1d24fa8c5dda67","installs":185502,"score":86,"fields":["app","web","quality"],"subs":["app/fullstack","app/backend","web/landing-page","web/product-ui","quality/review"],"why":"Saves tokens: the smallest complete change: less code written, shorter replies, extras named instead of built","saver":{},"flags":[]},
-  {"id":"graphify-labs/graphify/graphify","ref":"1ecd1cd3829bd02332ef0f11e3ea66ded9602560","installs":20425,"score":72,"fields":["app"],"subs":["app/fullstack","app/backend"],"why":"Saves tokens: asks a map of the codebase instead of rereading files; pays off on large projects. With a Gemini key set it sends documents to Google","saver":{"pair":false},"flags":[]},
-  {"id":"callstack/agent-device/agent-device","ref":"9a85f82e575eafd2e9cbe6140af2d4d04d62e383","installs":23811,"score":84,"fields":["app"],"subs":["app/mobile"],"why":"Saves tokens: reads compact phone screens, then only what changed after each action","saver":{"when":["mobile","ios","android","iphone","expo","react native","flutter","simulator","emulator"],"needs":["agent-device"]},"flags":[]},
-  {"id":"bytebase/dbhub/dbhub","ref":"899ef8e385b447f226e77846ecd616493424d7db","installs":2254,"score":75,"fields":["app"],"subs":["app/database"],"why":"Saves tokens: explores a database structure level by level before it runs SQL. Give it a read-only login","saver":{"when":["database","postgres","mysql","mariadb","sqlite","sql","schema","migration"],"needs":["dbhub"]},"flags":[]},
-  {"id":"vercel-labs/agent-browser/agent-browser","ref":"e461e8e92fc8b90d1952259f52b0351045ee6594","installs":2275802,"score":86,"fields":["web"],"subs":["web/product-ui","web/web-quality"],"why":"Saves tokens: compact page snapshots with short element refs instead of full page dumps","saver":{"when":["browser","screenshot","test","audit","login","form","redesign","accessibility","web quality"],"needs":["agent-browser"]},"flags":[]},
-  {"id":"paldom/video-to-skill/video-keyframes","ref":"29aeba5a0d11ad26f20f58d5bea73a8e74453f01","installs":86,"score":66,"fields":["video"],"subs":["video/video-editing"],"why":"Saves tokens: reads a timeline of text, speech and scene changes before it opens any frame","saver":{"when":["footage","clip","recording","edit","trim","cut","screencast","interview"],"needs":["python|python3","ffmpeg","ffprobe"]},"flags":[]},
-  {"id":"browser-use/video-use/video-use","ref":"43cfc566833548093455c9d4a46bd69913b7e552","installs":11336,"score":82,"fields":["video"],"subs":["video/video-editing","video/captions-audio"],"why":"Saves tokens: edits speech-led video from its transcript and looks at frames only at decision points. Uploads the audio to ElevenLabs","saver":{"when":["footage","interview","podcast","talking head"],"needs":["python|python3","ffmpeg"]},"flags":["needs-key"]},
-  {"id":"emiliodominguez/threejs-skills/threejs-model-inspect","ref":"03856a2a49c3b5ad33045117941e9681ce8800e8","installs":351,"score":76,"fields":["3d"],"subs":["3d/web-3d","3d/assets"],"why":"Saves tokens: reports the names, clips, bounds and textures of a glTF model without loading its geometry","saver":{"when":["gltf","glb"],"needs":["node"]},"flags":[]},
-  {"id":"el4cteo/blender-skills/blender-core","ref":"d26a1324ab74b5e1b952b1f7d5e776231d3aae8e","installs":5202,"score":72,"fields":["3d"],"subs":["3d/assets"],"why":"Saves tokens: headless Blender tools answer with short, filterable scene reports","saver":{"when":["blender"],"needs":["blender"]},"flags":[]},
-  {"id":"firecrawl/anydoc/convert-documents-to-markdown","ref":"6feb6c2aedd69b97fa8af112ffeb187dcf79986e","installs":15867,"score":85,"fields":["docs"],"subs":["docs/documents","docs/slides","docs/sheets"],"why":"Saves tokens: turns Office files and PDFs into Markdown in a file, so only the needed parts are read. Its hosted OCR for scanned pages uploads the document","saver":{"pair":false},"flags":[]},
-  {"id":"run-llama/llamaparse-agent-skills/liteparse","ref":"2dcef7c62417bd2ec4671fce4621bb1e8cce48d0","installs":4609,"score":75,"fields":["docs"],"subs":["docs/documents"],"why":"Saves tokens: parses a document once, searches it, then opens only the pages that matter","saver":{"when":["pdf","paper","contract","manual","handbook"],"needs":["lit"]},"flags":[]},
-  {"id":"duckdb/duckdb-skills/query","ref":"44dfbbb414e54187964a2212eae28495f6ae21d9","installs":1954,"score":88,"fields":["data"],"subs":["data/analysis"],"why":"Saves tokens: queries data files with SQL and checks the result size first instead of printing rows","saver":{"when":["csv","parquet","dataset","data","sql","spreadsheet","table","log"],"needs":["duckdb"]},"flags":[]},
-  {"id":"jupyter-ai-contrib/nb-cli/notebook-cli","ref":"14e6f94c73270db6a2d6a28d7eff764b8be99770","installs":310,"score":72,"fields":["data"],"subs":["data/analysis","data/ml"],"why":"Saves tokens: reads single notebook cells without their stored outputs","saver":{"when":["notebook","jupyter","ipynb"],"needs":["nb"]},"flags":[]},
-  {"id":"obsidianmd/obsidian-skills/defuddle","ref":"43d0e1faa2c671b07264cfd5e2406d6f5745eba5","installs":84920,"score":85,"fields":["marketing","data"],"subs":["marketing/seo","marketing/copy","data/research"],"why":"Saves tokens: turns a web page into clean Markdown without menus and ads","saver":{"when":["competitor","website","article","blog","research","seo","page","scrape","source"],"needs":["defuddle"]},"flags":[]},
-  {"id":"coreyhaines31/marketingskills/product-marketing","ref":"52e78c716af775e50b80f72025413872aa0b09b5","installs":127714,"score":74,"fields":["marketing"],"subs":["marketing/copy","marketing/brand"],"why":"Saves tokens: one product file that other marketing skills read instead of asking again","saver":{"pair":false},"flags":[]},
-  {"id":"ast-grep/agent-skill/ast-grep-outline","ref":"eeaf83b410a230308f611dccdb8c701c1c667e20","installs":3397,"score":84,"fields":["quality"],"subs":["quality/review"],"why":"Saves tokens: prints the outline of a file with line numbers, so only the needed range is read","saver":{"when":["codebase","refactor","repo","repository","review","bug","debug","legacy"],"needs":["ast-grep"]},"flags":[]},
-  {"id":"juliusbrussee/caveman/caveman-review","ref":"95227c7c981aa64e97c2398cb3d704e2612fe4b7","installs":473259,"score":72,"fields":["quality"],"subs":["quality/review"],"why":"Saves tokens: one line per review finding; security findings stay in full","saver":{"when":["review","pull request","diff"]},"flags":[]}
+  {
+    "id": "juliusbrussee/caveman/caveman",
+    "ref": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+    "installs": 698342,
+    "score": 84,
+    "fields": [
+      "video",
+      "motion",
+      "web",
+      "app",
+      "deploy",
+      "data",
+      "3d",
+      "marketing",
+      "docs",
+      "quality",
+      "writing",
+      "graphics",
+      "audio",
+      "automation",
+      "research",
+      "trading"
+    ],
+    "subs": [],
+    "why": "Saves tokens: short replies without filler; code, commands and errors stay exact",
+    "saver": {},
+    "flags": []
+  },
+  {
+    "id": "mattpocock/skills/handoff",
+    "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
+    "installs": 1293666,
+    "score": 80,
+    "fields": [
+      "video",
+      "motion",
+      "web",
+      "app",
+      "deploy",
+      "data",
+      "3d",
+      "marketing",
+      "docs",
+      "quality",
+      "writing",
+      "graphics",
+      "audio",
+      "automation",
+      "research",
+      "trading"
+    ],
+    "subs": [],
+    "why": "Saves tokens: a fresh session starts from a short document that links the work instead of copying it",
+    "saver": {
+      "pair": false
+    },
+    "flags": []
+  },
+  {
+    "id": "dietrichgebert/ponytail/ponytail",
+    "ref": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "installs": 185502,
+    "score": 86,
+    "fields": [
+      "app",
+      "web",
+      "quality"
+    ],
+    "subs": [
+      "app/fullstack",
+      "app/backend",
+      "web/landing-page",
+      "web/product-ui",
+      "quality/review"
+    ],
+    "why": "Saves tokens: the smallest complete change: less code written, shorter replies, extras named instead of built",
+    "saver": {},
+    "flags": []
+  },
+  {
+    "id": "graphify-labs/graphify/graphify",
+    "ref": "1ecd1cd3829bd02332ef0f11e3ea66ded9602560",
+    "installs": 20425,
+    "score": 72,
+    "fields": [
+      "app"
+    ],
+    "subs": [
+      "app/fullstack",
+      "app/backend"
+    ],
+    "why": "Saves tokens: asks a map of the codebase instead of rereading files; pays off on large projects. With a Gemini key set it sends documents to Google",
+    "saver": {
+      "pair": false
+    },
+    "flags": []
+  },
+  {
+    "id": "callstack/agent-device/agent-device",
+    "ref": "9a85f82e575eafd2e9cbe6140af2d4d04d62e383",
+    "installs": 23811,
+    "score": 84,
+    "fields": [
+      "app"
+    ],
+    "subs": [
+      "app/mobile"
+    ],
+    "why": "Saves tokens: reads compact phone screens, then only what changed after each action",
+    "saver": {
+      "when": [
+        "mobile",
+        "ios",
+        "android",
+        "iphone",
+        "expo",
+        "react native",
+        "flutter",
+        "simulator",
+        "emulator"
+      ],
+      "needs": [
+        "agent-device"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "bytebase/dbhub/dbhub",
+    "ref": "899ef8e385b447f226e77846ecd616493424d7db",
+    "installs": 2254,
+    "score": 75,
+    "fields": [
+      "app"
+    ],
+    "subs": [
+      "app/database"
+    ],
+    "why": "Saves tokens: explores a database structure level by level before it runs SQL. Give it a read-only login",
+    "saver": {
+      "when": [
+        "database",
+        "postgres",
+        "mysql",
+        "mariadb",
+        "sqlite",
+        "sql",
+        "schema",
+        "migration"
+      ],
+      "needs": [
+        "dbhub"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "vercel-labs/agent-browser/agent-browser",
+    "ref": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+    "installs": 2275802,
+    "score": 86,
+    "fields": [
+      "web"
+    ],
+    "subs": [
+      "web/product-ui",
+      "web/web-quality"
+    ],
+    "why": "Saves tokens: compact page snapshots with short element refs instead of full page dumps",
+    "saver": {
+      "when": [
+        "browser",
+        "screenshot",
+        "test",
+        "audit",
+        "login",
+        "form",
+        "redesign",
+        "accessibility",
+        "web quality"
+      ],
+      "needs": [
+        "agent-browser"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "paldom/video-to-skill/video-keyframes",
+    "ref": "29aeba5a0d11ad26f20f58d5bea73a8e74453f01",
+    "installs": 86,
+    "score": 66,
+    "fields": [
+      "video"
+    ],
+    "subs": [
+      "video/video-editing"
+    ],
+    "why": "Saves tokens: reads a timeline of text, speech and scene changes before it opens any frame",
+    "saver": {
+      "when": [
+        "footage",
+        "clip",
+        "recording",
+        "edit",
+        "trim",
+        "cut",
+        "screencast",
+        "interview"
+      ],
+      "needs": [
+        "python|python3",
+        "ffmpeg",
+        "ffprobe"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "browser-use/video-use/video-use",
+    "ref": "43cfc566833548093455c9d4a46bd69913b7e552",
+    "installs": 11336,
+    "score": 82,
+    "fields": [
+      "video"
+    ],
+    "subs": [
+      "video/video-editing",
+      "video/captions-audio"
+    ],
+    "why": "Saves tokens: edits speech-led video from its transcript and looks at frames only at decision points. Uploads the audio to ElevenLabs",
+    "saver": {
+      "when": [
+        "footage",
+        "interview",
+        "podcast",
+        "talking head"
+      ],
+      "needs": [
+        "python|python3",
+        "ffmpeg"
+      ]
+    },
+    "flags": [
+      "needs-key"
+    ]
+  },
+  {
+    "id": "emiliodominguez/threejs-skills/threejs-model-inspect",
+    "ref": "03856a2a49c3b5ad33045117941e9681ce8800e8",
+    "installs": 351,
+    "score": 76,
+    "fields": [
+      "3d"
+    ],
+    "subs": [
+      "3d/web-3d",
+      "3d/assets"
+    ],
+    "why": "Saves tokens: reports the names, clips, bounds and textures of a glTF model without loading its geometry",
+    "saver": {
+      "when": [
+        "gltf",
+        "glb"
+      ],
+      "needs": [
+        "node"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "el4cteo/blender-skills/blender-core",
+    "ref": "d26a1324ab74b5e1b952b1f7d5e776231d3aae8e",
+    "installs": 5202,
+    "score": 72,
+    "fields": [
+      "3d"
+    ],
+    "subs": [
+      "3d/assets"
+    ],
+    "why": "Saves tokens: headless Blender tools answer with short, filterable scene reports",
+    "saver": {
+      "when": [
+        "blender"
+      ],
+      "needs": [
+        "blender"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "firecrawl/anydoc/convert-documents-to-markdown",
+    "ref": "6feb6c2aedd69b97fa8af112ffeb187dcf79986e",
+    "installs": 15867,
+    "score": 85,
+    "fields": [
+      "docs"
+    ],
+    "subs": [
+      "docs/documents",
+      "docs/slides",
+      "docs/sheets"
+    ],
+    "why": "Saves tokens: turns Office files and PDFs into Markdown in a file, so only the needed parts are read. Its hosted OCR for scanned pages uploads the document",
+    "saver": {
+      "pair": false
+    },
+    "flags": []
+  },
+  {
+    "id": "run-llama/llamaparse-agent-skills/liteparse",
+    "ref": "2dcef7c62417bd2ec4671fce4621bb1e8cce48d0",
+    "installs": 4609,
+    "score": 75,
+    "fields": [
+      "docs"
+    ],
+    "subs": [
+      "docs/documents"
+    ],
+    "why": "Saves tokens: parses a document once, searches it, then opens only the pages that matter",
+    "saver": {
+      "when": [
+        "pdf",
+        "paper",
+        "contract",
+        "manual",
+        "handbook"
+      ],
+      "needs": [
+        "lit"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "duckdb/duckdb-skills/query",
+    "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+    "installs": 1954,
+    "score": 88,
+    "fields": [
+      "data"
+    ],
+    "subs": [
+      "data/analysis"
+    ],
+    "why": "Saves tokens: queries data files with SQL and checks the result size first instead of printing rows",
+    "saver": {
+      "when": [
+        "csv",
+        "parquet",
+        "dataset",
+        "data",
+        "sql",
+        "spreadsheet",
+        "table",
+        "log"
+      ],
+      "needs": [
+        "duckdb"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "jupyter-ai-contrib/nb-cli/notebook-cli",
+    "ref": "14e6f94c73270db6a2d6a28d7eff764b8be99770",
+    "installs": 310,
+    "score": 72,
+    "fields": [
+      "data"
+    ],
+    "subs": [
+      "data/analysis",
+      "data/ml"
+    ],
+    "why": "Saves tokens: reads single notebook cells without their stored outputs",
+    "saver": {
+      "when": [
+        "notebook",
+        "jupyter",
+        "ipynb"
+      ],
+      "needs": [
+        "nb"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "obsidianmd/obsidian-skills/defuddle",
+    "ref": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+    "installs": 84920,
+    "score": 85,
+    "fields": [
+      "marketing",
+      "data"
+    ],
+    "subs": [
+      "marketing/seo",
+      "marketing/copy",
+      "data/research"
+    ],
+    "why": "Saves tokens: turns a web page into clean Markdown without menus and ads",
+    "saver": {
+      "when": [
+        "competitor",
+        "website",
+        "article",
+        "blog",
+        "research",
+        "seo",
+        "page",
+        "scrape",
+        "source"
+      ],
+      "needs": [
+        "defuddle"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "coreyhaines31/marketingskills/product-marketing",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
+    "installs": 127714,
+    "score": 74,
+    "fields": [
+      "marketing"
+    ],
+    "subs": [
+      "marketing/copy",
+      "marketing/brand"
+    ],
+    "why": "Saves tokens: one product file that other marketing skills read instead of asking again",
+    "saver": {
+      "pair": false
+    },
+    "flags": []
+  },
+  {
+    "id": "ast-grep/agent-skill/ast-grep-outline",
+    "ref": "eeaf83b410a230308f611dccdb8c701c1c667e20",
+    "installs": 3397,
+    "score": 84,
+    "fields": [
+      "quality"
+    ],
+    "subs": [
+      "quality/review"
+    ],
+    "why": "Saves tokens: prints the outline of a file with line numbers, so only the needed range is read",
+    "saver": {
+      "when": [
+        "codebase",
+        "refactor",
+        "repo",
+        "repository",
+        "review",
+        "bug",
+        "debug",
+        "legacy"
+      ],
+      "needs": [
+        "ast-grep"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "juliusbrussee/caveman/caveman-review",
+    "ref": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+    "installs": 473259,
+    "score": 72,
+    "fields": [
+      "quality"
+    ],
+    "subs": [
+      "quality/review"
+    ],
+    "why": "Saves tokens: one line per review finding; security findings stay in full",
+    "saver": {
+      "when": [
+        "review",
+        "pull request",
+        "diff"
+      ]
+    },
+    "flags": []
+  },
+  {
+    "id": "roman-ryzenadvanced/headroom-skill/headroom",
+    "ref": "118466d7737ebc42806c331e44bd251b5222d59b",
+    "installs": 10000,
+    "score": 80,
+    "fields": [
+      "quality",
+      "app",
+      "automation"
+    ],
+    "subs": [
+      "quality/token-efficiency",
+      "quality/workflow"
+    ],
+    "why": "Saves tokens: compresses large JSON payloads, build logs, grep output, and diffs in-context without a proxy",
+    "saver": {},
+    "flags": []
+  },
+  {
+    "id": "juliusbrussee/caveman/caveman-compress",
+    "ref": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+    "installs": 12000,
+    "score": 78,
+    "fields": [
+      "quality",
+      "docs",
+      "automation"
+    ],
+    "subs": [
+      "quality/token-efficiency",
+      "docs/writing"
+    ],
+    "why": "Saves tokens: compresses CLAUDE.md, AGENTS.md, and memory files into terse form while keeping a backup",
+    "saver": {},
+    "flags": []
+  },
+  {
+    "id": "juliusbrussee/caveman/caveman-commit",
+    "ref": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+    "installs": 10000,
+    "score": 76,
+    "fields": [
+      "quality"
+    ],
+    "subs": [
+      "quality/token-efficiency",
+      "quality/workflow"
+    ],
+    "why": "Saves tokens: writes Conventional Commits messages compressed to intent only",
+    "saver": {},
+    "flags": []
+  }
 ]

@@ -37,10 +37,12 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "setup": "node bin/maze.js init && node bin/maze.js doctor",
+    "ui": "node bin/maze.js ui"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

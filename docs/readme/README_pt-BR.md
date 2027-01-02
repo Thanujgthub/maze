@@ -6,12 +6,12 @@
 
 **Um catálogo minúsculo. Carregado sob demanda.**
 
-Dê a qualquer agente de programação MCP 257 skills especializados e verificados em 8 áreas — sem lotar seu disco nem inflar o contexto.<br />
+Dê a qualquer agente de programação MCP um catálogo sob demanda de skills especializados em múltiplas áreas — sem lotar seu disco nem inflar o contexto.<br />
 Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo então baixados de um commit fixado no GitHub para um cache local limitado.
 
 [![Estrelas no GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Skills verificados](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Catálogo sob demanda](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · **Português (Brasil)** · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Um catálogo minúsculo com 257 skills verificados carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Um catálogo compacto de skills carregados sob demanda, com busca BM25F sensível à intenção, Skill Inspector e cache LRU limitado." width="1000" />
 
-<sub>257 skills verificados em um catálogo de ~397 KB. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
+<sub>Um catálogo compacto apenas com metadados. Os arquivos só são baixados quando uma tarefa exige e permanecem dentro do seu limite de armazenamento.</sub>
 
 </div>
 
@@ -30,12 +30,12 @@ Os skills permanecem remotos até que uma tarefa realmente precise deles, sendo 
 
 Um skill de agente é uma pasta com um arquivo `SKILL.md` que ensina a um agente de programação de IA como executar bem um tipo específico de trabalho. Existem mais de um milhão de skills públicos online, e instalar dezenas deles enche seu disco e polui cada sessão.
 
-O Maze transforma isso em um **inventário sob demanda**. Ele traz um catálogo compacto de **257 skills revisados** em **8 áreas**, faz a correspondência dos prompts localmente com busca BM25F sensível à intenção, verifica cada arquivo em busca de padrões de risco e baixa um skill do seu commit fixado no GitHub apenas quando uma tarefa realmente precisa dele. Use via MCP, hooks nativos de prompt, CLI ou pelo painel local de 4 abas.
+O Maze transforma isso em um **inventário sob demanda**. Ele traz um catálogo compacto de **skills revisados em múltiplas áreas**, faz a correspondência dos prompts localmente com busca BM25F sensível à intenção, verifica cada arquivo em busca de padrões de risco e baixa um skill do seu commit fixado no GitHub apenas quando uma tarefa realmente precisa dele. Use via MCP, hooks nativos de prompt, CLI ou pelo painel local de 4 abas.
 
 <a id="get-started"></a>
 ## Primeiros passos
 
-Requer **Node.js 20 ou superior**.
+Requer **Node.js 22.12.0 ou superior**.
 
 ### 1. Clonar e instalar
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-O painel escuta apenas em `127.0.0.1`, usa um token secreto por inicialização e permite navegar por todos os 257 skills, testar prompts ao vivo, iniciar builds e comparar resultados de antes e depois.
+O painel escuta apenas em `127.0.0.1`, usa um token secreto por inicialização e permite navegar por todo o catálogo de skills, testar prompts ao vivo, iniciar builds e comparar resultados de antes e depois.
 
 ## Demonstrações
 
 ### Criar do zero ou aprimorar um repositório git existente
 
-<img src="../dashboard-create.png" alt="Aba Build do Maze mostrando a caixa de prompt, 8 áreas de skills, Starter Packs e os modos Nova pasta / Aprimorar repo git." width="800" />
+<img src="../dashboard-create.png" alt="Aba Build do Maze mostrando a caixa de prompt, áreas de skills, Starter Packs e os modos Nova pasta / Aprimorar repo git." width="800" />
 
-Escolha uma área ou um dos 6 Starter Packs integrados, visualize exatamente quais skills o Maze trará e execute em uma pasta nova ou com segurança dentro de uma branch isolada de `git worktree` sem tocar na sua árvore de trabalho.
+Escolha uma área ou um dos Starter Packs integrados, visualize exatamente quais skills o Maze trará e execute em uma pasta nova ou com segurança dentro de uma branch isolada de `git worktree` sem tocar na sua árvore de trabalho.
 
 ### Prova cega de antes e depois
 
@@ -102,26 +102,14 @@ Veja todas as ferramentas de IA detectadas, seus caminhos de configuração, o s
 
 O Maze segue três regras rígidas:
 
-1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados (~397 KB para 257 skills fixados em commits exatos do GitHub). Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
+1. **Inventário, não instalação.** `catalog/catalog.json` armazena apenas metadados de entradas fixadas em commits exatos do GitHub. Os arquivos são baixados para `~/.maze/cache` no primeiro uso e removidos automaticamente pela ordem de menos usados recentemente quando ultrapassam seu limite de armazenamento (`200 MB` por padrão), exceto os skills protegidos com `keep`.
 2. **Skills adicionam, nunca restringem.** O Maze apresenta no máximo 5 skills como referências especializadas opcionais. Sua solicitação e o julgamento do agente vêm sempre em primeiro lugar; prompts sem relação não retornam nada.
-3. **Texto de skill não é confiável.** O Maze nunca executa arquivos de skills. Cada download valida caminhos e tamanhos, verifica padrões de risco (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) e recusa entregar aos agentes skills sinalizados não verificados.
+3. **Texto de skill não é confiável.** O Maze nunca executa arquivos de skills. Cada download valida caminhos e tamanhos, verifica padrões de risco (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`) e recusa entregar aos agentes skills sinalizados não verificados.
 
 <a id="what-maze-covers"></a>
 ## O que o Maze cobre
 
-| Área | ID | Skills | Destaques |
-|---|---|---:|---|
-| **Vídeo e Animação** | `video` | 22 | HyperFrames, Remotion, **Sculta** (motor 3D headless em Rust), FFmpeg, motion design em Lottie, legendas e shorts |
-| **Sites e Web Design** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, acessibilidade WCAG 2.2, Core Web Vitals |
-| **Apps e Construção de Projetos** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, construtor MCP, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D e Jogos** | `3d` | 41 | **Sculta**, Three.js e R3F, Godot 4, Unity 6, PixiJS v8, pipelines de assets glTF, CAD com build123d |
-| **Documentos e Slides** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, diagramas Mermaid, ADRs, runbooks e escrita técnica |
-| **Dados e Gráficos** | `data` | 19 | Rigor estatístico, visualização com matplotlib/plotly, padrões PyTorch, pesquisa aprofundada, Search Console e RevOps |
-| **Marketing e Conteúdo** | `marketing` | 32 | SEO técnico e de IA, diagnóstico de anúncios pagos, rastreamento de conversões, copywriting, fluxos sociais e de e-mail |
-| **Qualidade de Código** | `quality` | 32 | Auditorias de segurança, testes com Playwright e Vitest, TDD, depuração sistemática, boas práticas de Go e Swift |
-| **Economia de tokens** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*(6 skills abrangem duas áreas, totalizando **257 skills únicos verificados**.)*
+Consulte [README.md](../../README.md#what-maze-covers) para ver a lista atual de áreas, contagens do catálogo, entradas retidas para revisão e economizadores de tokens.
 
 ## Também incluído
 

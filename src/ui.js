@@ -16,7 +16,7 @@ import { syncProject } from './services/sync.js';
 const UI_DIR = new URL('../ui/', import.meta.url);
 const ICON_FILE = new URL('../assets/icon.svg', import.meta.url);
 const MAX_BODY = 64 * 1024;
-const IMAGES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const IMAGES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.bmp': 'image/bmp', '.avif': 'image/avif', '.svg': 'image/svg+xml' };
 const STATIC_FILES = new Map([
   ['/style.css', { path: new URL('style.css', UI_DIR), type: 'text/css; charset=utf-8' }],
   ['/app.js', { path: new URL('app.js', UI_DIR), type: 'application/javascript; charset=utf-8' }],
@@ -71,7 +71,7 @@ function skills() {
   const listed = core.loadCatalog().skills.map((s) => {
     const local = cached.get(s.id);
     cached.delete(s.id);
-    return row(s, local, true);
+    return row(s, local, !s.flags?.includes('review-required'));
   });
   return [...listed, ...[...cached.values()].map((s) => row(s, s, false))];
 }
@@ -97,7 +97,7 @@ async function readBody(req) {
   return body;
 }
 
-function checkDir(dir, mode = 'new') {
+function checkDir(dir, mode, run) {
   need(typeof dir === 'string' && isAbsolute(dir), 'The folder must be a full path, for example one inside your home folder.');
   if (process.platform === 'win32') {
     need(/^[a-z]:[\\/]/i.test(dir) || dir.startsWith('\\\\'), 'On Windows, include the drive letter (for example C:\\projects\\my-app).');
@@ -123,8 +123,7 @@ function checkDir(dir, mode = 'new') {
   }
   need(st.isDirectory(), 'That path is a file, not a folder.');
   const entries = readdirSync(dir);
-  const nonMaze = entries.filter((e) => e.toLowerCase() !== '.maze');
-  need(!nonMaze.length, 'That folder already has files in it. Choose a new or empty folder.');
+  need(!entries.length || run.canRetryBuild?.(dir, entries), 'That folder already has files in it. Choose a new or empty folder.');
 }
 
 function openLocalPath(target) {
@@ -230,6 +229,7 @@ export function createServer({ run, defaultDirOverride } = {}) {
     if (req.method === 'POST') {
       const body = await readBody(req);
       if (route === 'POST /api/use') {
+        need(body.unvetted === true || !core.getSkill(body.id)?.flags?.includes('review-required'), 'Held for safety review. Inspect this skill before manual use.');
         const loaded = await core.use(body.id, { allowUnvetted: body.unvetted === true }).catch((error) => {
           throw new Refused(400, error.message);
         });
@@ -293,7 +293,8 @@ export function createServer({ run, defaultDirOverride } = {}) {
       }
       if (req.method === 'POST' && /^\/api\/job\/[\w-]+\/cancel$/.test(url.pathname)) {
         const id = url.pathname.split('/')[3];
-        const ok = typeof run.cancelJob === 'function' ? await run.cancelJob(id) : false;
+        const cancel = run.requestJobCancellation ?? run.cancelJob;
+        const ok = await cancel?.(id);
         need(ok, 'job is not running', 404);
         return { cancelled: true };
       }
@@ -317,13 +318,17 @@ export function createServer({ run, defaultDirOverride } = {}) {
         need(Array.isArray(subs) && subs.every((s) => chosen.subs.some((x) => x.id === s)), 'Those narrower choices do not belong to the field.');
         need((await run.detectAgents()).includes(agent), 'Choose an agent that is installed on this computer.');
         need(mode === 'new' || mode === 'enhance', 'mode must be new or enhance');
-        checkDir(dir, mode);
+        checkDir(dir, mode, run);
         const folderKey = normKey(dir);
         const earlier = building.get(folderKey);
         need(!earlier || (await run.getJob(earlier))?.status !== 'running', 'A build is already running in that folder.');
         const payload = { topic, field, subs, dir: resolve(dir), agent, compare: mode === 'new' && compare === true };
         if (mode !== 'new') payload.mode = mode;
-        if (Array.isArray(skillIds)) payload.skillIds = skillIds.slice(0, 5);
+        if (skillIds !== undefined) {
+          need(Array.isArray(skillIds), 'skillIds must be an array.');
+          need(skillIds.length <= 5, 'Choose up to 5 skills for a build.');
+          payload.skillIds = skillIds;
+        }
         const jobId = await run.startJob(payload);
         building.set(folderKey, jobId);
         return { jobId };
@@ -387,7 +392,7 @@ function openBrowser(url) {
   spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 }
 
-export async function main(argv) {
+export function parseDashboardArgs(argv) {
   const { values } = parseArgs({
     args: argv,
     options: { port: { type: 'string', default: '0' }, 'no-open': { type: 'boolean' } },
@@ -395,6 +400,11 @@ export async function main(argv) {
   if (values.port === '' || !/^\d+$/.test(values.port)) throw new Error(`bad port: ${values.port}`);
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`bad port: ${values.port}`);
+  return { port, open: !values['no-open'] };
+}
+
+export async function main(argv) {
+  const { port, open } = parseDashboardArgs(argv);
   let run;
   try {
     run = await import('./run.js');
@@ -414,6 +424,6 @@ export async function main(argv) {
   await listen(server, port);
   const url = `http://127.0.0.1:${server.address().port}/`;
   console.log(`Maze dashboard: ${url}`);
-  if (!values['no-open']) openBrowser(url);
+  if (open) openBrowser(url);
   return server;
 }

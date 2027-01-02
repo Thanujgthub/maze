@@ -6,7 +6,7 @@ import { basename, join, resolve } from 'node:path';
 import { BUILTIN_PACKS } from '../domain/packs.js';
 import { RISKS, scan } from '../domain/scanner.js';
 import { frontmatterField, resolveRemote } from '../infra/network.js';
-import { checkFileListCollisions, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, renameWithRetry, validId, withLockSync, writeJson } from '../infra/storage.js';
+import { checkFileListCollisions, home, MAX_FILES, MAX_SKILL_BYTES, META, readJson, publishDirectory, validId, withLockSync, writeJson } from '../infra/storage.js';
 
 const customFile = () => join(home(), 'custom.json');
 const packsFile = () => join(home(), 'packs.json');
@@ -159,12 +159,12 @@ export async function addSkill(source, { allowFlagged = false, field = 'app', do
           },
         });
         writeJson(join(staged, META), { id, name, ref: entry.ref, size: totalBytes, vetted: true, pinned: true, custom: true, flags, fetchedAt: entry.addedAt, lastUsed: entry.addedAt });
-        rmSync(dest, { recursive: true, force: true });
-        renameWithRetry(staged, dest);
+        publishDirectory(staged, dest, () => {
+          writeJson(customFile(), [...all.filter((s) => s.id !== id), entry]);
+        });
       } finally {
         rmSync(staged, { recursive: true, force: true });
       }
-      writeJson(customFile(), [...all.filter((s) => s.id !== id), entry]);
     });
     return entry;
   }
@@ -206,12 +206,10 @@ export function removeCustomSkill(id) {
     const next = all.filter((s) => s.id !== id);
     if (next.length !== all.length) {
       writeJson(customFile(), next);
+      if (id.startsWith('local/custom/')) rmSync(customSkillDir(id), { recursive: true, force: true });
       removed = true;
     }
   });
-  if (removed && id.startsWith('local/custom/')) {
-    rmSync(customSkillDir(id), { recursive: true, force: true });
-  }
   return removed;
 }
 
@@ -233,6 +231,7 @@ export function savePack(pack) {
   if (!pack.title?.trim()) throw new Error('pack title is required');
   const members = Array.isArray(pack.members) ? [...new Set(pack.members.filter(validId))] : [];
   if (!members.length) throw new Error('pack must include at least one valid skill id');
+  if (members.length > 12) throw new Error('a pack can contain at most 12 skills');
   const record = {
     schemaVersion: 1,
     id,
@@ -240,7 +239,7 @@ export function savePack(pack) {
     description: String(pack.description || '').trim().slice(0, 300),
     field: String(pack.field || 'app'),
     subs: Array.isArray(pack.subs) ? pack.subs.map(String) : [],
-    members: members.slice(0, 12),
+    members,
     steps: Array.isArray(pack.steps)
       ? pack.steps.filter((s) => s && s.title && validId(s.skill)).map((s, i) => ({ id: String(s.id || `step-${i + 1}`), title: String(s.title), skill: s.skill }))
       : [],

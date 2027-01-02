@@ -1,6 +1,6 @@
 // Data-driven universal agent & IDE adapter table (12+ tools), JSON patching & safe launcher detection.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -401,7 +401,7 @@ function runCli(binPath, args) {
 function hasCodexMcp(file) {
   if (!existsSync(file)) return false;
   try {
-    return /\[mcp_servers\.maze\]/i.test(readFileSync(file, 'utf8'));
+    return /^[ \t]*\[\s*(?:mcp_servers|"mcp_servers"|'mcp_servers')\s*\.\s*(?:maze|"maze"|'maze')\s*\][ \t]*(?:#.*)?$/m.test(readFileSync(file, 'utf8'));
   } catch {
     return false;
   }
@@ -431,7 +431,32 @@ export function agentStatus(adapter) {
   };
 }
 
-export function configureAgent(adapter, add, { useAbsoluteNode } = {}) {
+export function configureAgent(adapter, add, opts) {
+  if (!add || (adapter.kind !== 'cli' && !adapter.hookFile)) return applyConnection(adapter, add, opts);
+
+  // The permanent backup can predate subsequent edits. Recover this attempt only.
+  const file = resolveTarget(adapter.mcpFile);
+  const before = existsSync(file) ? readFileSync(file) : null;
+  const mode = before === null ? 0o600 : statSync(file).mode;
+  try {
+    return applyConnection(adapter, add, opts);
+  } catch (error) {
+    try {
+      if (before === null) {
+        if (existsSync(file)) unlinkSync(file);
+      } else if (!existsSync(file) || !before.equals(readFileSync(file))) {
+        const tmp = `${file}.${process.pid}.restore`;
+        writeFileSync(tmp, before, { mode, flag: 'wx' });
+        renameWithRetry(tmp, file);
+      }
+    } catch (restoreError) {
+      throw new Error(`${error.message}; failed to restore ${file}: ${restoreError.message}`, { cause: error });
+    }
+    throw error;
+  }
+}
+
+function applyConnection(adapter, add, { useAbsoluteNode } = {}) {
   const ephemeral = isEphemeralPath(BIN);
   const messages = [];
   const scope = { claude: ['--scope', 'user'], codex: [] };

@@ -68,11 +68,12 @@ test('a saver is paired by the words of the task, and only when it may be used',
   assert.equal(pick('turn this codebase into a graph', 'app'), 'ponytail', 'graphify is never brought unasked');
 });
 
-test('a build gets four task skills and one saver among its first five', () => {
+test('a build gets up to four available specialists and one saver among its first five', () => {
   for (const f of loadCatalog().fields) {
     const five = candidates('make something new', f.id).slice(0, 5);
     assert.equal(five.filter((s) => s.saver).length, 1, f.id);
-    assert.equal(five.length, 5, f.id);
+    const available = candidates('make something new', f.id).filter(s => !s.saver);
+    assert.equal(five.length, Math.min(4, available.length) + 1, f.id);
   }
 });
 

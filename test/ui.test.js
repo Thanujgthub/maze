@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { canRetryBuild } from '../src/run.js';
 import { createServer } from '../src/ui.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'maze-ui-'));
@@ -33,6 +34,7 @@ symlinkSync(join(tmp, 'secret'), join(jobDir, 'link'), 'junction');
 
 const started = [];
 const run = {
+  canRetryBuild,
   detectAgents: () => ['claude'],
   startJob: (opts) => String(started.push(opts)),
   getJob: (id) => (started[id - 1] ? { id, status: 'done', log: 'ok', result: { dir: jobDir }, error: null } : undefined),
@@ -92,7 +94,7 @@ test('requests from elsewhere get 403', async () => {
 
 test('state shape', async () => {
   const { data } = await get('/api/state');
-  assert.equal(data.fields.length, 8);
+  assert.equal(data.fields.length, 16);
   assert.deepEqual(data.agents, ['claude']);
   assert.ok(data.defaultDir.endsWith('maze-projects'));
   assert.equal(data.usage.count, 2);
@@ -110,7 +112,13 @@ test('POST takes only small JSON', async () => {
 
 test('build validation, then a job that reaches done', async () => {
   const good = { topic: 'a video', field: 'video', subs: ['shorts'], dir: join(tmp, 'new'), agent: 'claude', compare: true };
-  const bad = [{ topic: ' ' }, { topic: 'x'.repeat(2001) }, { field: 'nope' }, { subs: ['seo'] }, { agent: 'codex' }, { dir: jobDir }, { dir: 'relative/path' }, { dir: process.env.MAZE_CATALOG }];
+  const unowned = join(tmp, 'unowned');
+  const standalone = join(tmp, 'standalone');
+  mkdirSync(join(unowned, '.maze'), { recursive: true });
+  writeFileSync(join(unowned, '.maze', 'notes'), 'keep');
+  mkdirSync(standalone);
+  writeFileSync(join(standalone, '.maze'), 'keep');
+  const bad = [{ dir: unowned }, { dir: standalone }, { topic: ' ' }, { topic: 'x'.repeat(2001) }, { field: 'nope' }, { subs: ['seo'] }, { agent: 'codex' }, { dir: jobDir }, { dir: 'relative/path' }, { dir: process.env.MAZE_CATALOG }];
   for (const change of bad) {
     const res = await post('/api/build', { ...good, ...change });
     assert.equal(res.status, 400, JSON.stringify(change));
@@ -165,4 +173,64 @@ test('build forwards explicit empty skillIds array', async () => {
   assert.equal(res.status, 200);
   assert.equal(started.length, before + 1);
   assert.deepEqual(started[before].skillIds, []);
+});
+
+test('build rejects explicit skillIds over five instead of slicing', async () => {
+  const before = started.length;
+  const base = { topic: 'many skills video', field: 'video', subs: ['shorts'], agent: 'claude', compare: false };
+  const over = await post('/api/build', { ...base, dir: join(tmp, 'new-over-skills'), skillIds: ['a/b/1', 'a/b/2', 'a/b/3', 'a/b/4', 'a/b/5', 'a/b/6'] });
+  assert.equal(over.status, 400);
+  assert.match(over.data.error, /5/);
+  assert.equal(started.length, before);
+
+  const nonArray = await post('/api/build', { ...base, dir: join(tmp, 'new-bad-skills'), skillIds: 'a/b/1' });
+  assert.equal(nonArray.status, 400);
+  assert.equal(started.length, before);
+
+  const exactFive = ['a/b/1', 'a/b/2', 'a/b/3', 'a/b/4', 'a/b/5'];
+  const ok = await post('/api/build', { ...base, dir: join(tmp, 'new-five-skills'), skillIds: exactFive });
+  assert.equal(ok.status, 200);
+  assert.equal(started.length, before + 1);
+  assert.deepEqual(started[before].skillIds, exactFive);
+});
+
+test('file route serves BMP and AVIF inline with image MIME types', async () => {
+  writeFileSync(join(jobDir, 'preview.bmp'), 'BM');
+  writeFileSync(join(jobDir, 'preview.avif'), 'avif');
+  const file = (path) => send(`/api/file?${new URLSearchParams({ job: '1', path, t: token })}`);
+
+  const bmp = await file('preview.bmp');
+  assert.equal(bmp.status, 200);
+  assert.equal(bmp.headers['content-type'], 'image/bmp');
+  assert.match(bmp.headers['content-disposition'], /^inline;/);
+
+  const avif = await file('preview.avif');
+  assert.equal(avif.status, 200);
+  assert.equal(avif.headers['content-type'], 'image/avif');
+  assert.match(avif.headers['content-disposition'], /^inline;/);
+});
+
+test('dashboard routes cancellation to the job owner', async () => {
+  run.requestJobCancellation = async id => id === 'remote';
+  try {
+    assert.equal((await post('/api/job/remote/cancel', {})).data.cancelled, true);
+  } finally {
+    delete run.requestJobCancellation;
+  }
+});
+
+test('POST /api/use refuses review-required skills unless unvetted is true', async () => {
+  const heldId = 'owner/repo/held';
+  const prev = JSON.parse(readFileSync(process.env.MAZE_CATALOG, 'utf8'));
+  writeFileSync(process.env.MAZE_CATALOG, JSON.stringify({
+    ...prev,
+    skills: [
+      ...prev.skills,
+      { id: heldId, name: 'held', fields: ['video'], subs: ['video/shorts'], repo: 'owner/repo', ref: 'a'.repeat(40), path: '', files: [{ path: 'SKILL.md', size: 4 }], size: 4, score: 50, flags: ['review-required'] },
+    ],
+  }));
+  const res = await post('/api/use', { id: heldId });
+  assert.equal(res.status, 400);
+  assert.match(res.data.error, /Held for safety review/);
+  writeFileSync(process.env.MAZE_CATALOG, JSON.stringify(prev));
 });

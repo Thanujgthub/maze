@@ -1,7 +1,7 @@
 // Safe before/after report generator (HTML, JSON, and optional PNG via headless browser).
 // Never passes Office/binary files or untrusted remote URLs from MCP into Chromium.
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, resolve } from 'node:path';
@@ -17,7 +17,7 @@ const DOC_BINARY = /\.(pptx?|docx?|xlsx?|pdf|zip|blend|fbx|glb|gltf)$/i;
 
 export function findBrowser() {
   const env = process.env.MAZE_BROWSER;
-  if (env) return existsSync(env) ? env : null;
+  if (env) return statSync(env, { throwIfNoEntry: false })?.isFile() ? env : null;
   let paths;
   if (process.platform === 'win32') {
     const roots = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
@@ -37,7 +37,7 @@ export function findBrowser() {
       .flatMap((n) => [`/usr/bin/${n}`, `/usr/local/bin/${n}`])
       .concat('/snap/bin/chromium');
   }
-  return paths.find((p) => p && existsSync(p)) ?? null;
+  return paths.find((p) => p && statSync(p, { throwIfNoEntry: false })?.isFile()) ?? null;
 }
 
 function run(cmd, args) {
@@ -140,7 +140,10 @@ function totals(rows) {
   const after = counted.reduce((s, r) => s + r.after, 0);
   const pct = before ? ((after - before) / Math.abs(before)) * 100 : after ? null : 0;
   const verdict = pct !== null && Math.abs(pct) <= 2 ? 'same' : after > before ? 'better' : 'worse';
-  return { verdict, delta: pct === null ? null : Math.round(pct * 10) / 10, before, after, count: counted.length };
+  let delta = pct === null ? null : Math.round(pct * 10) / 10;
+  // A change outside the tie band must remain distinguishable from a tie.
+  if (Math.abs(delta) === 2 && Math.abs(pct) > 2) delta = Math.abs(round(pct)) > 2 ? round(pct) : pct;
+  return { verdict, delta, before, after, count: counted.length };
 }
 
 const LABEL = { better: 'Better', same: 'Same', worse: 'Worse', unscored: 'Not scored' };

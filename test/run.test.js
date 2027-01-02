@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
 import { after, test } from 'node:test';
-import { build, getJob, startJob } from '../src/run.js';
+import { execFileSync } from 'node:child_process';
+import { build, getJob, runAgent, startJob } from '../src/run.js';
 
 const temp = mkdtempSync(join(tmpdir(), 'maze-run-test-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
@@ -53,6 +54,104 @@ function fakeRun(calls, { scores } = {}) {
 
 const opts = (name, extra) => ({ topic: 'A page for a bakery', field: 'web', dir: join(temp, name), agent: 'claude', ...extra });
 const stats = () => JSON.parse(readFileSync(join(process.env.MAZE_HOME, 'stats.json'), 'utf8'));
+
+test('malformed Claude and Codex blocks do not interrupt later events', async () => {
+  const win = process.platform === 'win32';
+  const events = [
+    { type: 'assistant', message: { content: {} } },
+    { type: 'assistant', message: { content: [null, { type: 'text' }, { type: 'text', text: 'valid' }] } },
+    { type: 'item.completed', item: { type: 'file_change', changes: [null, { path: 'ok' }] } },
+    { type: 'result', result: 'done' },
+  ];
+  writeFileSync(join(temp, 'events'), events.map(e => JSON.stringify(e)).join('\n'));
+  writeFileSync(join(temp, win ? 'claude.cmd' : 'claude'), win ? '@type events\r\n' : '#!/bin/sh\n/bin/cat events\n', { mode: 0o755 });
+  const path = process.env.PATH;
+  const logs = [];
+  try {
+    process.env.PATH = temp;
+    const result = await runAgent({ agent: 'claude', cwd: temp, prompt: '', onLog: line => logs.push(line) });
+    assert.equal(result.output, 'done');
+    assert.deepEqual(logs, ['valid', 'edit ok']);
+  } finally {
+    process.env.PATH = path;
+  }
+});
+
+test('explicit overflow fails before creating a build folder or job', async () => {
+  const options = opts('overflow', { skillIds: [1, 2, 3, 4, 5, 6].map((n) => `o/r/good-${n}`), run: fakeRun([]) });
+  await assert.rejects(build(options), /5 skills/);
+  assert.throws(() => startJob(options), /5 skills/);
+  assert.ok(!existsSync(options.dir));
+});
+
+test('already cancelled builds leave the destination untouched', async () => {
+  const options = opts('aborted', { signal: AbortSignal.abort(), run: fakeRun([]) });
+  await assert.rejects(build(options), /cancelled/);
+  assert.ok(!existsSync(options.dir));
+});
+
+test('cancelling the judge skips reporting and manifest writes', async () => {
+  const controller = new AbortController();
+  const phases = [];
+  const options = opts('cancel-judge', {
+    compare: true, skillIds: ['o/r/good-1'], signal: controller.signal, onPhase: phase => phases.push(phase),
+    run: async args => {
+      if (isJudge(args.cwd)) controller.abort();
+      return fakeRun([])(args);
+    },
+  });
+  await assert.rejects(build(options), /cancelled/);
+  assert.equal(phases.at(-1), 'judging');
+  assert.ok(!existsSync(join(options.dir, '.maze', 'report')));
+  assert.ok(!existsSync(join(options.dir, 'maze.json')));
+});
+
+test('two leading dots in a filename are allowed', async () => {
+  const res = await build(opts('dots', { skillIds: [], run: async ({ cwd }) => {
+    writeFileSync(join(cwd, '..notes.html'), 'notes');
+    writeFileSync(join(cwd, '.maze', 'result.json'), JSON.stringify({ deliverable: '..notes.html' }));
+    return { code: 0 };
+  } }));
+  assert.equal(basename(res.deliverable), '..notes.html');
+});
+
+for (const size of [70000, 2000000, 0]) {
+  test(`enhance warns about incomplete diff (${size || 'git failure'}) and preserves shared excludes`, async t => {
+    const prevCfg = process.env.GIT_CONFIG_GLOBAL;
+    const prevNoSys = process.env.GIT_CONFIG_NOSYSTEM;
+    process.env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
+    process.env.GIT_CONFIG_NOSYSTEM = '1';
+    t.after(() => {
+      if (prevCfg === undefined) delete process.env.GIT_CONFIG_GLOBAL; else process.env.GIT_CONFIG_GLOBAL = prevCfg;
+      if (prevNoSys === undefined) delete process.env.GIT_CONFIG_NOSYSTEM; else process.env.GIT_CONFIG_NOSYSTEM = prevNoSys;
+    });
+    const dir = join(temp, 'repo-' + size);
+    mkdirSync(dir);
+    const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+    git('init', '-q');
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'base');
+    const exclude = join(dir, '.git', 'info', 'exclude');
+    writeFileSync(exclude, 'sample\n');
+    const res = await build(opts('enhance', { dir, mode: 'enhance', skillIds: [], run: async ({ cwd }) => {
+      t.after(() => rmSync(cwd, { recursive: true, force: true }));
+      writeFileSync(join(cwd, '.maze', 'internal'), 'hidden');
+      if (size) writeFileSync(join(cwd, 'large.txt'), 'x'.repeat(size));
+      else writeFileSync(git('-C', cwd, 'rev-parse', '--git-path', 'index'), 'bad index');
+      return { code: 1 };
+    } }));
+    assert.match(res.warning, /exit 1/);
+    assert.match(res.warning, /git .*diff [a-f0-9]{40,64}/);
+    assert.ok(res.warning.includes(`git -C "${res.worktreeDir}" diff ${git('rev-parse', 'HEAD')} -- . ":(exclude).maze"`));
+    if (size) {
+      assert.equal(res.diff.length, 60_000);
+      assert.match(res.statusText, /large\.txt/);
+      assert.doesNotMatch(res.diff, /\.maze/);
+    }
+    assert.match(res.warning, size ? /truncated/i : /failed/i);
+    assert.doesNotMatch(res.statusText, /\.maze|No file changes/);
+    assert.equal(readFileSync(exclude, 'utf8'), 'sample\n');
+  });
+}
 
 test('compare build: prompts, skills, baseline, blind judge, report, stats', async () => {
   const calls = [];
@@ -214,4 +313,43 @@ test('existing agent-created maze.json is not overwritten', async () => {
   };
   const res = await build(opts('keep-maze-json', { skillIds: [], run }));
   assert.equal(readFileSync(join(res.dir, 'maze.json'), 'utf8'), custom);
+});
+
+test('shared and sector checks reach builds with no downloaded skills', async () => {
+  const calls = [];
+  await build(opts('audio', { field: 'audio', skillIds: [], run: fakeRun(calls) }));
+  assert.match(calls[0].prompt, /Verify the deliverable/);
+  assert.match(calls[0].prompt, /clipping/);
+});
+
+test('explicit skillIds skip catalog review-required and needs-key skills before downloading', async () => {
+  const catFile = process.env.MAZE_CATALOG;
+  const prev = JSON.parse(readFileSync(catFile, 'utf8'));
+  const heldId = 'acme/skills/held-build';
+  const keyId = 'acme/skills/keyed-build';
+  writeFileSync(catFile, JSON.stringify({
+    ...prev,
+    skills: [
+      ...prev.skills,
+      { id: heldId, name: 'held-build', description: 'Held', why: 'Held', fields: ['web'], subs: [], repo: 'acme/skills', ref: 'b'.repeat(40), path: '', files: [{ path: 'SKILL.md', size: 4 }], size: 4, score: 80, flags: ['review-required'] },
+      { id: keyId, name: 'keyed-build', description: 'Keyed', why: 'Keyed', fields: ['web'], subs: [], repo: 'acme/skills', ref: 'c'.repeat(40), path: '', files: [{ path: 'SKILL.md', size: 4 }], size: 4, score: 80, flags: ['needs-key'] },
+    ],
+  }));
+  const prevFetch = globalThis.fetch;
+  let fetches = 0;
+  globalThis.fetch = async () => {
+    fetches++;
+    throw new Error('should not download blocked skill');
+  };
+  const logs = [];
+  try {
+    const res = await build(opts('blocked-explicit', { skillIds: [heldId, keyId], onLog: (l) => logs.push(l), run: fakeRun([]) }));
+    assert.deepEqual(res.skills, []);
+    assert.equal(fetches, 0);
+    assert.ok(logs.some((l) => l.includes('skill left out (review-required)') && l.includes(heldId)));
+    assert.ok(logs.some((l) => l.includes('skill left out (needs-key)') && l.includes(keyId)));
+  } finally {
+    globalThis.fetch = prevFetch;
+    writeFileSync(catFile, JSON.stringify(prev));
+  }
 });
