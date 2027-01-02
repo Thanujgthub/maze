@@ -6,12 +6,12 @@
 
 **Tek bir küçük katalog. İhtiyaç anında yüklenir.**
 
-Herhangi bir MCP kodlama ajanına diskinizi doldurmadan veya bağlamı şişirmeden 8 alanda doğrulanmış 257 uzman beceri kazandırın.<br />
+Herhangi bir MCP kodlama ajanına diskinizi doldurmadan veya bağlamı şişirmeden çeşitli alanlarda isteğe bağlı uzman beceri kataloğu kazandırın.<br />
 Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından sabitlenmiş bir GitHub commit'inden sınırlı yerel önbelleğe indirilir.
 
 [![GitHub yıldızları](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Doğrulanmış beceriler](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![İsteğe bağlı katalog](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · **Türkçe** · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@ Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından 
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: Niyet duyarlı BM25F arama, Beceri Denetçisi ve sınırlı LRU önbellek ile isteğe bağlı yüklenen 257 doğrulanmış beceriden oluşan tek küçük katalog." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: Niyet duyarlı BM25F arama, Beceri Denetçisi ve sınırlı LRU önbellek ile isteğe bağlı yüklenen kompakt beceri kataloğu." width="1000" />
 
-<sub>~397 KB'lık bir katalogda 257 doğrulanmış beceri. Dosyalar yalnızca bir görev gerektirdiğinde indirilir ve depolama sınırınızın altında kalır.</sub>
+<sub>Kompakt bir üst veri kataloğu. Dosyalar yalnızca bir görev gerektirdiğinde indirilir ve depolama sınırınızın altında kalır.</sub>
 
 </div>
 
@@ -30,12 +30,12 @@ Beceriler, bir görev gerçekten ihtiyaç duyana kadar uzakta kalır; ardından 
 
 Bir ajan becerisi (skill), yapay zeka kodlama ajanına belirli bir işi iyi yapmayı öğreten bir `SKILL.md` dosyası içeren klasördür. İnternette bir milyondan fazla herkese açık beceri vardır ve bunlardan onlarcasını kurmak diskinizi doldurur ve her oturumu kalabalıklaştırır.
 
-Maze bunu **isteğe bağlı bir envantere** dönüştürür. **8 alanda incelenmiş 257 becerilik** kompakt bir katalog sunar, istemleri niyet duyarlı BM25F aramasıyla yerel olarak eşleştirir, her dosyayı riskli kalıplara karşı tarar ve yalnızca bir görev gerçekten ihtiyaç duyduğunda beceriyi sabitlenmiş GitHub commit'inden indirir. MCP, yerel istem kancaları (hooks), CLI veya 4 sekmeli yerel kontrol paneli üzerinden kullanın.
+Maze bunu **isteğe bağlı bir envantere** dönüştürür. **Farklı alanlarda incelenmiş becerilerden** oluşan kompakt bir katalog sunar, istemleri niyet duyarlı BM25F aramasıyla yerel olarak eşleştirir, her dosyayı riskli kalıplara karşı tarar ve yalnızca bir görev gerçekten ihtiyaç duyduğunda beceriyi sabitlenmiş GitHub commit'inden indirir. MCP, yerel istem kancaları (hooks), CLI veya 4 sekmeli yerel kontrol paneli üzerinden kullanın.
 
 <a id="get-started"></a>
 ## Başlangıç
 
-**Node.js 20 veya üzeri** gerektirir.
+**Node.js 22.12.0 veya üzeri** gerektirir.
 
 ### 1. Klonlama ve kurulum
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Kontrol paneli yalnızca `127.0.0.1` üzerinde dinler, her başlatmada yenilenen gizli bir belirteç (token) kullanır ve 257 becerinin tamamına göz atmanıza, istemleri canlı test etmenize, derlemeler başlatmanıza ve öncesi/sonrası sonuçlarını karşılaştırmanıza olanak tanır.
+Kontrol paneli yalnızca `127.0.0.1` üzerinde dinler, her başlatmada yenilenen gizli bir belirteç (token) kullanır ve tüm kataloğa göz atmanıza, istemleri canlı test etmenize, derlemeler başlatmanıza ve öncesi/sonrası sonuçlarını karşılaştırmanıza olanak tanır.
 
 ## Öne çıkan özellikler
 
 ### Sıfırdan oluşturun veya mevcut bir git deposunu geliştirin
 
-<img src="../dashboard-create.png" alt="İstem kutusu, 8 beceri alanı, Başlangıç Paketleri ve Yeni klasör / Git deposunu geliştir modlarını gösteren Maze Build sekmesi." width="800" />
+<img src="../dashboard-create.png" alt="İstem kutusu, beceri alanları, Başlangıç Paketleri ve Yeni klasör / Git deposunu geliştir modlarını gösteren Maze Build sekmesi." width="800" />
 
-Bir alan veya yerleşik 6 Başlangıç Paketinden (Starter Packs) birini seçin, Maze'in getireceği kesin becerileri önizleyin ve çalışma ağacınıza dokunmadan yeni bir klasörde ya da yalıtılmış bir `git worktree` dalında güvenle çalıştırın.
+Bir alan veya yerleşik Başlangıç Paketlerinden (Starter Packs) birini seçin, Maze'in getireceği kesin becerileri önizleyin ve çalışma ağacınıza dokunmadan yeni bir klasörde ya da yalıtılmış bir `git worktree` dalında güvenle çalıştırın.
 
 ### Kör öncesi ve sonrası kanıtı
 
@@ -102,26 +102,14 @@ Algılanan her yapay zeka aracını, yapılandırma yolunu, MCP bağlantı durum
 
 Maze üç katı kural izler:
 
-1. **Kurulum değil, envanter.** `catalog/catalog.json` yalnızca üst verileri tutar (kesin GitHub commit'lerine sabitlenmiş 257 beceri için ~397 KB). Dosyalar ilk kullanımda `~/.maze/cache` konumuna indirilir ve `keep` ile koruduğunuz beceriler hariç, depolama sınırınızı (varsayılan `200 MB`) aştığında en az kullanılanlar otomatik olarak çıkarılır (LRU).
+1. **Kurulum değil, envanter.** `catalog/catalog.json` yalnızca kesin GitHub commit'lerine sabitlenmiş kayıtların üst verilerini tutar. Dosyalar ilk kullanımda `~/.maze/cache` konumuna indirilir ve `keep` ile koruduğunuz beceriler hariç, depolama sınırınızı (varsayılan `200 MB`) aştığında en az kullanılanlar otomatik olarak çıkarılır (LRU).
 2. **Beceriler ekler, asla kısıtlamaz.** Maze en fazla 5 beceriyi isteğe bağlı uzman referansı olarak sunar. İsteğiniz ve ajanın muhakemesi her zaman önceliklidir; ilgisiz istemler hiçbir şey döndürmez.
-3. **Beceri metnine güvenilmez.** Maze hiçbir zaman beceri dosyalarını çalıştırmaz. Her indirme yolları ve boyutları doğrular, riskli kalıpları (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) tarar ve işaretlenen doğrulanmamış becerileri ajanlara vermeyi reddeder.
+3. **Beceri metnine güvenilmez.** Maze hiçbir zaman beceri dosyalarını çalıştırmaz. Her indirme yolları ve boyutları doğrular, riskli kalıpları (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`) tarar ve işaretlenen doğrulanmamış becerileri ajanlara vermeyi reddeder.
 
 <a id="what-maze-covers"></a>
 ## Maze neleri kapsar?
 
-| Alan | ID | Beceri | Öne çıkanlar |
-|---|---|---:|---|
-| **Video ve Animasyon** | `video` | 22 | HyperFrames, Remotion, **Sculta** (başsız Rust 3D motoru), FFmpeg, Lottie hareket tasarımı, altyazılar ve kısa videolar |
-| **Web Siteleri ve Web Tasarımı** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, WCAG 2.2 erişilebilirliği, Core Web Vitals |
-| **Uygulamalar ve Proje Geliştirme** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, MCP oluşturucu, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D ve Oyunlar** | `3d` | 41 | **Sculta**, Three.js ve R3F, Godot 4, Unity 6, PixiJS v8, glTF varlık hatları, build123d CAD |
-| **Belgeler ve Slaytlar** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, Mermaid diyagramları, ADR'ler, runbook'lar ve teknik yazarlık |
-| **Veri ve Grafikler** | `data` | 19 | İstatistiksel titizlik, matplotlib/plotly veri görselleştirme, PyTorch kalıpları, derin araştırma, Search Console ve RevOps |
-| **Pazarlama ve İçerik** | `marketing` | 32 | Teknik ve yapay zeka SEO'su, ücretli reklam tanılaması, dönüşüm takibi, metin yazarlığı, sosyal medya ve e-posta akışları |
-| **Kod Kalitesi** | `quality` | 32 | Güvenlik denetimleri, Playwright ve Vitest testleri, TDD, sistematik hata ayıklama, Go ve Swift en iyi uygulamaları |
-| **Token tasarrufu** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*(6 beceri iki alanı birden kapsar; toplamda **257 benzersiz doğrulanmış beceri** bulunur.)*
+Güncel alan listesi, katalog sayıları, inceleme için bekletilen kayıtlar ve token tasarruf araçları için [README.md](../../README.md#what-maze-covers) dosyasına bakın.
 
 ## Pakette başka neler var?
 

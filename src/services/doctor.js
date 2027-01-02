@@ -6,8 +6,8 @@ import { home, readJson } from '../infra/storage.js';
 import { findBrowser } from '../report.js';
 
 export function runDoctor({ cwd = process.cwd(), loadCatalog, usage, listCustom } = {}) {
-  const nodeMajor = Number(process.versions.node.split('.')[0]);
-  const nodeOk = nodeMajor >= 20;
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  const nodeOk = major > 22 || (major === 22 && minor >= 12);
 
   const catalog = loadCatalog ? loadCatalog() : { skills: [], fields: [] };
   const catalogOk = catalog.skills.length > 0 && catalog.fields.length > 0;
@@ -32,7 +32,7 @@ export function runDoctor({ cwd = process.cwd(), loadCatalog, usage, listCustom 
   const manifest = hasManifest ? readJson(manifestPath, null) : null;
 
   const checks = [
-    { id: 'node', label: 'Node.js runtime', ok: nodeOk, detail: `v${process.versions.node}${nodeOk ? '' : ' (need >= 20)'}` },
+    { id: 'node', label: 'Node.js runtime', ok: nodeOk, detail: `v${process.versions.node}${nodeOk ? '' : ' (need >= 22.12.0)'}` },
     { id: 'launcher', label: 'Install location', ok: !ephemeral, detail: ephemeral ? `${BIN} (temporary _npx cache; install globally with npm i -g maze-skills)` : BIN },
     { id: 'catalog', label: 'Skill catalog', ok: catalogOk, detail: `${catalog.skills.length} skills across ${catalog.fields.length} fields` },
     { id: 'cache', label: 'Cache directory', ok: cacheWritable, detail: `${cacheDir}${usage ? ` (${usage().count} cached)` : ''}` },

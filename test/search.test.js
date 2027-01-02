@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { find, record, sanitizePrompt, scan, scanDetailed, stats, suggest, writeProject } from '../src/core.js';
+import { candidates, find, record, sanitizePrompt, scan, scanDetailed, stats, suggest, writeProject } from '../src/core.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'maze-v2-search-'));
 process.env.MAZE_HOME = tmp;
@@ -149,4 +149,37 @@ test('record() blocks prototype pollution keys safely', () => {
   assert.equal(({}).wins, undefined);
   assert.equal(Object.prototype.wins, undefined);
   assert.equal(Object.keys(stats()).length, 0);
+});
+
+test('excluded Flutter cannot penalize Expo or reappear through the field box', () => {
+  const query = 'build an expo mobile app, not flutter';
+  const hits = find(query, { field: 'app', explain: true });
+  assert.match(hits[0].skill.id, /expo/);
+  assert.equal(hits[0].reason.conflict, 1);
+  assert.ok(!candidates(query, 'app', ['mobile']).some(s => s.name.includes('flutter')));
+});
+
+test('reminders keep their requested technologies', () => {
+  const hits = find('Do not forget to add authentication and postgres migrations to my FastAPI backend app');
+  assert.ok(hits.some(h => /fastapi|postgres|supabase/i.test(h.skill.id)));
+});
+
+test('narrowing applies to matched specialists as well as the field box', () => {
+  const specialists = candidates('postgres migrations', 'app', ['mobile']).filter(s => !s.saver);
+  assert.ok(specialists.length);
+  assert.ok(specialists.every(s => s.subs.includes('app/mobile')));
+});
+
+test('explicit specialist names survive longer field-scoped requests', () => {
+  for (const name of ['ponytail', 'graphify', 'prototype']) {
+    assert.ok(find('Use ' + name + ' for the checkout navigation project', { field: 'app' }).some(h => h.skill.name === name));
+  }
+});
+
+test('negated Firecrawl does not reappear in search or field defaults', () => {
+  const query = 'technical seo audit without firecrawl';
+  const hits = find(query, { field: 'marketing' });
+  assert.ok(hits.length);
+  assert.ok(!hits.some(h => h.skill.name.includes('firecrawl')));
+  assert.ok(!candidates(query, 'marketing').some(s => s.name.includes('firecrawl')));
 });

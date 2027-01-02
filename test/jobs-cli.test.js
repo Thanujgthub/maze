@@ -146,7 +146,7 @@ test('enhance mode captures untracked, staged, and committed changes, avoids dup
 
   const excludePath = spawnSync('git', ['rev-parse', '--git-path', 'info/exclude'], { cwd: repo, encoding: 'utf8' }).stdout.trim();
   const excludeText = readFileSync(join(repo, excludePath), 'utf8');
-  assert.equal((excludeText.match(/\.maze\//g) || []).length, 1);
+  assert.doesNotMatch(excludeText, /\.maze\//);
 });
 
 test('jobs keep live PID running status intact and support unique prefix lookup', () => {

@@ -6,12 +6,12 @@
 
 **一个精简目录，按需加载。**
 
-为任意 MCP 编程智能体提供覆盖 8 大领域的 257 项经过审查的专业技能——既不占满硬盘，也不让上下文膨胀。<br />
+为任意 MCP 编程智能体提供覆盖多个领域的按需专业技能目录——既不占满硬盘，也不让上下文膨胀。<br />
 技能在任务真正需要之前一直保存在远端，随后从固定的 GitHub 提交拉取到有上限的本地缓存中。
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![经过审查的技能](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![按需目录](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · **简体中文** · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze：一个包含 257 项经过审查、按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze：按需加载技能的精简目录，配备意图感知 BM25F 搜索、技能检查器与有界 LRU 缓存。" width="1000" />
 
-<sub>约 397 KB 的目录收录 257 项经过审查的技能。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
+<sub>仅含元数据的精简目录。仅在任务需要时下载文件，并将其控制在你的存储上限之内。</sub>
 
 </div>
 
@@ -30,12 +30,12 @@
 
 智能体技能（Agent Skill）是一个包含 `SKILL.md` 的文件夹，用于教导 AI 编程智能体把某类工作做好。网上存在超过一百万个公开技能，但安装几十个就会占满磁盘空间并使每次会话变得杂乱。
 
-Maze 将其转化为**按需技能清单**。它内置一个包含 **8 大领域 257 项经过评审的技能**的紧凑目录，通过意图感知 BM25F 搜索在本地匹配提示词，扫描每个文件中的风险模式，并仅在任务实际需要时从固定的 GitHub 提交下载对应技能。你可以通过 MCP、原生提示词钩子（prompt hooks）、CLI 或本地 4 标签页仪表盘使用它。
+Maze 将其转化为**按需技能清单**。它内置一个包含**多个领域经过评审技能**的紧凑目录，通过意图感知 BM25F 搜索在本地匹配提示词，扫描每个文件中的风险模式，并仅在任务实际需要时从固定的 GitHub 提交下载对应技能。你可以通过 MCP、原生提示词钩子（prompt hooks）、CLI 或本地 4 标签页仪表盘使用它。
 
 <a id="get-started"></a>
 ## 快速开始
 
-需要 **Node.js 20 或更高版本**。
+需要 **Node.js 22.12.0 或更高版本**。
 
 ### 1. 克隆并安装
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-仪表盘仅在 `127.0.0.1` 上监听，使用每次启动生成的密钥令牌，让你能够浏览全部 257 项技能、实时测试提示词、发起构建以及对比前后效果。
+仪表盘仅在 `127.0.0.1` 上监听，使用每次启动生成的密钥令牌，让你能够浏览完整目录、实时测试提示词、发起构建以及对比前后效果。
 
 ## 功能展示
 
 ### 从零构建或增强现有 Git 仓库
 
-<img src="../dashboard-create.png" alt="Maze 构建标签页，展示提示词输入框、8 个技能领域、入门包（Starter Packs），以及新建文件夹 / 增强 Git 仓库模式。" width="800" />
+<img src="../dashboard-create.png" alt="Maze 构建标签页，展示提示词输入框、技能领域、入门包（Starter Packs），以及新建文件夹 / 增强 Git 仓库模式。" width="800" />
 
-选择一个领域或 6 个内置入门包之一，预览 Maze 将引入的具体技能，然后在全新文件夹中运行，或在隔离的 `git worktree` 分支中安全运行而不触动你的工作区。
+选择一个领域或内置入门包（Starter Packs），预览 Maze 将引入的具体技能，然后在全新文件夹中运行，或在隔离的 `git worktree` 分支中安全运行而不触动你的工作区。
 
 ### 盲测前后对比证明
 
@@ -102,26 +102,14 @@ node bin/maze.js ui
 
 Maze 遵循三条严格规则：
 
-1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存元数据（257 项固定到精确 GitHub 提交的技能约占 397 KB）。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
+1. **只列清单，不预先安装。** `catalog/catalog.json` 仅保存固定到精确 GitHub 提交条目的元数据。文件在首次使用时下载到 `~/.maze/cache`，当超过存储上限（默认 `200 MB`）时自动淘汰最久未使用的条目，除非你使用 `keep` 保护该技能。
 2. **技能是补充，而非限制。** Maze 最多提供 5 项技能作为可选的专业参考。你的需求与智能体自身的判断永远优先；不相关的提示词不会返回任何技能。
-3. **技能文本视为不可信输入。** Maze 绝不执行技能文件。每次下载都会校验路径与大小，扫描风险模式（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`），并拒绝向智能体提供被标记的未审查技能。
+3. **技能文本视为不可信输入。** Maze 绝不执行技能文件。每次下载都会校验路径与大小，扫描风险模式（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`、`review-required`），并拒绝向智能体提供被标记的未审查技能。
 
 <a id="what-maze-covers"></a>
 ## Maze 覆盖的领域
 
-| 领域 | ID | 技能数 | 亮点 |
-|---|---|---:|---|
-| **视频与动画** | `video` | 22 | HyperFrames、Remotion、**Sculta**（无头 Rust 3D 引擎）、FFmpeg、Lottie 动效设计、字幕与短视频 |
-| **网站与网页设计** | `web` | 27 | shadcn/ui、GSAP（Core、ScrollTrigger、Plugins、React）、Tailwind v4、WCAG 2.2 无障碍、Core Web Vitals |
-| **应用与项目构建** | `app` | 41 | Next.js、Supabase、Cloudflare、Expo / React Native、MCP 构建器、Vercel AI SDK、Gemini API、Azure、CI/CD |
-| **3D 与游戏** | `3d` | 41 | **Sculta**、Three.js 与 R3F、Godot 4、Unity 6、PixiJS v8、glTF 资产管线、build123d CAD |
-| **文档与幻灯片** | `docs` | 30 | PowerPoint（`.pptx`）、Excel（`.xlsx`）、Word（`.docx`）、PDF、Mermaid 图表、ADR、运维手册与技术写作 |
-| **数据与图表** | `data` | 19 | 统计学严谨性、matplotlib/plotly 数据可视化、PyTorch 模式、深度研究、Search Console 与 RevOps |
-| **营销与内容** | `marketing` | 32 | 技术与 AI SEO、付费广告诊断、转化追踪、文案写作、社交媒体与邮件营销流 |
-| **代码质量** | `quality` | 32 | 安全审计、Playwright 与 Vitest 测试、TDD、系统化调试、Go 与 Swift 最佳实践 |
-| **节省 token** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*（其中 6 项技能横跨两个领域，共计 **257 项唯一经过审查的技能**。）*
+当前领域列表、目录数量、暂留待审条目及节省 token 工具请参阅 [README.md](../../README.md#what-maze-covers)。
 
 ## 其他内置工具
 

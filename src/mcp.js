@@ -36,7 +36,9 @@ export function createMcpServer({ remote = false } = {}) {
 
   const findTool = async ({ task, field, remote: wide }) => {
     if (field && !loadCatalog().fields.some((f) => f.id === field)) field = undefined;
-    const hits = find(task, { field }).filter((h) => !remote || !h.skill.custom);
+    const hits = find(task, { field, limit: 15, allowMore: true })
+      .filter((h) => (!remote || !h.skill.custom) && !h.skill.flags?.includes('review-required'))
+      .slice(0, 5);
     const out = withSaver(hits, task, { field, remote }).filter((h) => !remote || !h.skill.custom).map(
       ({ skill, cached }) =>
         `- ${skill.id} (${line(skill.name)}): ${line(skill.why || skill.description)} [${size(skill.size)}, ${cached ? 'on this computer' : 'not downloaded yet'}${skill.flags?.includes('needs-key') ? ', needs a paid account or API key' : ''}]`,
@@ -56,11 +58,12 @@ export function createMcpServer({ remote = false } = {}) {
       if (remote && (!listed || listed.custom)) {
         return reply(`Remote Maze server serves reviewed catalog skills only. "${line(id)}" is not in the catalog.`);
       }
-      const info = await peek(id);
-      if (!info.vetted) {
-        const risky = scan(info.skillMd).filter((f) => RISKS.includes(f));
-        if (risky.length) return reply(`Maze did not return ${line(id)}: safety flags ${risky.join(', ')}.`);
+      if (listed?.flags?.includes('review-required')) {
+        return reply(`Maze did not return ${line(id)}: safety flags ${listed.flags.filter((f) => RISKS.includes(f)).join(', ')}.`);
       }
+      const info = await peek(id);
+      const risky = [...new Set([...info.flags, ...scan(info.skillMd)])].filter(f => RISKS.includes(f));
+      if (risky.length) return reply(`Maze did not return ${line(id)}: safety flags ${risky.join(', ')}.`);
       return reply(
         [
           `Skill: ${line(info.name)} (${info.id})`,
@@ -85,8 +88,9 @@ export function createMcpServer({ remote = false } = {}) {
     if (remote && (!listed || listed.custom)) {
       return reply(`Remote Maze server serves reviewed catalog skills only. "${line(id)}" is not in the catalog.`);
     }
+    if (listed?.flags?.includes('review-required')) return reply('This skill is held for safety review.');
     const skill = await use(id, { allowUnvetted: !remote && !listed, refuseFlaggedUnvetted: true });
-    if (skill.refused || (!skill.vetted && skill.flags.some((f) => RISKS.includes(f)))) {
+    if (skill.refused || skill.flags.some((f) => RISKS.includes(f))) {
       return reply(`Maze did not return ${line(id)}: safety flags ${skill.flags.join(', ')}. The person can load it by hand with \`maze use ${line(id)} --unvetted\`.`);
     }
     const others = skill.files.filter((f) => f.path !== 'SKILL.md').map((f) => `- ${line(f.path)}`);
@@ -114,7 +118,7 @@ export function createMcpServer({ remote = false } = {}) {
     const known = fieldInfo.subs.map((s) => s.id);
     const bad = (subs || []).filter((s) => !known.includes(s.split('/').at(-1)));
     if (bad.length) return reply(`Unknown subs: ${line(bad.join(', '))}. Choose from: ${known.join(', ')}`);
-    const skills = box(field, subs).filter((s) => !s.saver && !(remote && s.custom)).slice(0, 5);
+    const skills = box(field, subs).filter((s) => !s.saver && !s.flags?.includes('review-required') && !(remote && s.custom)).slice(0, 5);
     const out = skills.map((s) => `- ${s.id}: ${line(s.why || s.description)}`);
     if (!out.length) out.push('No skills in this box yet.');
     if (save && !remote) {

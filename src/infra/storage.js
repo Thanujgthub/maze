@@ -1,5 +1,6 @@
 // Atomic, locked filesystem storage, Windows-safe path validation, and prototype-safe JSON maps.
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -73,6 +74,41 @@ export function renameWithRetry(from, to, retries = 6) {
   }
 }
 
+// Caller holds the skill or registry lock. Keep the backup outside staging
+// so the caller's cleanup cannot destroy it if recovery also fails.
+export function publishDirectory(staged, dest, commit) {
+  const backup = join(dirname(dest), '.backup-' + randomUUID());
+  let saved = false;
+  try {
+    renameWithRetry(dest, backup);
+    saved = true;
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  let installed = false;
+  try {
+    renameWithRetry(staged, dest);
+    installed = true;
+    commit?.();
+  } catch (err) {
+    try {
+      if (installed) renameWithRetry(dest, staged);
+      if (saved) renameWithRetry(backup, dest);
+    } catch (recovery) {
+      const hint = saved ? ' Previous copy retained at ' + backup : '';
+      throw new AggregateError([err, recovery], 'Skill rollback failed for ' + dest + '.' + hint);
+    }
+    throw err;
+  }
+  if (saved) {
+    try {
+      rmSync(backup, { recursive: true, force: true, maxRetries: 3 });
+    } catch {
+      console.warn('Previous skill copy could not be removed at ' + backup);
+    }
+  }
+}
+
 export function writeJson(file, data) {
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
@@ -95,21 +131,48 @@ export function isPidAlive(pid) {
   }
 }
 
-function breakIfStale(lockFile, staleMs = 30_000) {
+function releaseLock(file, owner) {
   try {
-    const st = statSync(lockFile);
-    if (Date.now() - st.mtimeMs > staleMs) {
-      unlinkSync(lockFile);
-      return true;
+    if (readFileSync(file, 'utf8') !== owner) return false;
+    unlinkSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function breakIfStale(lockFile, staleMs = 30_000) {
+  // Serialize recovery so two waiters cannot unlink a newly acquired lock.
+  const guard = lockFile + '.recover';
+  const token = process.pid + ':' + randomUUID();
+  let fd;
+  try {
+    try {
+      fd = openSync(guard, 'wx');
+    } catch (err) {
+      if (err.code !== 'EEXIST') return false;
+      const previous = readFileSync(guard, 'utf8');
+      if (Date.now() - statSync(guard).mtimeMs <= staleMs || isPidAlive(Number(previous.split(':')[0]))) return false;
+      if (!releaseLock(guard, previous)) return false;
+      fd = openSync(guard, 'wx');
     }
-    const text = readFileSync(lockFile, 'utf8');
-    const pid = Number(text.split(':')[0]);
-    if (pid && !isPidAlive(pid)) {
-      unlinkSync(lockFile);
-      return true;
+    writeFileSync(fd, token);
+    const owner = readFileSync(lockFile, 'utf8');
+    const pid = Number(owner.split(':')[0]);
+    if (Number.isInteger(pid) && pid > 0) {
+      if (isPidAlive(pid)) return false;
+    } else if (Date.now() - statSync(lockFile).mtimeMs <= staleMs) {
+      return false;
     }
-  } catch {}
-  return false;
+    return releaseLock(lockFile, owner);
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) {
+      closeSync(fd);
+      releaseLock(guard, token);
+    }
+  }
 }
 
 /**
@@ -121,15 +184,21 @@ export function withLockSync(name, fn, { timeoutMs = 8000 } = {}) {
   mkdirSync(lockDir, { recursive: true });
   const lockFile = join(lockDir, `${name.replace(/[^\w.-]/g, '_')}.lock`);
   const deadline = Date.now() + timeoutMs;
+  const owner = process.pid + ':' + randomUUID();
   let fd;
   while (fd === undefined) {
     try {
       fd = openSync(lockFile, 'wx');
-      writeFileSync(fd, `${process.pid}:${Date.now()}`);
+      writeFileSync(fd, owner);
     } catch (err) {
+      if (fd !== undefined) {
+        closeSync(fd);
+        unlinkSync(lockFile);
+        throw err;
+      }
       if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
-      if (breakIfStale(lockFile)) continue;
       if (Date.now() >= deadline) throw new Error(`storage lock timed out: ${name}`);
+      if (breakIfStale(lockFile)) continue;
       sleepSync(20);
     }
   }
@@ -139,9 +208,7 @@ export function withLockSync(name, fn, { timeoutMs = 8000 } = {}) {
     try {
       closeSync(fd);
     } catch {}
-    try {
-      if (existsSync(lockFile)) unlinkSync(lockFile);
-    } catch {}
+    releaseLock(lockFile, owner);
   }
 }
 
@@ -153,15 +220,21 @@ export async function withLock(name, fn, { timeoutMs = 30_000 } = {}) {
   mkdirSync(lockDir, { recursive: true });
   const lockFile = join(lockDir, `${name.replace(/[^\w.-]/g, '_')}.lock`);
   const deadline = Date.now() + timeoutMs;
+  const owner = process.pid + ':' + randomUUID();
   let fd;
   while (fd === undefined) {
     try {
       fd = openSync(lockFile, 'wx');
-      writeFileSync(fd, `${process.pid}:${Date.now()}`);
+      writeFileSync(fd, owner);
     } catch (err) {
+      if (fd !== undefined) {
+        closeSync(fd);
+        unlinkSync(lockFile);
+        throw err;
+      }
       if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
-      if (breakIfStale(lockFile, 120_000)) continue;
       if (Date.now() >= deadline) throw new Error(`storage lock timed out: ${name}`);
+      if (breakIfStale(lockFile, 120_000)) continue;
       await new Promise((r) => setTimeout(r, 40));
     }
   }
@@ -171,8 +244,6 @@ export async function withLock(name, fn, { timeoutMs = 30_000 } = {}) {
     try {
       closeSync(fd);
     } catch {}
-    try {
-      if (existsSync(lockFile)) unlinkSync(lockFile);
-    } catch {}
+    releaseLock(lockFile, owner);
   }
 }

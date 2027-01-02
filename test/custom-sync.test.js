@@ -1,6 +1,7 @@
 // Tests for custom skills, starter packs, stack detection, and project `maze sync`.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
@@ -153,6 +154,24 @@ test('syncProject projects skills into .agents/skills and .claude/skills without
   assert.ok(existsSync(join(proj, '.agents', 'skills', 'keep-me', 'SKILL.md')));
 });
 
+test('sync preserves an unmanaged folder created while the skill loads', async () => {
+  const proj = join(dir, 'during-load');
+  const target = join(proj, '.agents', 'skills', 'demo');
+  const source = join(dir, 'download');
+  mkdirSync(source);
+  writeFileSync(join(source, 'SKILL.md'), 'downloaded');
+  writeProject(proj, { skills: ['one/repo/demo'] });
+  const result = await syncProject(proj, {
+    useSkill: async () => {
+      mkdirSync(target, { recursive: true });
+      writeFileSync(join(target, 'SKILL.md'), 'user work');
+      return { dir: source, flags: [] };
+    },
+  });
+  assert.equal(readFileSync(join(target, 'SKILL.md'), 'utf8'), 'user work');
+  assert.equal(result.skipped.length, 1);
+});
+
 test('syncProject refuses an escaping skills root before either sync or clean can change files', async () => {
   const proj = join(dir, 'project');
   const outside = join(dir, 'project-outside');
@@ -196,4 +215,242 @@ test('syncProject skips case-insensitive folder collisions and unsafe folder nam
   for (const agent of ['.agents', '.claude']) {
     assert.equal(readFileSync(join(proj, agent, 'skills', 'demo', 'SKILL.md'), 'utf8'), '# First skill');
   }
+});
+
+function withRenameFault(fn, run) {
+  const orig = fs.renameSync;
+  fs.renameSync = (...args) => fn(orig, ...args);
+  syncBuiltinESMExports();
+  return Promise.resolve().then(run).finally(() => {
+    fs.renameSync = orig;
+    syncBuiltinESMExports();
+  });
+}
+
+async function seedInstalledSkill(proj, id, body = '# v1') {
+  const src = mkdtempSync(join(dir, 'src-'));
+  mkdirSync(src, { recursive: true });
+  writeFileSync(join(src, 'SKILL.md'), body);
+  writeFileSync(join(src, '.maze.json'), JSON.stringify({ id }));
+  writeProject(proj, { skills: [id] });
+  const res = await syncProject(proj, {
+    useSkill: async () => ({ id, name: 'demo', dir: src, flags: [] }),
+  });
+  assert.equal(res.synced.length, 1);
+  return src;
+}
+
+test('syncProject preserves both installed copies when update source is missing', async () => {
+  const proj = join(dir, 'proj');
+  const id = 'one/repo/demo';
+  await seedInstalledSkill(proj, id, '# original');
+
+  const res = await syncProject(proj, {
+    useSkill: async () => ({ id, name: 'demo', dir: join(dir, 'missing-src'), flags: [] }),
+  });
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /ENOENT/i);
+  for (const rel of ['.agents/skills', '.claude/skills']) {
+    assert.equal(readFileSync(join(proj, rel, 'demo', 'SKILL.md'), 'utf8'), '# original');
+    assert.deepEqual(readdirSync(join(proj, rel)), ['demo']);
+  }
+});
+
+test('syncProject cleans up first staged copy if staging second target fails', async () => {
+  const proj = join(dir, 'proj');
+  const id = 'one/repo/demo';
+  const agentsDemo = join(proj, '.agents', 'skills', 'demo');
+  mkdirSync(agentsDemo, { recursive: true });
+  writeFileSync(join(agentsDemo, 'SKILL.md'), '# original');
+  writeFileSync(join(agentsDemo, '.maze.json'), JSON.stringify({ id }));
+  // Make .claude/skills a regular file so staging target 2 fails after target 1 stages.
+  mkdirSync(join(proj, '.claude'), { recursive: true });
+  writeFileSync(join(proj, '.claude', 'skills'), 'not a directory');
+
+  const nextSrc = join(dir, 'next-src');
+  mkdirSync(nextSrc);
+  writeFileSync(join(nextSrc, 'SKILL.md'), '# updated');
+  writeFileSync(join(nextSrc, '.maze.json'), JSON.stringify({ id }));
+  writeProject(proj, { skills: [id] });
+
+  const res = await syncProject(proj, {
+    useSkill: async () => ({ id, name: 'demo', dir: nextSrc, flags: [] }),
+  });
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.equal(readFileSync(join(agentsDemo, 'SKILL.md'), 'utf8'), '# original');
+  assert.deepEqual(readdirSync(join(proj, '.agents', 'skills')), ['demo']);
+});
+
+test('syncProject rolls back both targets when second replacement fails', async () => {
+  const proj = join(dir, 'proj');
+  const id = 'one/repo/demo';
+  await seedInstalledSkill(proj, id, '# v1');
+
+  const nextSrc = join(dir, 'next-src');
+  mkdirSync(nextSrc);
+  writeFileSync(join(nextSrc, 'SKILL.md'), '# v2');
+  writeFileSync(join(nextSrc, '.maze.json'), JSON.stringify({ id }));
+
+  let failedOnce = false;
+  const res = await withRenameFault((orig, from, to) => {
+    if (!failedOnce && from.includes('.maze-stage-') && to === join(proj, '.claude', 'skills', 'demo')) {
+      failedOnce = true;
+      const err = new Error('injected rename failure');
+      err.code = 'EIO';
+      throw err;
+    }
+    return orig(from, to);
+  }, () => syncProject(proj, {
+    useSkill: async () => ({ id, name: 'demo', dir: nextSrc, flags: [] }),
+  }));
+
+  assert.equal(failedOnce, true);
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /injected rename failure/);
+  for (const rel of ['.agents/skills', '.claude/skills']) {
+    assert.equal(readFileSync(join(proj, rel, 'demo', 'SKILL.md'), 'utf8'), '# v1');
+    assert.deepEqual(readdirSync(join(proj, rel)), ['demo']);
+  }
+});
+
+test('syncProject preserves backup and reports its path if rollback fails', async () => {
+  const proj = join(dir, 'proj');
+  const id = 'one/repo/demo';
+  await seedInstalledSkill(proj, id, '# v1');
+
+  const nextSrc = join(dir, 'next-src');
+  mkdirSync(nextSrc);
+  writeFileSync(join(nextSrc, 'SKILL.md'), '# v2');
+  writeFileSync(join(nextSrc, '.maze.json'), JSON.stringify({ id }));
+
+  const claudeDemo = join(proj, '.claude', 'skills', 'demo');
+  let backupPath = '';
+  const res = await withRenameFault((orig, from, to) => {
+    if (from.includes('.maze-stage-') && to === claudeDemo) {
+      const err = new Error('swap failed');
+      err.code = 'EIO';
+      throw err;
+    }
+    if (from.includes('.maze-bak-') && to === claudeDemo) {
+      backupPath = from;
+      const err = new Error('restore failed');
+      err.code = 'EIO';
+      throw err;
+    }
+    return orig(from, to);
+  }, () => syncProject(proj, {
+    useSkill: async () => ({ id, name: 'demo', dir: nextSrc, flags: [] }),
+  }));
+
+  assert.ok(backupPath, 'expected rollback to attempt restoring .claude backup');
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /swap failed/);
+  assert.match(res.skipped[0].reason, /rollback failed/);
+  assert.match(res.skipped[0].reason, /restore failed/);
+  assert.ok(res.skipped[0].reason.includes(backupPath));
+  assert.equal(readFileSync(join(backupPath, 'SKILL.md'), 'utf8'), '# v1');
+  assert.equal(readFileSync(join(proj, '.agents', 'skills', 'demo', 'SKILL.md'), 'utf8'), '# v1');
+
+  const cleaned = await syncProject(proj, { clean: true });
+  assert.deepEqual(cleaned.removed, ['.agents/skills/demo']);
+  assert.equal(readFileSync(join(backupPath, 'SKILL.md'), 'utf8'), '# v1');
+});
+
+test('syncProject rejects malformed explicit pins before loading any skill', async () => {
+  const validPin = 'a'.repeat(40);
+  const badManifests = [
+    { skills: { 'one/repo/demo': { ref: 'bad' } } },
+    { skills: { 'one/repo/demo': { ref: '' } } },
+    { skills: { 'one/repo/demo': { ref: null } } },
+    { skills: { 'one/repo/demo': { ref: 'a'.repeat(39) } } },
+    { skills: ['one/repo/demo'], pins: { 'one/repo/demo': 'bad' } },
+    { skills: ['one/repo/demo'], pins: { 'one/repo/demo': 123 } },
+    { skills: ['one/repo/demo'], pins: { 'other/repo/extra': 'bad' } },
+  ];
+  for (const [i, manifest] of badManifests.entries()) {
+    const proj = join(dir, `bad-pin-${i}`);
+    writeProject(proj, manifest);
+    await assert.rejects(
+      syncProject(proj, { useSkill: () => assert.fail('useSkill should not run for invalid pins') }),
+      /invalid pin/i,
+    );
+  }
+
+  const goodProj = join(dir, 'good-pin');
+  const src = join(dir, 'pin-src');
+  mkdirSync(src);
+  writeFileSync(join(src, 'SKILL.md'), '# pinned');
+  writeFileSync(join(src, '.maze.json'), JSON.stringify({ id: 'one/repo/demo' }));
+  writeProject(goodProj, { skills: { 'one/repo/demo': { ref: validPin } } });
+  let seenRef;
+  const ok = await syncProject(goodProj, {
+    useSkill: async (id, opts) => {
+      seenRef = opts.ref;
+      return { id, name: 'demo', dir: src, flags: [] };
+    },
+  });
+  assert.equal(ok.synced.length, 1);
+  assert.equal(seenRef, validPin);
+});
+
+test('syncProject skips same slug managed by a different ID without overwriting', async () => {
+  const proj = join(dir, 'proj');
+  await seedInstalledSkill(proj, 'one/repo/demo', '# original');
+  const notePath = join(proj, '.agents', 'skills', 'demo', 'NOTE.txt');
+  writeFileSync(notePath, 'local note');
+
+  writeProject(proj, { skills: ['two/repo/demo'] });
+  let calls = 0;
+  const res = await syncProject(proj, {
+    useSkill: async () => {
+      calls++;
+      assert.fail('conflicting skill should not be loaded');
+    },
+  });
+  assert.equal(calls, 0);
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /already managed by "one\/repo\/demo"/);
+  assert.equal(readFileSync(notePath, 'utf8'), 'local note');
+  assert.equal(readFileSync(join(proj, '.claude', 'skills', 'demo', 'SKILL.md'), 'utf8'), '# original');
+});
+
+test('syncProject checks second target for managed ID collision before overwriting first', async () => {
+  const proj = join(dir, 'proj');
+  const claudeDemo = join(proj, '.claude', 'skills', 'demo');
+  mkdirSync(claudeDemo, { recursive: true });
+  writeFileSync(join(claudeDemo, 'SKILL.md'), '# other owner');
+  writeFileSync(join(claudeDemo, '.maze.json'), JSON.stringify({ id: 'one/repo/demo' }));
+
+  writeProject(proj, { skills: ['two/repo/demo'] });
+  const res = await syncProject(proj, {
+    useSkill: async () => assert.fail('conflicting skill should not be loaded'),
+  });
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /\.claude\/skills\/demo.*one\/repo\/demo/);
+  assert.ok(!existsSync(join(proj, '.agents', 'skills', 'demo')));
+  assert.equal(readFileSync(join(claudeDemo, 'SKILL.md'), 'utf8'), '# other owner');
+});
+
+test('syncProject skips catalog review-required skill before calling useSkill unless forced', async () => {
+  const proj = join(dir, 'held-proj');
+  const heldId = 'one/repo/held';
+  writeProject(proj, { skills: [heldId] });
+  let calls = 0;
+  const res = await syncProject(proj, {
+    getSkill: () => ({ id: heldId, ref: 'a'.repeat(40), flags: ['review-required'] }),
+    useSkill: async () => {
+      calls++;
+      assert.fail('review-required skill should not be downloaded without force');
+    },
+  });
+  assert.equal(calls, 0);
+  assert.equal(res.synced.length, 0);
+  assert.equal(res.skipped.length, 1);
+  assert.match(res.skipped[0].reason, /safety flags:.*review-required/);
 });

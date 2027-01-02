@@ -6,12 +6,12 @@
 
 **小さなカタログひとつ。必要なときにだけ読み込み。**
 
-あらゆる MCP コーディングエージェントに、8 分野にわたる 257 個の精査済みエキスパートスキルを提供——ディスクを圧迫せず、コンテキストも肥大化させません。<br />
+ディスクを圧迫したりコンテキストを膨らませたりすることなく、あらゆる MCP コーディングエージェントに多分野のオンデマンド専門スキルカタログを提供します。<br />
 スキルはタスクが実際に必要とするまでリモートに保持され、必要になった時点でピン留めされた GitHub コミットから容量制限付きのローカルキャッシュへ取得されます。
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![精査済みスキル](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![オンデマンドカタログ](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · **日本語** · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze：意図認識型 BM25F 検索、スキルインスペクター、容量制限付き LRU キャッシュを備えた、オンデマンド読み込みの精査済み 257 スキル・コンパクトカタログ。" width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: 意図を捉える BM25F 検索、スキルインスペクター、上限付き LRU キャッシュを備えたオンデマンド読み込みのコンパクトなスキルカタログ。" width="1000" />
 
-<sub>約 397 KB のカタログに 257 個の精査済みスキルを収録。ファイルはタスクが要求したときにのみダウンロードされ、ストレージ上限内に保たれます。</sub>
+<sub>メタデータのみのコンパクトなカタログです。ファイルはタスクで必要になったときにのみダウンロードされ、ストレージ上限内に収まります。</sub>
 
 </div>
 
@@ -30,12 +30,12 @@
 
 エージェントスキルとは、AI コーディングエージェントに特定の作業を上手にこなす方法を教える `SKILL.md` を含むフォルダのことです。オンライン上には 100 万以上の公開スキルが存在しますが、数十個インストールするだけでもディスクを埋め尽くし、あらゆるセッションを煩雑にしてしまいます。
 
-Maze はこれを**オンデマンド・インベントリ**へと変えます。**8 分野・257 個のレビュー済みスキル**を収めたコンパクトなカタログを同梱し、意図認識型 BM25F 検索でプロンプトをローカルにマッチングし、すべてのファイルを危険なパターンについてスキャンしたうえで、タスクが実際に必要としたときにのみピン留めされた GitHub コミットからスキルをダウンロードします。MCP、ネイティブプロンプトフック、CLI、またはローカルの 4 タブ構成ダッシュボードから利用できます。
+Maze はこれを**オンデマンド・インベントリ**へと変えます。**多分野の精査済みスキル**をまとめたコンパクトなカタログを内蔵し、意図を考慮した BM25F 検索でプロンプトをローカルに照合し、すべてのファイルを危険なパターンについてスキャンしたうえで、タスクで実際に必要になったときだけ固定された GitHub コミットからスキルをダウンロードします。MCP、ネイティブのプロンプトフック（prompt hooks）、CLI、またはローカルの 4 タブダッシュボードから利用できます。
 
 <a id="get-started"></a>
 ## はじめに
 
-**Node.js 20 以上**が必要です。
+**Node.js 22.12.0 以上**が必要です。
 
 ### 1. クローンとインストール
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-ダッシュボードは `127.0.0.1` のみで待ち受け、起動ごとに生成されるシークレットトークンを使用します。257 個すべてのスキルの閲覧、プロンプトのライブテスト、ビルドの実行、ビフォー／アフター結果の比較が行えます。
+ダッシュボードは `127.0.0.1` のみで待ち受け、起動ごとに秘密トークンを生成します。カタログ内のすべてのスキルの閲覧、プロンプトのライブテスト、ビルドの実行、前後結果の比較が可能です。
 
 ## ショーケース
 
 ### ゼロからの構築、または既存 Git リポジトリの強化
 
-<img src="../dashboard-create.png" alt="プロンプト入力欄、8 つのスキル分野、スターターパック、新規フォルダ / 既存 Git リポジトリ強化モードを表示した Maze ビルドタブ。" width="800" />
+<img src="../dashboard-create.png" alt="プロンプト入力欄、スキル分野、スターターパック、新規フォルダ / Git リポジトリ拡張モードを表示した Maze の Build タブ。" width="800" />
 
-分野または 6 つの組み込みスターターパックから 1 つを選び、Maze が読み込む具体的なスキルをプレビューして、新しいフォルダで実行するか、作業ツリーに触れずに隔離された `git worktree` ブランチ内で安全に実行できます。
+分野または内蔵のスターターパック（Starter Packs）を選び、Maze が取り込むスキルを正確にプレビューしてから、新しいフォルダで実行するか、作業ツリーに触れず隔離された `git worktree` ブランチ内で安全に実行できます。
 
 ### ブラインドによるビフォー・アフター検証
 
@@ -102,26 +102,14 @@ node bin/maze.js ui
 
 Maze は 3 つの厳格なルールを守ります：
 
-1. **インストールではなくインベントリ。** `catalog/catalog.json` にはメタデータのみを保持します（正確な GitHub コミットにピン留めされた 257 スキルで約 397 KB）。ファイルは初回使用時に `~/.maze/cache` へダウンロードされ、ストレージ上限（既定 `200 MB`）を超えると、`keep` で保護したスキルを除き、最も長く使われていない項目から自動的に削除されます。
+1. **インストールではなくインベントリ。** `catalog/catalog.json` は正確な GitHub コミットに固定されたエントリのメタデータのみを保持します。ファイルは初回利用時に `~/.maze/cache` にダウンロードされ、ストレージ上限（既定 `200 MB`）を超えると `keep` で保護したスキルを除き最も長く使われていない項目から自動的に削除されます。
 2. **スキルは補完するものであり、制限しません。** Maze は任意の専門リファレンスとして最大 5 個のスキルを提示します。ユーザーのリクエストとエージェントの判断が常に優先され、無関係なプロンプトでは何も返しません。
-3. **スキルテキストは信頼されない入力として扱います。** Maze はスキルファイルを一切実行しません。すべてのダウンロードでパスとサイズを検証し、危険なパターン（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`）をスキャンして、フラグが立った未精査スキルのエージェントへの提供を拒否します。
+3. **スキルテキストは信頼されない入力として扱います。** Maze はスキルファイルを一切実行しません。すべてのダウンロードでパスとサイズを検証し、危険なパターン（`prompt-injection`、`remote-exec`、`secrets`、`destructive`、`obfuscated`、`review-required`）をスキャンして、フラグが立った未精査スキルのエージェントへの提供を拒否します。
 
 <a id="what-maze-covers"></a>
 ## Maze がカバーする分野
 
-| 分野 | ID | スキル数 | 主な内容 |
-|---|---|---:|---|
-| **動画＆アニメーション** | `video` | 22 | HyperFrames、Remotion、**Sculta**（ヘッドレス Rust 3D エンジン）、FFmpeg、Lottie モーションデザイン、字幕＆ショート動画 |
-| **Web サイト＆Web デザイン** | `web` | 27 | shadcn/ui、GSAP（Core、ScrollTrigger、Plugins、React）、Tailwind v4、WCAG 2.2 アクセシビリティ、Core Web Vitals |
-| **アプリ＆プロジェクト構築** | `app` | 41 | Next.js、Supabase、Cloudflare、Expo / React Native、MCP ビルダー、Vercel AI SDK、Gemini API、Azure、CI/CD |
-| **3D＆ゲーム** | `3d` | 41 | **Sculta**、Three.js＆R3F、Godot 4、Unity 6、PixiJS v8、glTF アセットパイプライン、build123d CAD |
-| **ドキュメント＆スライド** | `docs` | 30 | PowerPoint（`.pptx`）、Excel（`.xlsx`）、Word（`.docx`）、PDF、Mermaid 図、ADR、ランブック＆テクニカルライティング |
-| **データ＆チャート** | `data` | 19 | 統計的厳密性、matplotlib/plotly データ可視化、PyTorch パターン、ディープリサーチ、Search Console＆RevOps |
-| **マーケティング＆コンテンツ** | `marketing` | 32 | テクニカル＆AI SEO、有料広告診断、コンバージョン計測、コピーライティング、SNS＆メールフロー |
-| **コード品質** | `quality` | 32 | セキュリティ監査、Playwright＆Vitest テスト、TDD、体系的デバッグ、Go＆Swift ベストプラクティス |
-| **トークン節約** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*（6 つのスキルが 2 分野にまたがっており、合計 **257 個のユニークな精査済みスキル**を収録しています。）*
+最新の分野一覧、カタログ件数、レビュー保留中のエントリ、トークン節約スキルについては [README.md](../../README.md#what-maze-covers) を参照してください。
 
 ## その他の同梱機能
 

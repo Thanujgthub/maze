@@ -6,12 +6,12 @@
 
 **One tiny catalog. Loaded on demand.**
 
-Give any MCP coding agent 257 vetted expert skills across 8 fields — without filling your disk or bloating context.<br />
+Give any MCP coding agent 359 catalog skills across 16 fields — without filling your disk or bloating context.<br />
 Skills stay remote until a task actually needs them, then fetch from a pinned GitHub commit into a bounded local cache.
 
 [![GitHub stars](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Vetted skills](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Catalog](https://img.shields.io/badge/catalog-359%20entries%20across%2016%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![CI](https://img.shields.io/github/actions/workflow/status/Thanujgthub/maze/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Thanujgthub/maze/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
@@ -21,9 +21,9 @@ Skills stay remote until a task actually needs them, then fetch from a pinned Gi
 
 <br />
 
-<img src="docs/maze-promo-poster.png" alt="Maze: One tiny catalog of 257 vetted skills loaded on demand, with BM25F intent-aware search, Skill Inspector, and bounded LRU cache." width="1000" />
+<img src="docs/maze-promo-poster.png" alt="Maze promo poster showing the Skills tab, BM25F intent-aware search, Skill Inspector, and bounded LRU cache (earlier 257-skill, 397 KB snapshot)." width="1000" />
 
-<sub>257 vetted skills in a ~397 KB catalog. Files download only when a task calls for them, then stay under your storage cap.</sub>
+<sub>359 catalog entries across 16 fields in a ~762 KB catalog (5 held for safety review). Files download only when a task calls for them, then stay under your storage cap.</sub>
 
 </div>
 
@@ -31,11 +31,11 @@ Skills stay remote until a task actually needs them, then fetch from a pinned Gi
 
 An agent skill is a folder with a `SKILL.md` that teaches an AI coding agent how to do one kind of work well. Over a million public skills exist online, and installing dozens of them fills your disk and clutters every session.
 
-Maze turns that into an **on-demand inventory**. It ships a compact catalog of **257 reviewed skills** across **8 fields**, matches prompts locally with intent-aware BM25F search, scans every file for risky patterns, and downloads a skill from its pinned GitHub commit only when a task actually needs it. Use it through MCP, native prompt hooks, the CLI, or the local 4-tab dashboard.
+Maze turns that into an **on-demand inventory**. It ships a compact catalog of **359 skills** across **16 fields** (5 held for safety review), matches prompts locally with intent-aware BM25F search, scans every file for risky patterns, and downloads a skill from its pinned GitHub commit only when a task actually needs it. Use it through MCP, native prompt hooks, the CLI, or the local 4-tab dashboard.
 
 ## Get started
 
-Requires **Node.js 20 or later**.
+Requires **Node.js 22.12.0 or later**.
 
 ### 1. Clone and install
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and lets you browse all 257 skills, test prompts live, launch builds, and compare before/after results.
+The dashboard listens on `127.0.0.1` only, uses a per-start secret token, and lets you browse all 359 catalog skills, test prompts live, launch builds, and compare before/after results.
 
 ## Showcases
 
 ### Build from scratch or enhance an existing git repo
 
-<img src="docs/dashboard-create.png" alt="Maze Build tab showing prompt box, 8 skill fields, Starter Packs, and New folder / Enhance git repo modes." width="800" />
+<img src="docs/dashboard-create.png" alt="Maze Build tab showing prompt box, Starter Packs, and New folder / Enhance git repo modes (earlier 8-field snapshot)." width="800" />
 
-Pick a field or one of 6 built-in Starter Packs, preview the exact skills Maze will bring, and run either in a fresh folder or safely inside an isolated `git worktree` branch without touching your working tree.
+Pick a field or one of 10 built-in Starter Packs, preview the exact skills Maze will bring, and run either in a fresh folder or safely inside an isolated `git worktree` branch without touching your working tree.
 
 ### Blind before-and-after proof
 
@@ -102,46 +102,54 @@ See every detected AI tool, its config path, MCP connection status, and prompt-h
 
 Maze keeps three strict rules:
 
-1. **Inventory, not install.** `catalog/catalog.json` holds metadata only (~397 KB for 257 skills pinned to exact GitHub commits). Files download into `~/.maze/cache` on first use and auto-evict least-recently-used entries past your storage cap (default `200 MB`), except skills you protect with `keep`.
+1. **Inventory, not install.** `catalog/catalog.json` holds metadata only (~762 KB for 359 entries pinned to exact GitHub commits). Files download into `~/.maze/cache` on first use and auto-evict least-recently-used entries past your storage cap (default `200 MB`), except skills you protect with `keep`.
 2. **Skills add, they never restrict.** Maze presents at most 5 skills as optional specialist references. Your request and the agent's judgment always come first; unrelated prompts return nothing.
-3. **Skill text is untrusted.** Maze never executes skill files. Every download validates paths and sizes, scans for risky patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`), and refuses flagged unvetted skills to agents.
+3. **Skill text is untrusted.** Maze never executes skill files. Every download validates paths and sizes, scans for risky patterns (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`), and refuses flagged skills to agents.
 
 ## What Maze covers
 
 | Field | ID | Skills | Highlights |
 |---|---|---:|---|
-| **Video & Animation** | `video` | 22 | HyperFrames, Remotion, **Sculta** (headless Rust 3D engine), FFmpeg, Lottie motion design, captions & shorts |
-| **Websites & Web design** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, WCAG 2.2 accessibility, Core Web Vitals |
-| **Apps & Project building** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, MCP builder, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D & Games** | `3d` | 41 | **Sculta**, Three.js & R3F, Godot 4, Unity 6, PixiJS v8, glTF asset pipelines, build123d CAD |
-| **Documents & Slides** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, Mermaid diagrams, ADRs, runbooks & technical writing |
-| **Data & Charts** | `data` | 19 | Statistical rigor, matplotlib/plotly dataviz, PyTorch patterns, deep research, Search Console & RevOps |
-| **Marketing & Content** | `marketing` | 32 | Technical & AI SEO, paid ads diagnostics, conversion tracking, copywriting, social & email flows |
-| **Code quality** | `quality` | 32 | Security audits, Playwright & Vitest testing, TDD, systematic debugging, Go & Swift best practices |
-| **Token savers** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
+| Video & Animation | `video` | 26 | Animated explainers, edits, motion graphics, shorts. |
+| Animation & Motion | `motion` | 29 | Animated explainers, Motion graphics, UI animation. |
+| Websites & Web design | `web` | 31 | Landing pages, product UI, design systems, web motion. |
+| Apps & Project building | `app` | 54 | Full projects from scratch: web apps, mobile, backends, AI agents. |
+| Deployment & Infrastructure | `deploy` | 21 | Hosting and deployment, CI pipelines. |
+| Machine Learning & Data | `data` | 25 | Model training, analysis, charts and datasets. |
+| 3D & Games | `3d` | 45 | Web 3D scenes, game projects, 3D assets. |
+| Marketing & Content | `marketing` | 36 | SEO, social posts, copy, ads, brand. |
+| Documents, Slides & Spreadsheets | `docs` | 35 | Decks, reports, spreadsheets, technical writing. |
+| Code quality | `quality` | 51 | Testing, review, security, debugging. |
+| Writing & Editorial | `writing` | 36 | Technical writing, Copywriting, Video scripts. |
+| Images & Graphic Design | `graphics` | 7 | Brand and social graphics, Diagrams. |
+| Audio, Speech & Music | `audio` | 7 | Audio editing, Game audio. |
+| Automation & AI Agents | `automation` | 18 | AI agents and tools, Browser automation. |
+| Research & Learning | `research` | 14 | Research and sources, Learning. |
+| Trading & Quantitative Finance | `trading` | 76 | Market research, backtesting, technical analysis, options, crypto, risk and execution. |
 
-*(6 skills span two fields, for **257 unique vetted skills** total.)*
+Skills can serve several fields. The catalog has 359 unique entries across 16 fields (354 not flagged `review-required`; 5 held for safety review). 50 entries are marked `needs-key` (including 3 of the 5 held for review) and are excluded from automatic builds.
 
 ### Token savers
 
-19 of the skills make an agent spend fewer tokens on the same work. Maze pairs one of them with a task on its own:
+22 skills are marked as token savers. Actual savings depend on the task. Maze pairs one of them with a task on its own:
 
 - **What it picks:** the saver whose own words fit the task, such as `agent-device` for a phone app. If none fits, it picks a general one: `ponytail` for code and web work, `caveman` for everything else.
 - **When it needs a program:** Maze pairs that saver only if the program is already installed.
-- **In a build:** four skills for the task and one saver. If you choose the skills yourself, Maze adds nothing.
+- **In a build:** up to four specialists and one saver when paired. If you choose the skills yourself, Maze adds nothing.
 - **When nothing fits the prompt:** nothing is suggested, not even a saver.
 
 | Where | Savers | Needs |
 |---|---|---|
 | Every field | `caveman`, `handoff`* | nothing |
-| Video | `video-keyframes`, `video-use`* | Python and FFmpeg; `video-use` also a paid ElevenLabs key, and it uploads the audio |
+| Video | `video-keyframes`, `video-use`* | Python, FFmpeg and FFprobe; `video-use` also a paid ElevenLabs key, and it uploads the audio |
 | Web | `agent-browser`, `ponytail` | `agent-browser` and Chrome; nothing |
-| Apps | `ponytail`, `agent-device`, `dbhub`, `graphify`* | the tool of the same name, except `ponytail` |
+| Apps | `ponytail`, `agent-device`, `dbhub`, `headroom`, `graphify`* | the tool of the same name, except `ponytail` and `headroom` |
 | 3D | `threejs-model-inspect`, `blender-core` | Node.js 22; Blender 5.2 or later |
-| Documents | `liteparse`, `convert-documents-to-markdown`* | `lit`; `npx` |
+| Documents | `liteparse`, `caveman-compress`, `convert-documents-to-markdown`* | `lit`; nothing; `npx` |
 | Data | `query` (DuckDB), `notebook-cli`, `defuddle` | `duckdb`; `nb`; `defuddle` |
 | Marketing | `defuddle`, `product-marketing`* | `defuddle`; nothing |
-| Code quality | `ast-grep-outline`, `caveman-review`, `ponytail` | `ast-grep`; nothing; nothing |
+| Code quality | `ast-grep-outline`, `caveman-review`, `caveman-commit`, `caveman-compress`, `headroom`, `ponytail` | `ast-grep`; nothing |
+| Automation | `headroom`, `caveman-compress` | nothing |
 
 \* Never paired on its own: find it with `maze find` or load it by name. `graphify` sends documents to Google when a Gemini key is set, and the hosted OCR of `convert-documents-to-markdown` uploads the document.
 

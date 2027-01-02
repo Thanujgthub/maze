@@ -6,7 +6,7 @@ An agent skill is a folder containing a `SKILL.md` that teaches an AI coding age
 
 Maze turns that problem into an **on-demand inventory**:
 
-- A compact catalog of **257 reviewed skills** across **8 fields** (`~397 KB` total) lives inside Maze.
+- A compact catalog of **359 entries** across **16 fields** (5 held for review) lives inside Maze.
 - Skill files stay on the internet until a task actually needs them, then download into `~/.maze/cache`.
 - Storage stays bounded (default **200 MB** cap with automatic least-recently-used eviction, plus **Keep** pinning).
 - Agents discover and load the right skill automatically through **MCP tools**, **native prompt hooks**, or **`maze sync`**.
@@ -14,7 +14,7 @@ Maze turns that problem into an **on-demand inventory**:
 ## Quick Setup
 
 ### Prerequisites
-- Node.js **20 or later**
+- Node.js **22.12.0 or later**
 - Any supported AI coding agent or IDE (Claude Code, Codex CLI, Claude Desktop, Cursor / Grok Build, Windsurf / Devin Desktop, VS Code Copilot, Antigravity, Gemini CLI, Cline, Roo Code, OpenCode, or Zed)
 - Microsoft Edge or Google Chrome *(optional, for PNG report images)*
 - FFmpeg *(optional, for video preview frames)*
@@ -39,7 +39,7 @@ Launch with `maze ui` (or `node bin/maze.js ui` from a source checkout). The das
 ![Maze Build tab](dashboard-create.png)
 
 - **Prompt-first workflow:** Describe what you want built, or click one of the starter examples.
-- **8 Fields & Starter Packs:** Pick a field (Video & Animation, Websites & Web design, Apps & Project building, 3D & Games, Documents & Slides, Data & Charts, Marketing & Content, Code quality), narrow by sub-category, or apply one of **6 built-in Starter Packs** (`Next.js SaaS Launch Pack`, `Animated Explainer Video Pack`, `High-Converting Landing Page Pack`, `Data Analysis & Executive Deck Pack`, `Interactive 3D Web Experience Pack`, `Security & Code Quality Audit Pack`).
+- **16 Fields & Starter Packs:** Pick a field from the [field inventory](../catalog/fields.json), narrow by sub-category, or apply one of **10 built-in Starter Packs** including `Next.js SaaS Launch Pack`, `Animated Explainer Video Pack`, `High-Converting Landing Page Pack`, `Data Analysis & Executive Deck Pack`, `Interactive 3D Web Experience Pack`, `Security & Code Quality Audit Pack`.
 - **Control exact skills:** Uncheck any skill in the preview sidebar, or click its name to read its `SKILL.md` in the **Skill Inspector** before running.
 - **Two modes:**
   - **New folder:** Builds from scratch into a fresh folder (automatically increments `-2`, `-3` on repeated topics and cleans `.maze/` for easy retries).
@@ -74,6 +74,10 @@ Launch with `maze ui` (or `node bin/maze.js ui` from a source checkout). The das
 - Shows every detected AI tool with its exact config path, connection status, and prompt-hook status.
 - One-click **Connect / Disconnect** and **Sync project** (`maze sync`).
 
+Selecting subcategories limits suggested specialists to those categories. A shared token saver can still be included. Packs store up to 12 members. Choose at most five per build. An explicitly empty selection stays empty.
+
+Use `maze jobs cancel <id>` or the dashboard to cancel a running job. Maze waits up to three seconds for another process to acknowledge the request. Check job status if the owner did not respond.
+
 ## Portable Project Setup (`maze.json` + `maze sync`)
 
 Commit a tiny `maze.json` in any project repository so teammates share the same skills (pinned by commit in a `"pins"` map in `maze.json` or by your Maze catalog version) without committing megabytes of skill files:
@@ -97,6 +101,12 @@ maze sync
 ```
 
 Maze downloads each pinned skill and copies it into both `.agents/skills/` (read natively by Codex, Cursor, Windsurf, Antigravity, Gemini CLI, Copilot, Cline, Roo, OpenCode, and Zed) and `.claude/skills/` (read by Claude Code). Existing folders not managed by Maze are never overwritten.
+
+Use `maze sync --dir <project> --clean` to remove managed copies in another project. A positional path is rejected. Updates stage both copies before replacement and attempt rollback on failure. If recovery fails, preserve the reported backup for manual recovery.
+
+## Reviewing a large package
+
+Run `maze extract owner/repo/skill --include SKILL.md --include references/` to copy only selected files to a fresh review directory. The command always includes SKILL.md, retains the 5 MiB and 400-file limits and reports the resolved commit and number of omissions. It does not install the package. Check licenses, scripts, assets and unresolved references before importing a complete reviewed subset with `maze add <folder> --field <id>`.
 
 ## Custom Skills & Shareable Packs
 

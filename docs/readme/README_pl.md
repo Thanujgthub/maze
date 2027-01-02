@@ -6,12 +6,12 @@
 
 **Jeden niewielki katalog. Ładowany na żądanie.**
 
-Udostępnij dowolnemu agentowi kodującemu MCP 257 zweryfikowanych umiejętności eksperckich z 8 dziedzin — bez zapełniania dysku i rozdymania kontekstu.<br />
+Udostępnij dowolnemu agentowi kodującemu MCP katalog umiejętności eksperckich na żądanie z wielu dziedzin — bez zapełniania dysku i rozdymania kontekstu.<br />
 Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje, a wtedy są pobierane z przypiętego commita GitHub do ograniczonej lokalnej pamięci podręcznej.
 
 [![Gwiazdki GitHub](https://img.shields.io/github/stars/Thanujgthub/maze?style=flat-square&logo=github)](https://github.com/Thanujgthub/maze/stargazers)
-[![Zweryfikowane umiejętności](https://img.shields.io/badge/vetted%20skills-257%20across%208%20fields-1d4ed8?style=flat-square)](#what-maze-covers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
+[![Katalog na żądanie](https://img.shields.io/badge/catalog-on--demand-1d4ed8?style=flat-square)](../../README.md#what-maze-covers)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12.0-339933?style=flat-square&logo=node.js&logoColor=white)](#get-started)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · **Polski** · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
@@ -20,9 +20,9 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 <br />
 
-<img src="../maze-promo-poster.png" alt="Maze: jeden niewielki katalog 257 zweryfikowanych umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
+<img src="../maze-promo-poster.png" alt="Maze: kompaktowy katalog umiejętności ładowanych na żądanie, z wyszukiwaniem BM25F rozpoznającym intencje, inspektorem umiejętności i ograniczoną pamięcią podręczną LRU." width="1000" />
 
-<sub>257 zweryfikowanych umiejętności w katalogu o rozmiarze ~397 KB. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
+<sub>Kompaktowy katalog zawierający wyłącznie metadane. Pliki są pobierane tylko wtedy, gdy wymaga tego zadanie, i mieszczą się w ustalonym limicie miejsca.</sub>
 
 </div>
 
@@ -30,12 +30,12 @@ Umiejętności pozostają zdalne, dopóki zadanie faktycznie ich nie potrzebuje,
 
 Umiejętność agenta (skill) to folder z plikiem `SKILL.md`, który uczy kodującego agenta AI, jak dobrze wykonać określony rodzaj pracy. W sieci istnieje ponad milion publicznych umiejętności, a instalowanie dziesiątek z nich zapełnia dysk i zaśmieca każdą sesję.
 
-Maze zamienia to w **katalog na żądanie**. Dostarcza kompaktowy katalog **257 sprawdzonych umiejętności** w **8 dziedzinach**, lokalnie dopasowuje prompty za pomocą wyszukiwania BM25F rozpoznającego intencje, skanuje każdy plik pod kątem ryzykownych wzorców i pobiera umiejętność z przypiętego commita GitHub dopiero wtedy, gdy zadanie naprawdę jej potrzebuje. Korzystaj z niego przez MCP, natywne hooki promptów, CLI lub lokalny panel z 4 zakładkami.
+Maze zamienia to w **katalog na żądanie**. Dostarcza kompaktowy katalog **sprawdzonych umiejętności z wielu dziedzin**, lokalnie dopasowuje prompty za pomocą wyszukiwania BM25F rozpoznającego intencje, skanuje każdy plik pod kątem ryzykownych wzorców i pobiera umiejętność z przypiętego commita GitHub dopiero wtedy, gdy zadanie naprawdę jej potrzebuje. Korzystaj z niego przez MCP, natywne hooki promptów, CLI lub lokalny panel z 4 zakładkami.
 
 <a id="get-started"></a>
 ## Pierwsze kroki
 
-Wymaga **Node.js 20 lub nowszego**.
+Wymaga **Node.js 22.12.0 lub nowszego**.
 
 ### 1. Klonowanie i instalacja
 
@@ -72,15 +72,15 @@ node bin/maze.js uninstall all
 node bin/maze.js ui
 ```
 
-Panel nasłuchuje wyłącznie na `127.0.0.1`, używa tajnego tokenu generowanego przy każdym uruchomieniu i pozwala przeglądać wszystkie 257 umiejętności, testować prompty na żywo, uruchamiać budowanie oraz porównywać wyniki przed i po.
+Panel nasłuchuje wyłącznie na `127.0.0.1`, używa tajnego tokenu generowanego przy każdym uruchomieniu i pozwala przeglądać cały katalog umiejętności, testować prompty na żywo, uruchamiać budowanie oraz porównywać wyniki przed i po.
 
 ## Prezentacja możliwości
 
 ### Buduj od zera lub ulepszaj istniejące repozytorium git
 
-<img src="../dashboard-create.png" alt="Zakładka Build w Maze pokazująca pole promptu, 8 dziedzin umiejętności, pakiety startowe oraz tryby New folder / Enhance git repo." width="800" />
+<img src="../dashboard-create.png" alt="Zakładka Build w Maze pokazująca pole promptu, dziedziny umiejętności, pakiety startowe oraz tryby New folder / Enhance git repo." width="800" />
 
-Wybierz dziedzinę lub jeden z 6 wbudowanych pakietów startowych (Starter Packs), podejrzyj dokładnie umiejętności, które dostarczy Maze, i uruchom zadanie w nowym folderze albo bezpiecznie w izolowanej gałęzi `git worktree` bez naruszania drzewa roboczego.
+Wybierz dziedzinę lub jeden z wbudowanych pakietów startowych (Starter Packs), podejrzyj dokładnie umiejętności, które dostarczy Maze, i uruchom zadanie w nowym folderze albo bezpiecznie w izolowanej gałęzi `git worktree` bez naruszania drzewa roboczego.
 
 ### Ślepy test porównawczy przed i po
 
@@ -102,26 +102,14 @@ Zobacz każde wykryte narzędzie AI, ścieżkę do jego konfiguracji, stan poł�
 
 Maze przestrzega trzech ścisłych zasad:
 
-1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane (~397 KB dla 257 umiejętności przypiętych do dokładnych commitów GitHub). Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
+1. **Katalog, nie instalacja.** `catalog/catalog.json` przechowuje wyłącznie metadane dla wpisów przypiętych do dokładnych commitów GitHub. Pliki pobierają się do `~/.maze/cache` przy pierwszym użyciu i są automatycznie usuwane w kolejności LRU po przekroczeniu limitu miejsca (domyślnie `200 MB`), z wyjątkiem umiejętności chronionych przez `keep`.
 2. **Umiejętności pomagają, nigdy nie ograniczają.** Maze przedstawia maksymalnie 5 umiejętności jako opcjonalne materiały specjalistyczne. Twoje polecenie i osąd agenta zawsze mają pierwszeństwo; niepowiązane prompty nie zwracają nic.
-3. **Tekst umiejętności jest niezaufany.** Maze nigdy nie uruchamia plików umiejętności. Każde pobieranie weryfikuje ścieżki i rozmiary, skanuje pod kątem ryzykownych wzorców (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`) i odmawia przekazania agentom oznaczonych, niezweryfikowanych umiejętności.
+3. **Tekst umiejętności jest niezaufany.** Maze nigdy nie uruchamia plików umiejętności. Każde pobieranie weryfikuje ścieżki i rozmiary, skanuje pod kątem ryzykownych wzorców (`prompt-injection`, `remote-exec`, `secrets`, `destructive`, `obfuscated`, `review-required`) i odmawia przekazania agentom oznaczonych, niezweryfikowanych umiejętności.
 
 <a id="what-maze-covers"></a>
 ## Co obejmuje Maze
 
-| Dziedzina | ID | Umiejętności | Najważniejsze elementy |
-|---|---|---:|---|
-| **Wideo i animacja** | `video` | 22 | HyperFrames, Remotion, **Sculta** (bezgłowy silnik 3D w Rust), FFmpeg, motion design Lottie, napisy i krótkie formy |
-| **Strony WWW i projektowanie webowe** | `web` | 27 | shadcn/ui, GSAP (Core, ScrollTrigger, Plugins, React), Tailwind v4, dostępność WCAG 2.2, Core Web Vitals |
-| **Aplikacje i tworzenie projektów** | `app` | 41 | Next.js, Supabase, Cloudflare, Expo / React Native, kreator MCP, Vercel AI SDK, Gemini API, Azure, CI/CD |
-| **3D i gry** | `3d` | 41 | **Sculta**, Three.js i R3F, Godot 4, Unity 6, PixiJS v8, potoki zasobów glTF, CAD build123d |
-| **Dokumenty i prezentacje** | `docs` | 30 | PowerPoint (`.pptx`), Excel (`.xlsx`), Word (`.docx`), PDF, diagramy Mermaid, ADR, runbooki i dokumentacja techniczna |
-| **Dane i wykresy** | `data` | 19 | Rygor statystyczny, wizualizacje matplotlib/plotly, wzorce PyTorch, głębokie analizy, Search Console i RevOps |
-| **Marketing i treści** | `marketing` | 32 | Techniczne i AI SEO, diagnostyka płatnych reklam, śledzenie konwersji, copywriting, media społecznościowe i kampanie e-mail |
-| **Jakość kodu** | `quality` | 32 | Audyty bezpieczeństwa, testy Playwright i Vitest, TDD, systematyczne debugowanie, dobre praktyki Go i Swift |
-| **Oszczędzanie tokenów** | — | 19 | caveman, ponytail, handoff, Graphify, agent-browser, DuckDB, Defuddle, ast-grep, LiteParse |
-
-*(6 umiejętności obejmuje dwie dziedziny, co daje łącznie **257 unikalnych zweryfikowanych umiejętności**.)*
+Zobacz [README.md](../../README.md#what-maze-covers), aby sprawdzić aktualną listę dziedzin, liczebność katalogu, wpisy wstrzymane do przeglądu i narzędzia oszczędzające tokeny.
 
 ## Co jeszcze znajdziesz w pakiecie
 

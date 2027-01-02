@@ -1,6 +1,6 @@
 // Local project stack detection from common manifest files.
 // Read-only filesystem inspection; ignores malformed files gracefully.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DEP_TO_TAG = [
@@ -155,6 +155,24 @@ export function detectStack(dir) {
     sources.push('project.godot');
     addFieldVote(fieldVotes, '3d', 3);
   }
+  if (existsSync(join(dir, 'ProjectSettings', 'ProjectVersion.txt'))) {
+    tags.add('unity');
+    sources.push('ProjectSettings/ProjectVersion.txt');
+    addFieldVote(fieldVotes, '3d', 3);
+  }
+  try {
+    const entries = readdirSync(dir);
+    if (entries.some((f) => /\.blend$/i.test(f))) {
+      tags.add('blender');
+      sources.push('*.blend');
+      addFieldVote(fieldVotes, '3d', 3);
+    }
+    if (entries.some((f) => /\.scad$/i.test(f))) {
+      tags.add('openscad');
+      sources.push('*.scad');
+      addFieldVote(fieldVotes, '3d', 3);
+    }
+  } catch {}
   if (existsSync(join(dir, 'Dockerfile')) || existsSync(join(dir, 'docker-compose.yml')) || existsSync(join(dir, 'compose.yaml'))) {
     tags.add('docker');
     sources.push('Docker');

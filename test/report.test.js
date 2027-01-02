@@ -19,6 +19,8 @@ test('verdict and delta', async () => {
   const cases = [
     [[row(5, 8), row(5, 7)], 'better', 50],
     [[row(100, 102)], 'same', 2],
+    [[row(100, 102.01)], 'better', 2.01],
+    [[row(100, 97.99)], 'worse', -2.01],
     [[row(100, 98)], 'same', -2],
     [[row(10, 6)], 'worse', -40],
     [[row(0, 3)], 'better', null],

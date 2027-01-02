@@ -1,12 +1,13 @@
 // Durable build jobs stored under ~/.maze/jobs/<id>/ so reloads and restarts keep history.
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, openSync, fstatSync, readSync, closeSync, writeFileSync, appendFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { join } from 'node:path';
 import { home, readJson, writeJson } from '../infra/storage.js';
 
 const jobsDir = () => join(home(), 'jobs');
 const jobDir = (id) => join(jobsDir(), id);
-const active = new Map(); // id -> { job, controller }
+const active = new Map();
 
 function sanitizeJobId(id) {
   return typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
@@ -45,17 +46,29 @@ function persist(job) {
   } catch {}
 }
 
-function readDiskJob(id) {
+function readLogTail(id) {
+  let fd;
+  try {
+    fd = openSync(join(jobDir(id), 'log.txt'), 'r');
+    const size = fstatSync(fd).size;
+    const limit = 256 * 1024;
+    const buffer = Buffer.alloc(Math.min(size, limit + 1));
+    const start = size - buffer.length;
+    const count = readSync(fd, buffer, 0, buffer.length, start);
+    const lines = buffer.toString('utf8', 0, count).split(/\r?\n/);
+    if (size > limit) lines.shift(); // The first line may start mid-character.
+    return lines.filter(Boolean).slice(-500);
+  } catch {
+    return [];
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+function readDiskJob(id, withLog = true) {
   if (!sanitizeJobId(id)) return null;
   const meta = readJson(join(jobDir(id), 'job.json'), null);
-  if (!meta) return null;
-  let log = [];
-  const logFile = join(jobDir(id), 'log.txt');
-  if (existsSync(logFile)) {
-    try {
-      log = readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean).slice(-500);
-    } catch {}
-  }
+  if (!meta || meta.id !== id) return null;
   // Only mark "running" -> "interrupted" when this process does not own it and its recorded PID is dead.
   if (meta.status === 'running' && !active.has(id) && (!meta.pid || meta.pid === process.pid || !pidAlive(meta.pid))) {
     meta.status = 'interrupted';
@@ -66,7 +79,7 @@ function readDiskJob(id) {
       writeJson(join(jobDir(id), 'job.json'), meta);
     } catch {}
   }
-  return { ...meta, log };
+  return withLog ? { ...meta, log: readLogTail(id) } : meta;
 }
 
 export function createJobRecord(opts) {
@@ -91,14 +104,19 @@ export function createJobRecord(opts) {
     result: undefined,
     error: undefined,
   };
-  active.set(id, { job, controller });
+  const requestFile = join(jobDir(id), 'cancel.json');
+  const timer = setInterval(() => {
+    const request = readJson(requestFile, null);
+    if (request?.expiresAt > Date.now()) cancelJob(id);
+  }, 200).unref();
+  active.set(id, { job, controller, timer });
   persist(job);
   return { job, signal: controller.signal };
 }
 
 export function updateJob(id, patch) {
   const entry = active.get(id);
-  if (!entry) return;
+  if (!entry || entry.job.status === 'cancelled') return;
   Object.assign(entry.job, patch, { updatedAt: new Date().toISOString() });
   persist(entry.job);
 }
@@ -119,46 +137,63 @@ export function appendJobLog(id, line) {
 export function finishJob(id, patch) {
   const entry = active.get(id);
   if (!entry) return;
-  Object.assign(entry.job, patch, { updatedAt: new Date().toISOString() });
-  persist(entry.job);
+  clearInterval(entry.timer);
+  updateJob(id, patch);
   active.delete(id);
 }
 
 export function cancelJob(id) {
   const entry = active.get(id);
   if (!entry) return false;
+  clearInterval(entry.timer);
   entry.job.status = 'cancelled';
   entry.job.phase = 'cancelled';
   entry.job.error = 'Cancelled by user';
   entry.job.updatedAt = new Date().toISOString();
-  persist(entry.job);
   entry.controller.abort();
+  persist(entry.job);
   return true;
 }
 
+// Only the owner publishes cancelled, after dispatching the abort signal.
+export async function requestJobCancellation(id) {
+  const job = getJob(id);
+  if (job?.status !== 'running') return false;
+  if (cancelJob(job.id)) return true;
+  const expiresAt = Date.now() + 3000;
+  writeJson(join(jobDir(job.id), 'cancel.json'), { expiresAt });
+  do {
+    await delay(100);
+    const current = readDiskJob(job.id, false);
+    if (current?.status !== 'running') return current?.status === 'cancelled';
+  } while (Date.now() < expiresAt);
+  throw new Error(`Job owner did not acknowledge cancellation: ${job.id}`);
+}
+
+function jobIds() {
+  const names = existsSync(jobsDir()) ? readdirSync(jobsDir()).filter(sanitizeJobId) : [];
+  return new Set([...names, ...active.keys()]);
+}
+
 export function getJob(id) {
-  const entry = active.get(id);
-  if (entry) return entry.job;
-  const exact = readDiskJob(id);
+  if (!sanitizeJobId(id)) return undefined;
+  const exact = active.get(id)?.job ?? readDiskJob(id);
   if (exact) return exact;
-  if (typeof id === 'string' && /^[\w-]{6,80}$/.test(id)) {
-    const matches = listJobs().filter((j) => j.id.startsWith(id));
-    if (matches.length === 1) return matches[0];
+  if (id.length < 6) return undefined;
+  let match;
+  for (const name of jobIds()) {
+    if (!name.startsWith(id) || !(active.has(name) || readDiskJob(name, false))) continue;
+    if (match) return undefined;
+    match = name;
   }
-  return undefined;
+  if (match) return active.get(match)?.job ?? readDiskJob(match) ?? undefined;
 }
 
 export function listJobs(limit = 50) {
-  const byId = new Map();
-  if (existsSync(jobsDir())) {
-    for (const name of readdirSync(jobsDir())) {
-      if (!sanitizeJobId(name)) continue;
-      const disk = readDiskJob(name);
-      if (disk) byId.set(name, disk);
-    }
-  }
-  for (const [id, { job }] of active) byId.set(id, job);
-  return [...byId.values()]
+  return [...jobIds()]
+    .map(id => active.get(id)?.job ?? readDiskJob(id, false))
+    .filter(Boolean)
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-    .slice(0, limit);
+    .slice(0, limit)
+    .map(job => active.has(job.id) ? job : { ...job, log: readLogTail(job.id) });
 }

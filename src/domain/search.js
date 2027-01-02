@@ -55,14 +55,14 @@ const IDIOM_MASKS = [
 // Tool/framework tokens that must NOT be broadcast onto sibling skills in the same subcategory
 // unless the skill itself actually mentions them.
 const SPECIFIC_TECH = new Set([
-  'flutter', 'dart', 'swift', 'swiftui', 'kotlin', 'expo', 'react', 'nextjs', 'vue', 'nuxt', 'svelte', 'sveltekit',
+  'firecrawl', 'flutter', 'dart', 'swift', 'swiftui', 'kotlin', 'expo', 'react', 'nextjs', 'vue', 'nuxt', 'svelte', 'sveltekit',
   'astro', 'angular', 'tailwind', 'shadcn', 'gsap', 'framer', 'lottie', 'remotion', 'hyperframes', 'manim', 'ffmpeg',
   'fastapi', 'django', 'flask', 'nodejs', 'golang', 'rust', 'laravel', 'rails', 'postgres', 'postgresql', 'mysql',
   'sqlite', 'supabase', 'redis', 'mongodb', 'prisma', 'drizzle', 'docker', 'kubernetes', 'k8s', 'terraform', 'helm',
   'azure', 'aws', 'gcp', 'cloudflare', 'vercel', 'threejs', 'webgl', 'pixijs', 'godot', 'unity', 'unreal', 'blender', 'sculta',
   'pandas', 'polars', 'duckdb', 'pytorch', 'tensorflow', 'scikit', 'xgboost', 'd3js', 'd3', 'echarts', 'plotly',
   'matplotlib', 'streamlit', 'playwright', 'cypress', 'jest', 'vitest', 'pytest', 'figma', 'excel', 'xlsx', 'pptx',
-  'docx', 'pdf', 'powerpoint', 'latex', 'typst', 'whisper',
+  'docx', 'pdf', 'powerpoint', 'latex', 'typst', 'whisper', 'openai',
 ]);
 const SPECIFIC_TECH_STEMS = new Set([...SPECIFIC_TECH].map(stem));
 
@@ -76,6 +76,7 @@ const TECH_CONFLICTS = [
   ['fastapi', ['golang', 'laravel', 'rails', 'azure']],
   ['django', ['golang', 'laravel', 'rails', 'fastapi']],
   ['remotion', ['manim', 'hyperframes']],
+  ['hyperframes', ['remotion', 'manim']],
   ['manim', ['remotion', 'hyperframes']],
   ['blender', ['threejs', 'godot', 'unity']],
   ['postgres', ['duckdb', 'mongodb', 'upstash', 'redis', 'lark', 'wecom']],
@@ -166,7 +167,7 @@ const pairs = (list) => list.slice(1).map((w, i) => `${list[i]} ${w}`);
 // Extract positive clauses and negated tokens so "no code review needed, edit the handbook"
 // suppresses "code" and "review" in the negated clause while preserving "edit employee handbook".
 function parseClauses(text) {
-  const normalized = sanitizePrompt(text);
+  const normalized = sanitizePrompt(text).replace(/\b(?:do not|don't|never) forget to\b/gi, ' ');
   const clauses = normalized
     .split(/(?:[.!?;,\n]+|\s+\b(?:but|instead|rather)\b\s+)/i)
     .map((c) => c.trim())
@@ -195,7 +196,6 @@ function parseClauses(text) {
 
   return {
     sanitized: normalized,
-    raw: rawWords(normalized),
     words: positiveTokens,
     unique: [...new Set(positiveTokens)],
     pairs: positivePairs,
@@ -314,9 +314,15 @@ export const inSubs = (skill, field, subs) =>
       (!field && skill.subs?.some((x) => x.endsWith(`/${s}`))),
   );
 
+// Field-based fallback must respect the same explicit exclusions as ranked matches.
+export function technologyFilter(query, parsed = parseClauses(query)) {
+  const excluded = new Set(parsed.suppressed.filter(w => SPECIFIC_TECH_STEMS.has(w)));
+  return skill => !excluded.size || !contentWords(sanitizePrompt(`${skill.name || ''} ${skill.id?.split('/')[0] || ''}`)).some(w => excluded.has(w));
+}
+
 function conflictFactor(entry, queryRawSet) {
   for (const [wanted, rivals] of TECH_CONFLICTS) {
-    if (!queryRawSet.has(wanted)) continue;
+    if (!queryRawSet.has(wanted) && !queryRawSet.has(stem(wanted))) continue;
     const hasWanted = entry.ownRaw.has(wanted) || entry.ownSet.has(stem(wanted));
     if (hasWanted) continue;
     if (rivals.some((r) => entry.ownRaw.has(r) || entry.ownSet.has(stem(r)))) return 0.25;
@@ -351,7 +357,8 @@ export function searchIndex(index, query, opts = {}) {
   if (!unique.length) return [];
 
   const isPolicyOnly = parsed.sanitized.includes('conduct_policy') || parsed.sanitized.includes('hr_handbook');
-  const queryRawSet = new Set(parsed.raw.map((w) => w.replace(/\.js$/, 'js')));
+  const queryRawSet = new Set(parsed.words);
+  const allowed = technologyFilter(query, parsed);
   const stackSet = new Set((stack || []).map((t) => stem(String(t).toLowerCase())));
   const maxOut = Math.max(0, Math.min(limit, allowMore ? 50 : 5));
   const hits = [];
@@ -359,7 +366,8 @@ export function searchIndex(index, query, opts = {}) {
   for (const entry of index.entries) {
     const { skill, tfs, lengths, phrases, nameOrLabelSet, ownRaw, ownSet } = entry;
     if (field && !skill.fields?.includes(field)) continue;
-    if (!inSubs(skill, field, subs)) continue;
+    if (strict && skill.flags?.includes('review-required')) continue;
+    if (!inSubs(skill, field, subs) || !allowed(skill)) continue;
     if (isPolicyOnly && !queryRawSet.has('pull') && !queryRawSet.has('bug') && skill.fields?.includes('quality')) continue;
 
     let bm25 = 0;
@@ -411,12 +419,13 @@ export function searchIndex(index, query, opts = {}) {
 
     // Gate before boosting: prevent long irrelevant text from hitting single words by chance.
     const share = strongHits / unique.length;
-    const clear =
+    const named = !strict && field && skill.name?.length >= 5 && queryRawSet.has(stem(skill.name.toLowerCase()));
+    const clear = named ||
       matchedPhrases.length > 0 ||
       (strict
         ? strongHits >= 2 && share >= 0.15
         : strongHits >= 1 &&
-          share >= 0.1 &&
+          (share >= 0.1 || matchedTerms.length >= 3) &&
           (unique.length < 3 ||
             matchedTerms.length >= 2 ||
             unique.some((w) => (SPECIFIC_TECH.has(w) || SPECIFIC_TECH_STEMS.has(w)) && nameOrLabelSet.has(w))));
@@ -456,16 +465,127 @@ export function searchIndex(index, query, opts = {}) {
 }
 
 /**
- * The one token saver worth pairing with a task: first one whose own words the task uses, then the general ones,
- * the most specialised first. `usable` says whether a saver may be brought at all (flags, installed tools).
+ * The one token saver worth pairing with a task: first an explicit trigger, then a task-specific saver
+ * whose own intent matches, then the general ones, the most specialised first. `usable` says whether
+ * a saver may be brought at all (flags, installed tools).
  */
 export function pickSaver(skills, text, inFields, usable = () => true) {
   const wanted = [inFields].flat();
-  const words = new Set(parseClauses(text).words);
-  const fits = (s) => !s.saver.when || s.saver.when.some((phrase) => contentWords(phrase).every((w) => words.has(w)));
+  const parsed = parseClauses(text);
+  const words = new Set(parsed.words);
+  const hasWord = (w) => words.has(w);
+  const saverKey = (s) => s.name || s.id?.split('/').pop() || '';
+
+  // Inspect raw text (minus fenced code blocks) so explicit triggers like /caveman-commit,
+  // /caveman-compress, and memory filenames like CLAUDE.md survive sanitizePrompt().
+  const raw = String(text || '')
+    .replace(/```[\s\S]*?(```|$)/g, ' ')
+    .normalize('NFKC')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\b(?:do not|don't|never) forget to\b/gi, ' ')
+    .replace(/\b(?:(?:have )?no idea|not sure|not only|(?:don't|do not) (?:know|stop until)|without (?:a )?proxy|no filler)\b/gi, ' ');
+
+  const rawClauses = raw
+    .split(/(?:\.(?=\s|$)|[!?;,\n]+|\s+\b(?:but|instead|rather)\b\s+)/i)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  const posParts = [];
+  const negParts = [];
+  for (const clause of rawClauses) {
+    const neg = NEGATION_RE.exec(clause);
+    if (neg) {
+      const before = clause.slice(0, neg.index).trim();
+      const after = clause.slice(neg.index + neg[0].length).trim();
+      if (before) posParts.push(before);
+      if (after) negParts.push(after);
+    } else {
+      posParts.push(clause);
+    }
+  }
+  const posText = posParts.join(' ; ');
+  const negText = negParts.join(' ; ');
+
+  // Never pair context-compressing savers when the prompt forbids compression or asks for full/lossless detail.
+  const noLossContext =
+    /\b(?:no|not|without|avoid|skip|never|don't|do not)\s+(?:any\s+)?(?:compress\w*|compact\w*|summariz\w*|summaris\w*|truncat\w*|trim(?:ming)?|shorten\w*|condens\w*|abbreviat\w*|omit(?:ting)?|drop(?:ping)?)\b/i.test(raw) ||
+    /\b(?:don't|do not|never|without|no)\s+(?:los(?:e|ing)|miss(?:ing)?|skip(?:ping)?|drop(?:ping)?)\s+(?:any\s+)?(?:important\s+)?(?:detail|details|context|info|information|error|errors|line|lines|warning|warnings|finding|findings|stack\s*trace|instructions?)\b/i.test(raw) ||
+    /\b(?:verbatim|uncompressed|untruncated|unabridged|lossless|no\s+omissions?|nothing\s+omitted)\b/i.test(raw) ||
+    /\b(?:full|entire|complete|raw|unfiltered)\s+(?:output|log|logs|diff|payload|response|context|transcript|trace|stack\s*trace|file|details?)\b/i.test(raw) ||
+    /\b(?:in\s+full|every\s+(?:single\s+)?(?:line|detail|item|entry|row|finding)|all\s+(?:lines|details|stack\s*traces))\b/i.test(raw);
+
+  const stopCaveman = /\b(?:stop\s+caveman|normal\s+mode|no\s+caveman|not\s+terse|(?:don't|do not)\s+be\s+terse)\b/i.test(raw);
+  const noTerse = stopCaveman || noLossContext;
+
+  const mentionsSecretFile = /(?:^|[\s"'`(/\\])(?:\.env(?:\.\w+)?|\.netrc|credentials(?:\.\w+)?|secrets?(?:\.\w+)?|id_rsa|id_ed25519)(?=$|[\s"'`),.!?:;])/i.test(raw);
+
+  const escapeRe = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hasName = (src, pattern) => new RegExp(`(?:^|[\\s"'\`(])${pattern}(?=$|[\\s"'\`),.!?:;])`, 'i').test(src);
+
+  const EXPLICIT_TRIGGERS = {
+    __proto__: null,
+    'caveman-compress': '\\/?caveman-compress',
+    'caveman-commit': '(?:\\/?caveman-commit|\\/commit)',
+    'caveman-review': '\\/?caveman-review',
+    headroom: '(?:\\/headroom|(?:use|with|run|apply|enable)\\s+headroom|headroom\\s+skill)',
+    caveman: '(?:\\/caveman|caveman\\s+mode|talk\\s+like\\s+caveman|(?:use|with)\\s+caveman)',
+    ponytail: '(?:\\/ponytail|ponytail\\s+mode|(?:use|with)\\s+ponytail)',
+  };
+
+  const COMPRESSORS = new Set(['headroom', 'caveman-compress']);
+  const TERSE = new Set(['caveman', 'caveman-review', 'caveman-commit', 'ponytail']);
+  const GATED = new Set(['headroom', 'caveman-compress', 'caveman-commit']);
+
+  const headroomAction = (() => {
+    const toolOutput = /\b(?:output|outputs|payload|payloads|json|logs?|pytest|grep|ripgrep|search\s+results?|tool\s+results?|tool\s+outputs?|conversation(?:\s+history)?|diffs?|source\s+file)\b/i.test(posText);
+    const compressAction = /\b(?:compress|compact|trim|shrink|condense|summarize|summarise)\b/i.test(posText);
+    const tooLong = /\b(?:this|output|log|logs|payload|json|grep|ripgrep|diff|results?)\s+(?:is|are)\s+too\s+long\b/i.test(posText);
+    return tooLong || (compressAction && toolOutput);
+  })();
+  const headroomPressure = /\b(?:context\s+(?:is\s+)?(?:full|limit|window|budget|compression)|running\s+out\s+of\s+context|out\s+of\s+context|token\s+(?:budget|cost|compression|saving|optimization)|too\s+many\s+tokens|reduce\s+tokens|save\s+tokens|fewer\s+tokens)\b/i.test(posText);
+
+  const compressMemory = (() => {
+    if (mentionsSecretFile) return false;
+    const verb = /\b(?:compress|compact|shrink|minify|condense)\b/i.test(posText);
+    const target = /(?:^|[\s"'`(/\\])(?:claude\.md|agents\.md|memory\.md|todo\.md)(?=$|[\s"'`),.!?:;])|\b(?:memory\s+files?|todo\s+lists?|preferences\s+files?|instructions?\s+files?)\b/i.test(posText);
+    return verb && target;
+  })();
+
+  const commitIntent = /\b(?:commit\s+(?:message|msg)|(?:write|draft|generate|craft|make)\s+(?:a\s+|an\s+|the\s+)?(?:git\s+|terse\s+|short\s+)?commit|conventional\s+commits?)\b/i.test(posText);
+
+  const tierOf = (s) => {
+    const id = saverKey(s);
+    if (COMPRESSORS.has(id) && noLossContext) return 0;
+    if (id === 'caveman-compress' && mentionsSecretFile) return 0;
+    if (TERSE.has(id) && noTerse) return 0;
+    if (id.startsWith('caveman') && stopCaveman) return 0;
+
+    const explicitPat = EXPLICIT_TRIGGERS[id];
+    const isNegated =
+      (id && hasName(negText, `\\/?${escapeRe(id)}`)) ||
+      (explicitPat && hasName(negText, explicitPat) && !hasName(posText, explicitPat));
+    if (isNegated) return 0;
+
+    if (explicitPat && hasName(posText, explicitPat)) return 4;
+    if (id === 'caveman-compress') return compressMemory ? 3 : 0;
+    if (id === 'caveman-commit') return commitIntent ? 3 : 0;
+    if (id === 'headroom') return headroomAction ? 3 : headroomPressure ? 2 : 0;
+
+    if (s.saver.when) {
+      const hit = s.saver.when.some((phrase) => {
+        const cw = contentWords(phrase);
+        return cw.length > 0 && cw.every(hasWord);
+      });
+      return hit ? 2 : 0;
+    }
+    return GATED.has(id) ? 0 : 1;
+  };
+
   return skills
-    .filter((s) => s.saver && s.saver.pair !== false && s.fields?.some((f) => wanted.includes(f)) && fits(s) && usable(s))
-    .sort((a, b) => Boolean(b.saver.when) - Boolean(a.saver.when) || a.fields.length - b.fields.length || b.score - a.score)[0];
+    .filter((s) => s.saver && s.saver.pair !== false && s.fields?.some((f) => wanted.includes(f)) && usable(s))
+    .map((s) => ({ s, tier: tierOf(s) }))
+    .filter(({ tier }) => tier > 0)
+    .sort((a, b) => b.tier - a.tier || (a.s.fields?.length || 0) - (b.s.fields?.length || 0) || (b.s.score || 0) - (a.s.score || 0))[0]?.s;
 }
 
 /**

@@ -59,7 +59,7 @@ const ids = (hits) => hits.map((h) => h.skill.name);
 test('missing catalog gives no skills, fields still load', () => {
   process.env.MAZE_CATALOG = join(scratch, 'absent.json');
   assert.deepEqual(maze.loadCatalog().skills, []);
-  assert.equal(maze.loadCatalog().fields.length, 8);
+  assert.equal(maze.loadCatalog().fields.length, 16);
   assert.deepEqual(maze.find('animated video'), []);
 });
 
@@ -172,6 +172,7 @@ test('explicit pins cannot replace the catalog or remote default in peek and use
     const preview = await maze.peek(id);
     assert.equal(preview.skillMd, '# Default');
     assert.equal(preview.ref, REF);
+    assert.equal(preview.cached, false);
     assert.equal(meta().byPin, true);
     const normal = await maze.use(id, opts);
     assert.equal(normal.skillMd, '# Default');
@@ -300,7 +301,9 @@ test('candidates mixes box and topic matches and leaves out what a build must no
     skill('paid-video', 'video', 'animated-video', 'w', 'd', { score: 99, flags: ['needs-key'] }),
     skill('packed-video', 'video', 'animated-video', 'w', 'd', { score: 98, flags: ['obfuscated'] }),
   ]);
-  const names = maze.candidates('trim and encode a clip', 'video', ['animated-video']).map((s) => s.name);
+  const topic = 'trim and encode a clip';
+  assert.deepEqual(maze.candidates(topic, 'video', ['animated-video']).map(s => s.name), ['remotion-video', 'explainer-animation']);
+  const names = maze.candidates(topic, 'video', ['animated-video', 'video-editing']).map((s) => s.name);
   assert.deepEqual(names, ['remotion-video', 'ffmpeg-editing', 'explainer-animation']);
   assert.deepEqual(maze.candidates('', 'video', ['video-editing']).map((s) => s.name), ['ffmpeg-editing']);
 });
@@ -325,4 +328,17 @@ test('remove, keep, list, usage and project round trip', async () => {
   maze.writeProject(dir, { field: 'video', subs: [], skills: [id] });
   assert.deepEqual(maze.readProject(dir).skills, [id]);
   assert.match(readFileSync(join(dir, 'maze.json'), 'utf8'), /video/);
+});
+
+test('cached packages recover missing references and remove obsolete files', async () => {
+  const s = skill('sample', 'web', 'landing-page', 'x', 'y');
+  s.files.push({ path: 'reference.md', size: 4 });
+  catalog([s]);
+  routes['reference.md'] = 'demo';
+  const {dir} = await maze.use(s.id);
+  rmSync(join(dir, 'reference.md'));
+  writeFileSync(join(dir, 'obsolete.md'), 'stale');
+  const repaired = await maze.use(s.id);
+  assert.deepEqual(repaired.files.map(f => f.path).sort(), ['SKILL.md', 'reference.md']);
+  assert.equal(readFileSync(join(dir, 'reference.md'), 'utf8'), 'demo');
 });

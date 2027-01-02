@@ -6,12 +6,12 @@
 //   node scripts/catalog.js licenses             record each skill's license at its pinned commit -> catalog.json, THIRD_PARTY_NOTICES.md
 //   node scripts/catalog.js verify               offline integrity, schema, and safety-scan check
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scan } from '../src/domain/scanner.js';
 import { encodePath, request, resolveRemote } from '../src/infra/network.js';
-import { validId } from '../src/infra/storage.js';
+import { renameWithRetry, validId, checkFileListCollisions, MAX_SKILL_BYTES, MAX_FILES } from '../src/infra/storage.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const work = join(root, 'catalog', 'work');
@@ -20,8 +20,6 @@ const fields = JSON.parse(readFileSync(join(root, 'catalog', 'fields.json'), 'ut
 const PER_FIELD = 60;
 const PER_SUB = 10;
 const MIN_INSTALLS = 300;
-const MAX_SKILL_BYTES = 5 * 1024 * 1024;
-const MAX_FILES = 400;
 const MIN_SCORE = 60;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -157,6 +155,31 @@ async function collect(only = process.argv.slice(3)) {
   }
 }
 
+const catalogFile = join(root, 'catalog', 'catalog.json');
+const readCatalog = () => JSON.parse(readFileSync(catalogFile, 'utf8'));
+
+// Recreate accepted inputs only. Rejected candidates and guide bodies aren't shipped.
+function seed() {
+  const { skills } = readCatalog();
+  for (const group of ['candidates', 'verdicts']) {
+    for (const f of fields) {
+      const file = join(work, group, f.id + '.json');
+      if (existsSync(file)) throw new Error('refusing to overwrite ' + file);
+    }
+  }
+  for (const f of fields) {
+    const candidates = skills.filter(s => !s.saver && s.fields.includes(f.id));
+    const verdicts = candidates.map(({ id, why, score, flags, subs }) => ({
+      id, why, score, flags, keep: true,
+      subs: subs.filter(x => x.startsWith(f.id + '/')).map(x => x.slice(f.id.length + 1)),
+    }));
+    for (const [group, rows] of Object.entries({ candidates, verdicts })) {
+      mkdirSync(join(work, group), { recursive: true });
+      writeFileSync(join(work, group, f.id + '.json'), JSON.stringify(rows, null, 2), { flag: 'wx' });
+    }
+  }
+}
+
 async function build() {
   // Pass 1: union flags across ALL verdicts (including rejected ones!) so no safety flag is ever lost cross-field.
   const globalFlags = new Map();
@@ -215,6 +238,7 @@ async function build() {
         size: c.size,
         installs: c.installs,
         score: v.score,
+        tags: v.tags ?? c.tags,
         flags: mergedFlags,
       });
     }
@@ -224,18 +248,18 @@ async function build() {
     built: new Date().toISOString().slice(0, 10),
     skills: [...skills.values()].sort((a, b) => b.score - a.score || b.installs - a.installs),
   };
-  writeFileSync(join(root, 'catalog', 'catalog.json'), JSON.stringify(out));
-  console.log(`catalog: ${out.skills.length} skills, ${Math.round(JSON.stringify(out).length / 1024)} KB`);
-  await savers();
+  await savers(out);
 }
 
 // Token savers are chosen by hand in catalog/savers.json, so a rebuild adds them back.
-async function savers() {
-  process.env.GITHUB_TOKEN ||= execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
-  const file = join(root, 'catalog', 'catalog.json');
-  const cat = JSON.parse(readFileSync(file, 'utf8'));
+async function savers(cat = readCatalog()) {
+  const prior = new Map(readCatalog().skills.map(s => [s.id, s]));
   const chosen = JSON.parse(readFileSync(join(root, 'catalog', 'savers.json'), 'utf8'));
-  const added = await pool(chosen, 5, async ({ id, ref, installs, score, fields, subs, why, saver, flags }) => {
+  const added = await pool(chosen, 5, async (choice) => {
+    const { id, ref, installs, score, fields, subs, why, saver, flags } = choice;
+    const old = prior.get(id);
+    if (old?.ref === ref) return { ...old, ...choice };
+    process.env.GITHUB_TOKEN ||= execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
     const { name, repo, path, files } = await resolveRemote(id, { ref });
     const md = await (await request(`https://raw.githubusercontent.com/${repo}/${ref}/${path ? encodePath(path) + '/' : ''}SKILL.md`)).text();
     const size = files.reduce((n, x) => n + x.size, 0);
@@ -243,7 +267,25 @@ async function savers() {
   });
   const ids = new Set(added.map((s) => s.id));
   cat.skills = [...cat.skills.filter((s) => !s.saver && !ids.has(s.id)), ...added].sort((a, b) => b.score - a.score || b.installs - a.installs);
-  writeFileSync(file, JSON.stringify(cat));
+  for (const skill of cat.skills) {
+    const old = prior.get(skill.id);
+    if (old?.flags.includes('review-required') && !skill.flags.includes('review-required')) skill.flags.push('review-required');
+    // Primary field and subcategory order are part of the reviewed routing data.
+    for (const key of ['fields', 'subs']) {
+      if (old && !skill.saver) {
+        skill[key] = [...new Set([...old[key].filter(x => skill[key].includes(x)), ...skill[key]])];
+      }
+    }
+    skill.tags ??= old?.tags || [];
+    if (old?.ref === skill.ref) skill.license = old.license;
+  }
+  // Preserve routing tie-breaks on an offline rebuild with unchanged rankings.
+  if (cat.skills.length === prior.size && cat.skills.every(s =>
+    prior.get(s.id)?.score === s.score && prior.get(s.id)?.installs === s.installs)) {
+    const order = new Map([...prior.keys()].map((id, i) => [id, i]));
+    cat.skills.sort((a, b) => order.get(a.id) - order.get(b.id));
+  }
+  publish(cat, false);
   console.log(`savers: ${added.length} added, ${cat.skills.length} skills in total. Run "licenses" next.`);
 }
 
@@ -298,11 +340,18 @@ async function licenses() {
     const stated = /^---\r?\n[\s\S]*?^\s*license\s*:\s*(.+)$[\s\S]*?^---/im.exec(md)?.[1];
     s.license = (own && licenseId((await read(base + own.path)).slice(0, 2000))) || licenseId(stated) || byRepo.get(`${s.repo}@${s.ref}`) || null;
   });
-  writeFileSync(file, JSON.stringify(cat));
+  publish(cat, true);
 
+  notices();
+  const missing = cat.skills.filter((s) => !s.license).map((s) => s.id);
+  console.log(`licenses: ${cat.skills.length - missing.length} stated, ${missing.length} not stated${missing.length ? `: ${missing.join(', ')}` : ''}`);
+}
+
+function notices() {
+  const cat = JSON.parse(readFileSync(join(root, 'catalog', 'catalog.json'), 'utf8'));
   const rows = new Map();
   for (const s of cat.skills) {
-    const key = `${s.repo}\0${s.license || 'Not stated'}`;
+    const key = `${s.repo}\0${s.license || 'Not stated'}\0${s.ref}`;
     rows.set(key, { s, n: (rows.get(key)?.n || 0) + 1 });
   }
   const table = [...rows.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, { s, n }]) => {
@@ -325,19 +374,29 @@ ${table.join('\n')}
 
 Is one of these skills yours, and is something wrong? [Open an issue](https://github.com/Thanujgthub/maze/issues) and we will correct or remove it.
 `);
-  const missing = cat.skills.filter((s) => !s.license).map((s) => s.id);
-  console.log(`licenses: ${cat.skills.length - missing.length} stated, ${missing.length} not stated${missing.length ? `: ${missing.join(', ')}` : ''}`);
 }
 
-function verify() {
-  const cat = JSON.parse(readFileSync(join(root, 'catalog', 'catalog.json'), 'utf8'));
+function publish(cat, requireLicense) {
+  if (!verify(cat, requireLicense)) throw new Error('invalid catalog, publication cancelled');
+  const tmp = catalogFile + '.' + process.pid + '.tmp';
+  try {
+    writeFileSync(tmp, JSON.stringify(cat));
+    renameWithRetry(tmp, catalogFile);
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+}
+
+function verify(cat = readCatalog(), requireLicense = true) {
   const fieldMap = new Map(fields.map((f) => [f.id, new Set(f.subs.map((s) => `${f.id}/${s.id}`))]));
   const errors = [];
   const warnings = [];
+  if (!cat.skills?.length) errors.push('empty catalog');
   const seen = new Set();
   const SAFETY = new Set(['prompt-injection', 'remote-exec', 'secrets', 'destructive', 'obfuscated']);
 
   // Build lookup to local SKILL.md copies when catalog/work exists.
+  let scanned = 0;
   const localMd = new Map();
   for (const f of fields) {
     const candPath = join(work, 'candidates', `${f.id}.json`);
@@ -353,30 +412,39 @@ function verify() {
     seen.add(s.id);
     if (!/^[0-9a-f]{40}$/i.test(s.ref || '')) errors.push(`invalid ref for ${s.id}: ${s.ref}`);
     if (!Array.isArray(s.files) || !s.files.some((x) => x.path === 'SKILL.md')) errors.push(`missing SKILL.md in ${s.id}`);
+    if (Array.isArray(s.files)) {
+      try { checkFileListCollisions(s.files); } catch (e) { errors.push(s.id + ': ' + e.message); }
+      if (s.files.some(f => !Number.isSafeInteger(f.size) || f.size < 0) ||
+          s.files.reduce((n, f) => n + f.size, 0) !== s.size || s.size > MAX_SKILL_BYTES) {
+        errors.push('invalid file sizes in ' + s.id);
+      }
+    }
     if (s.files?.length > MAX_FILES) errors.push(`too many files (${s.files.length}) in ${s.id}`);
     if (!s.fields?.length || !s.fields.every((fid) => fieldMap.has(fid))) errors.push(`bad fields in ${s.id}`);
     if ((s.flags || []).some((fl) => SAFETY.has(fl))) errors.push(`safety-flagged skill shipped in catalog: ${s.id} (${s.flags.join(',')})`);
     if (!s.why) errors.push(`missing why in ${s.id}`);
     if (s.subs?.some((x) => !fieldMap.get(x.split('/')[0])?.has(x))) errors.push(`bad subs in ${s.id}`);
-    if (s.license === undefined) errors.push(`license not checked for ${s.id}: run node scripts/catalog.js licenses`);
+    if (requireLicense && s.license === undefined) errors.push(`license not checked for ${s.id}: run node scripts/catalog.js licenses`);
 
     const mdFile = localMd.get(s.id);
     if (mdFile) {
+      scanned++;
       const hits = scan(readFileSync(mdFile, 'utf8'));
       if (hits.length) warnings.push(`scanner hit in ${s.id}: ${hits.join(', ')}`);
     }
   }
 
-  console.log(`verify: ${cat.skills.length} skills, ${errors.length} errors, ${warnings.length} scanner warnings`);
+  console.log(`verify: ${cat.skills.length} skills, ${errors.length} errors, ${warnings.length} scanner warnings from ${scanned} local guides, ${cat.skills.filter(s => s.flags?.includes('review-required')).length} held for review`);
   for (const w of warnings) console.warn(`  WARN: ${w}`);
   for (const e of errors) console.error(`  ERROR: ${e}`);
   if (errors.length) process.exitCode = 1;
+  return !errors.length;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const cmd = { collect, build, savers, licenses, verify }[process.argv[2]];
+  const cmd = { collect, seed, build, savers, licenses, notices, verify }[process.argv[2]];
   if (!cmd) {
-    console.error('usage: node scripts/catalog.js collect|build|savers|licenses|verify');
+    console.error('usage: node scripts/catalog.js collect|seed|build|savers|licenses|notices|verify');
     process.exit(1);
   }
   await cmd();
